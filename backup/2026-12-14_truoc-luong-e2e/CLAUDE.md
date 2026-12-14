@@ -1,0 +1,235 @@
+# CLAUDE.md — Nhật ký và hướng dẫn làm việc cho ĐATN
+
+Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm trong repo, để mỗi phiên làm việc mới
+(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 14/12/2026.
+
+## 1. Đề tài
+
+- Đồ án tốt nghiệp "Xây dựng hệ thống quản lý tín chỉ các-bon trên blockchain", kỳ 2026.1,
+  GVHD PGS.TS Lê Chí Ngọc, hạn nộp 18/1/2027.
+- Phạm vi theo phiếu giao nhiệm vụ: smart contract (ERC-721 phát hành lô, ERC-20 pool, hủy/retire),
+  CSDL off-chain theo CAD Trust V2.0, backend API, frontend Next.js.
+  Ý tưởng dMRV bằng ảnh vệ tinh không nằm trong phiếu. Không sửa tệp phiếu giao nhiệm vụ (.xlsx).
+- Mã nguồn: `contracts/` (Hardhat, Solidity), `backend/` (Node.js, Express, PostgreSQL),
+  `frontend/` (Next.js 14).
+
+## 2. Quy tắc bắt buộc khi viết báo cáo
+
+- GVHD yêu cầu báo cáo do sinh viên tự viết. Claude chỉ viết nháp khi được yêu cầu, đánh dấu
+  `[BẢN NHÁP]`; sinh viên đọc lại và viết lại theo văn phong của mình.
+- Phần chưa làm hoặc chưa kiểm chứng để trong chú thích với dòng `% [VIẾT SAU] <lý do>`.
+  Chỗ báo cáo mô tả khác mã nguồn đánh dấu `% [CẦN SỬA MÃ]`.
+- Viết "các-bon" trong văn bản tiếng Việt (giữ nguyên tên riêng tiếng Anh, tiêu đề tài liệu tham khảo).
+- Không in đậm giữa dòng; mục con dùng `\subsection*`; `tocdepth` = 1; chú thích hình, bảng không có
+  dấu chấm cuối; mọi hình và bảng phải được nhắc trong văn bản; hình tự vẽ ghi
+  `\hinhtao[Claude]{ngày}` (sửa lại thì thêm `Updated: ngày`).
+- Tránh dấu hiệu văn AI theo nhận xét của GVHD: không viết câu ngắn rời rạc, dùng câu chủ động có chủ
+  ngữ thật, không tự đặt từ thuần Việt cho thuật ngữ CNTT, không xưng "em/tôi"; "tác giả" chỉ dùng
+  trong Kết chương.
+- Tài liệu tham khảo: ghi đủ tên tác giả (kể cả khi lặp lại) và địa chỉ truy cập.
+- Viết tệp LaTeX bằng công cụ Write/Edit, không dùng heredoc của bash (heredoc làm mất dấu `\`).
+
+## 3. Cấu trúc báo cáo hiện tại (từ 17/11/2026)
+
+| Chương | Tệp | Hình vẽ | Trạng thái |
+|---|---|---|---|
+| 1. Giới thiệu và khảo sát bài toán | `Chap1.tex` | `figures_chap1.tex` | Đã có đủ nội dung (bản nháp 4/11 và 7/11/2026), đang `\input` |
+| 2. Phân tích hệ thống (`chap:phantich`) | `Chap2.tex` | `figures_chap2.tex` | Bản nháp 17/11, bổ sung 25/11/2026, đang `\input` |
+| 3. Thiết kế hệ thống (`chap:thietke`) | `Chap3.tex` | `figures_chap3.tex` | Bản nháp 17/11, bổ sung 25/11/2026, đang `\input` |
+| 4. Công nghệ, xây dựng và kiểm thử (`chap:congnghe`, `chap:xaydung`) | `Chap4.tex` | `figures_chap4.tex`, `figures_chap5.tex` | Bản nháp 30/11/2026, đang `\input`; có 7 ảnh chụp giao diện (mạng cục bộ) |
+| 5. Giải pháp và đóng góp (`chap:giaiphap`) | `Chap5.tex` | cuối `figures_chap5.tex` | Bản nháp 30/11/2026, đang `\input` |
+| 6. Kết luận và hướng phát triển (`chap:ketluan`) | `Chap6.tex` | bảng viết trực tiếp trong chương | Bản nháp 30/11/2026, đang `\input` |
+| Lời cảm ơn, tóm tắt | `main.tex` | — | Bản nháp 30/11/2026 (một trang, giãn dòng 1,25) |
+| Phụ lục A, B | `PhuLuc.tex` | — | Bản nháp 30/11/2026 (đặc tả UC03, UC04, UC05, UC08, UC10; mã nguồn, cách chạy) |
+
+Mỗi tệp `figures_chapN.tex` chỉ được `\input` đúng một lần (trong chương tương ứng) để không định nghĩa
+trùng macro. Nội dung từng chương:
+
+- Chương 2: tổng quan chức năng (bảng tác nhân `tab:tacnhan`, use case tổng quát `fig:usecase` +
+  `tab:usecase` UC01–UC12, UC12 = Đăng nhập bằng chữ ký ví), sáu use case phân rã: `fig:uc-duan`
+  (UC05), `fig:uc-phathanh` (UC06/01/02), `fig:uc-giaodich` (UC07/08/09), `fig:uc-dashboard` (UC10),
+  `fig:uc-tracuu` (UC11), `fig:uc-quantri` (UC03); biểu đồ hoạt động `fig:quytrinh`; bảy đặc tả
+  UC12, UC06, UC01, UC02, UC07, UC09, UC11 (`tab:dt-uc*`); yêu cầu phi chức năng (từ Chương 1).
+- Chương 3: thiết kế kiến trúc (4 lớp `fig:kientruc`, biểu đồ gói `fig:goi`, thiết kế chi tiết gói
+  `fig:goi-frontend`, `fig:goi-backend`), thiết kế chi tiết (đặc tả màn hình + `tab:manhinh`, ba
+  mockup TikZ `fig:mock-phathanh` /admin, `fig:mock-vi` /wallet, `fig:mock-tracuu` /lookup +
+  /certificates; biểu đồ lớp hợp đồng `fig:lophopdong`, trạng thái lô `fig:trangthai`, tuần tự
+  `fig:tuantu-mint`, `fig:tuantu-retire`, `fig:tuantu-login`, bảng API `tab:api`, phân tách
+  on/off-chain `fig:onoffchain` + `tab:onoffchain`, ERD `fig:erd` đủ 15 bảng, chi tiết bảng
+  `tab:csdl-yeucau` (issuance_requests) và `tab:csdl-units` (units)).
+- Mockup dùng dữ liệu mẫu thống nhất (lô #2 VN-SOLAR-0007 đã hủy sê-ri 1–300 cho Công ty B, lô #3
+  VN-REDD-0001, yêu cầu #12); vẽ màn hình Quản trị theo thiết kế ISSUER_ROLE.
+- Chương 4 (30/11): 4.1 Nền tảng blockchain (`fig:chuoikhoi`, `tab:nentang` Ethereum/Fabric/Chia),
+  4.2 Solidity, OpenZeppelin, Hardhat (Slither chưa chạy), 4.3 chuẩn token (`tab:chuantoken`),
+  4.4 dApp (`fig:luongdapp`), 4.5 Xây dựng (`tab:congnghe`, `fig:cautrucma`, `tab:thongkema` 45 tệp
+  4.609 dòng; mục "Minh họa" có ảnh `fig:ui-verifier`, `fig:ui-admin`, `fig:ui-wallet`, `fig:ui-tracuu`
+  (= `fig:ui-lookup` + `fig:ui-certificate`), `fig:ui-project`, `fig:ui-dashboard`, tệp `image/ui_*.png`,
+  macro `\HinhUI`, `\HinhUITraCuu` cuối `figures_chap4.tex`), 4.6 Kiểm thử (bảng test, độ phủ, gas trong `figures_chap5.tex`, cột "Use case" thay
+  YC-??), 4.7 Triển khai (`fig:trienkhai` theo triển khai thật, `tab:sepolia` địa chỉ + giao dịch + gas).
+- Chương 5 (30/11): bốn giải pháp, mỗi mục Vấn đề/Giải pháp/Kết quả: chống tính toán kép
+  (`tab:tinhtoankep`, kết quả demo.js), NFT + pool (`fig:tachkhoi`, `tab:sosanhpool`), CAD Trust +
+  đồng bộ sự kiện (`tab:anhxacad`), phân quyền (`tab:phanquyen`).
+- Chương 6 (30/11): kết quả so với mục tiêu, `tab:sosanh-ketluan` (Verra, UNDP, CAD Trust, Toucan),
+  hạn chế, bài học kinh nghiệm (sinh viên nên viết lại theo trải nghiệm thật), hướng phát triển.
+
+## 4. Biên dịch
+
+- MiKTeX, `latexmk -pdf main.tex`. Nên biên dịch trong một bản sao (thư mục tạm) rồi chép `main.pdf`
+  về thư mục gốc repo.
+- Bản dựng 30/11/2026 (sau khi chèn ảnh chụp): 126 trang, 0 lỗi, không còn tham chiếu/trích dẫn chưa
+  định nghĩa. Chương 2 bắt đầu ở trang 25, Chương 3 ở 43, Chương 4 ở 65, Chương 5 ở 89, Chương 6 ở 100,
+  tài liệu tham khảo 104, phụ lục 110 (số trang Ả Rập; trang vật lý = số Ả Rập + 11).
+- Bản sao biên dịch cần `*.tex *.sty *.bib *.bst` và thư mục `image/`.
+- listings với pdfLaTeX không nhận ký tự tiếng Việt: đoạn mã trong phụ lục chép tay, bỏ chú thích tiếng Việt.
+- Khi chạy lệnh qua Bash, không để lệnh nào đọc stdin (ví dụ `cat` không đối số), lệnh sẽ treo.
+- `pdftotext` không đọc được phông tiếng Việt của bản PDF; muốn kiểm tra hình thì kết xuất ảnh bằng
+  `pdftoppm -r 85 -png`.
+- Bẫy TikZ đã gặp: tọa độ `(4.2 |- node)` bị hiểu là nút tên `4`, phải viết `(4.2,0 |- node)`;
+  `fit=(a)(-0.6,0.5)` có dấu phẩy phải bọc `fit={...}` (nếu không TeX treo). Nếu latexmk bị dừng
+  giữa chừng thì xóa `*.aux` trước khi dựng lại.
+
+## 5. Nhật ký thay đổi
+
+- 20/10–21/10/2026: xây dựng mã nguồn (contracts, backend, frontend), bản trình bày tiến độ.
+- 4/11/2026: viết nháp Chương 1 và phần khảo sát (sau đó gộp vào `Chap1.tex`); áp dụng hai lượt góp ý
+  phản biện; khảo sát quan sát dùng ảnh chụp màn hình của sinh viên (`image/`).
+- 7/11/2026: tái cấu trúc theo mẫu SoICT (`Do_An_Latex_SoiCT/`). Bản trước: `backup/2026-11-07_truoc-mau-soict/`.
+  Quyết định của sinh viên: cơ quan quản lý phát hành (mint, ISSUER_ROLE), VVB chỉ thẩm định, phê duyệt.
+- 9–10/11/2026: slide bảo vệ 16 trang và tài liệu giải thích từng slide (artifact trên claude.ai).
+- 17/11/2026: đổi Chương 2 thành "Phân tích hệ thống" và Chương 3 thành "Thiết kế hệ thống".
+  Bản trước: `backup/2026-11-17_truoc-phantich-thietke/` (Chap1–5, main, figures_chap1–5,
+  hust-datn.sty, References.bib). Chi tiết:
+  - Chuyển phần tổng quan chức năng, đặc tả (đang để chú thích) và yêu cầu phi chức năng từ Chương 1
+    sang Chương 2; Chương 1 kết thúc bằng câu dẫn sang Chương 2.
+  - Vẽ mới: use case tổng quát có mã UC01–UC11 và tác nhân Người xem công khai, hai biểu đồ use case
+    phân rã, biểu đồ hoạt động có chia làn, biểu đồ gói. Sửa hình on/off-chain theo mã thật (kho tệp
+    là thư mục của backend, tên sự kiện CreditMinted/Transfer/CreditRetired).
+  - Viết nháp đặc tả 5 use case, mục thiết kế gói, giao diện, API, CSDL dựa trên mã nguồn thật (tên
+    lỗi revert, route, bảng CSDL).
+  - Chương Công nghệ cũ và các mục Xây dựng/Kiểm thử/Triển khai gom vào `Chap4.tex` mới; Giải pháp
+    thành `Chap5.tex`, Kết luận thành `Chap6.tex`.
+  - `main.tex`: bật `\input{Chap2}`, `\input{Chap3}`; thêm viết tắt ERD, JWT, PCC, RPC, UML, CSDL,
+    IPFS; thêm thuật ngữ Redeem, Reorg, Revert.
+  - Kiểm tra bằng ảnh kết xuất và sửa chồng lấn ở hình 2.1, 2.2, 2.4 và 3.2.
+- 25/11/2026: bổ sung use case và các phần còn thiếu theo mẫu SoICT. Bản trước:
+  `backup/2026-11-25_truoc-bo-sung-uc/` (Chap2, Chap3, figures_chap2, figures_chap3, main, CLAUDE.md).
+  - Chương 2: thêm UC12 (đăng nhập bằng chữ ký ví) vào hình và bảng use case tổng quát; vẽ bốn use
+    case phân rã mới (UC05, UC10, UC11, UC03); thêm đặc tả UC12 và UC07; đoạn về tạm dừng hợp đồng
+    (chuyển PCC không bị dừng).
+  - Chương 3: biểu đồ gói chi tiết frontend, backend (vẽ trong 15 cm); đặc tả màn hình (≥1280px,
+    MetaMask, cột 1100px, màu #1f7a4d/#b3261e, chế độ tối); ba mockup; tuần tự đăng nhập; ERD thêm
+    auth_nonces, sync_state; bảng chi tiết issuance_requests, units. Mọi chi tiết đối chiếu với mã
+    (nhãn nút, trường chứng nhận, route approve, indexer khớp theo verification_doc_hash, test dùng
+    pg-mem + applyEvent).
+- 29/11/2026: sửa mã theo thiết kế. Bản trước của báo cáo: `backup/2026-11-29_truoc-issuer-role/`.
+  - Contract: `VERIFIER_ROLE` -> `ISSUER_ROLE` (VVB không còn vai trò on-chain), `CreditBatch.issuer`,
+    sự kiện `CreditMinted(..., issuer, ...)`; deploy.js cấp ISSUER_ROLE cho `ISSUER_ADDRESS` hoặc ví deploy.
+  - Backend: cột `issuances.issuer_address` (đổi tên từ verifier_address, CSDL cũ phải tạo lại);
+    danh sách/chi tiết yêu cầu kèm `verification_body`; route mới `POST /api/projects/:id/validations`
+    (gắn PDD, ghi bảng validations); chi tiết dự án và bản xuất CAD Trust có `validations`.
+  - Frontend: `/admin` có mục "Yêu cầu đã phê duyệt, chờ phát hành" + nút "Phát hành lô (ký bằng
+    MetaMask)" theo mockup, đổi vai trò ADMIN thì grant/revoke ISSUER_ROLE; `/verifier` chỉ duyệt/từ
+    chối; `/owner` có biểu mẫu sửa dự án và gắn PDD; trang dự án hiện bảng PDD.
+  - Kiểm thử: 26/26 Hardhat (TC-02 thêm thu hồi quyền), 18/18 backend (thêm API-17, API-18), E2E-01
+    và smoke-api (E2E-02, ví VVB mint bị từ chối) đạt; độ phủ không đổi (100% / 88,46%); gas mintBatch
+    trung bình 288.127. Đã cập nhật `figures_chap5.tex`, bảng API, xóa mọi `[CẦN SỬA MÃ]`.
+  - Slide bảo vệ: sửa slide 9, 12, 13, 14, 15 (ISSUER_ROLE, 18/18, gas, 28 endpoint, 44 ca).
+  - Thêm `LINKS.md` (liên kết nhanh tới báo cáo, slide, hệ thống, Sepolia).
+  - Slide bảo vệ: thêm slide 2 "Vì sao cần xây dựng hệ thống này?" (thị trường, niềm tin, thời điểm ở
+    Việt Nam, lợi ích cho từng bên; số liệu theo mục Đặt vấn đề Chương 1), deck thành 17 trang; sửa
+    27 -> 28 endpoint ở slide kiến trúc và backend. Slide "Đặt vấn đề" mở rộng thành bốn vấn đề theo
+    Chương 1 (tính toán kép, nguồn gốc, dữ liệu phân mảnh, hủy khó kiểm tra) và đưa lên trang 3,
+    slide Khái niệm thành trang 4.
+- 30/11/2026: cập nhật tài liệu giải thích slide theo deck 17 trang (thêm mục slide 2, 3; đánh lại số
+  và thời lượng các slide 4–17; sửa hỏi đáp ISSUER_ROLE, 18/18, 28 endpoint, gas 288.127; bảng thuật
+  ngữ theo số slide mới).
+- 30/11/2026: triển khai lên Sepolia (chainId 11155111) bằng ví 0x0AD34A1BDd421F316f6Db16aD87469AB47635Cd7
+  (giữ DEFAULT_ADMIN_ROLE và ISSUER_ROLE). CarbonCreditNFT 0xe334873023AEd8E84E725Db27B0eEf1b928b617C,
+  CarbonPool 0x5867bcdb5f2593c529910C992636167A08162D70, khối bắt đầu 12.242.540; cả hai đã verify trên
+  Etherscan; mã giao dịch ghi trong `LINKS.md` mục 5. RPC là publicnode (không cần tài khoản).
+  - Sinh viên điền khóa vào `contracts/.env.example` (tệp được git theo dõi); Claude chuyển sang
+    `contracts/.env` và trả `.env.example` về bản mẫu. Tạo `backend/.env` (CSDL riêng `carbon_sepolia`,
+    `INDEXER_INTERVAL_MS=12000`) và `frontend/.env.local` (explorer Sepolia); cả ba đều bị git bỏ qua.
+  - `export-abi.js sepolia` đã ghi đè `backend/src/contracts.json`, `frontend/lib/contracts.json`; muốn
+    chạy mạng cục bộ thì chạy lại `npm run export`.
+  - Backend chạy thử với Sepolia (DATABASE_URL=memory) không có lỗi đồng bộ. Gas đo trên Sepolia cao hơn
+    nhiều so với Hardhat cục bộ (tạo NFT 16.928.999 so với 2.431.505; grantRole 133.519), giá gas 10 wei
+    nên phí không đáng kể; khi viết Chương 4 ghi rõ số liệu nào đo ở mạng nào.
+  - Script `npm run db:init` trỏ tới `src/scripts/init-db.js` không tồn tại; lược đồ tự tạo khi `npm start`.
+  - Luồng mẫu trên Sepolia (script mới `contracts/scripts/sample-sepolia.js`, ví VVB/chủ dự án/Công ty B
+    tạo ngẫu nhiên, khóa trong `deployments/sample-wallets.sepolia.json` đã gitignore): dự án VN-SOLAR-0007,
+    yêu cầu #1, lô #1 (1000 tCO2e, sê-ri 1–1000), Công ty B hủy sê-ri 1–300, chứng nhận #0; backend với
+    PostgreSQL `carbon_sepolia` đồng bộ đúng (stats 1 dự án, 1 lô, 1000 phát hành, 300 hủy). Gas trên
+    Sepolia: mintBatch 1.484.784, nạp pool 712.187, chuyển PCC 140.815, retire 1.164.597, chuyển ETH
+    204.600 (Hardhat cục bộ: mintBatch trung bình 288.127). Mã giao dịch trong `LINKS.md` mục 5.
+- 30/11/2026: thêm `On_tap_phan_bien.md` (câu hỏi ôn phản biện vòng 1–5, đáp án vòng 1–4, bảng theo dõi kết
+  quả). Sau mỗi vòng, cập nhật đáp án và bảng theo dõi trong tệp này.
+- 30/11/2026: viết nháp các phần còn lại của báo cáo theo yêu cầu "hoàn thành nốt các phần còn lại"
+  (sinh viên sẽ đọc và viết lại). Bản trước: `backup/2026-11-30_truoc-chuong-4-6/` (Chap1, Chap3–6,
+  main, figures_chap4–5, References.bib, CLAUDE.md).
+  - Chương 4, 5, 6, lời cảm ơn + tóm tắt (một trang), phụ lục (`PhuLuc.tex`) như mục 3; bật `\input`
+    Chap4–6 và phụ lục.
+  - References.bib: thêm `urldate` cho tài liệu web; thêm androulaki2018hyperledger, eip1155, eip4361,
+    ethereum2024networks, hardhat2024docs, nextjs2024docs, postgresql2024docs.
+  - Đổi tham chiếu chữ thành `\ref` ở Chap1 (chap:congnghe, chap:giaiphap) và Chap3 (chap:giaiphap,
+    chap:xaydung). Danh mục ký hiệu thêm ABI, EVM, URI; CBAM, dApp, DeFi, PoS, PoW không dùng nên vẫn tắt.
+  - Sửa chồng nhãn ở `fig:trienkhai`, tràn lề ở `tab:sepolia` (tách mã giao dịch hai dòng), `tab:phanquyen`.
+  - Số liệu đối chiếu mã: Hardhat mintBatch 260.505–294.705 gas (trung bình 288.127); độ phủ nhánh
+    CarbonCreditNFT 94,44%, CarbonPool 75% (nhánh nonReentrant, EmptyBatch không tới được). Sepolia dùng
+    biểu phí gas mới (chuyển ETH thường 15.000 gas, tới ví mới 204.600; Geth v1.17.9) — tên bản nâng cấp
+    hoặc EIP cụ thể chưa xác minh, để `[VIẾT SAU]` trong Chương 4.
+  - Phát hiện khi viết phụ lục: giao diện /wallet chưa có biểu mẫu chuyển nguyên lô NFT tới ví khác
+    (hợp đồng hỗ trợ); đặc tả UC08 ghi rõ điều này.
+- 30/11/2026: chụp ảnh giao diện cho Chương 4 (sinh viên yêu cầu "chụp ảnh ngay"). Docker không chạy nên
+  chụp trên mạng Hardhat cục bộ: `.claude/launch.json` (hardhat-node; backend DATABASE_URL=memory,
+  RPC_URL cục bộ, INDEXER_INTERVAL_MS=1000; frontend NEXT_PUBLIC_EXPLORER rỗng), deploy cục bộ, script
+  nạp dữ liệu mẫu (lặp lại luồng Sepolia: VN-SOLAR-0007 lô #1 1000 tCO2e, Công ty B mua 500 PCC, hủy
+  sê-ri 1–300, chứng nhận #0; thêm VN-REDD-0001 lô #2, yêu cầu #3 đã duyệt chờ phát hành, #4 chờ VVB,
+  khai báo phát thải 2025/2026). Chụp bằng Edge headless qua CDP (rộng 1150 px, tỉ lệ 1,5), đăng nhập
+  bằng personal_sign của tài khoản Hardhat (#0 quản lý, #1 VVB, #3 Công ty B) rồi đặt JWT `carbon.jwt`
+  vào localStorage. Script nạp dữ liệu và chụp ảnh nằm trong scratchpad của phiên (không lưu vào repo).
+  Sau khi chụp đã trả `backend/src/contracts.json`, `frontend/lib/contracts.json` về bản Sepolia.
+  Chương 4 ghi rõ ảnh chụp trên mạng cục bộ, mã giao dịch hiện dạng văn bản (không có Etherscan).
+- 1/12/2026: chấm vòng 5 ôn phản biện (câu 14–17, câu 9); thêm đáp án vòng 5 và câu hỏi vòng 6 (câu 18–21, nói lại
+  câu 16 và 9) vào `On_tap_phan_bien.md`.
+- 1/12/2026: slide báo cáo tiến độ đến Chương 3 (sinh viên chưa bảo vệ): artifact mới
+  https://claude.ai/artifact/HdYCh4o4nD1b5SWy5QxsdT, 14 trang (bìa, đặt vấn đề, vì sao cần hệ thống, khái niệm,
+  thuật ngữ, khảo sát, tác nhân + 12 use case, quy trình 6 bước, kiến trúc, NFT + pool, chống tính toán kép,
+  dữ liệu/API, giao diện có 3 ảnh chụp, tiến độ + kế hoạch dự kiến). Đặt vấn đề đứng trước "Vì sao cần hệ thống"
+  theo yêu cầu. Lý do tạo mới: slide bảo vệ cũ C87FL… không đọc được từ tài khoản claude.ai hiện tại; nội dung
+  cũ lấy từ bản sao cục bộ của phiên 29/11. Giải thích từng slide: `Giai_thich_slide_tien_do.md` (tệp trong repo).
+  `LINKS.md` sắp xếp lại: mục "Mở nhanh" ở đầu (slide, giải thích, PDF, ôn phản biện, Sepolia); bỏ các dòng
+  Chap*.tex, References.bib, mục tài liệu tham chiếu; ghi cách mở PDF (VS Code không hiển thị PDF).
+- 1/12/2026: thêm slide 13 "Các bảng chính trong cơ sở dữ liệu" (9 bảng chính chia nhóm API ghi / indexer ghi,
+  6 bảng phụ) vào slide tiến độ, deck thành 15 trang; cập nhật `Giai_thich_slide_tien_do.md` và `LINKS.md`.
+- 1/12/2026: thêm slide cuối "Thank you for listening!" (nền tối như bìa, không số trang), deck thành 16 trang.
+  Slide 15 (tiendo) đã được sửa trực tiếp trên trang artifact (dải "Xin ý kiến thầy"); giữ nguyên bản đó.
+  Sau đó theo yêu cầu: bỏ dải "Xin ý kiến thầy" và dòng cảm ơn ở slide 15, thay bằng dải "Hạn nộp 18/1/2027,
+  còn khoảng 7 tuần, ưu tiên Chương 4".
+- 14/12/2026: commit toàn bộ thay đổi 29/11–1/12 trên nhánh `bao-cao-chuong-2-3-2026-11-25` (commit 4701ed2,
+  không gồm `.claude/launch.json`; các tệp khóa đều bị gitignore) và hợp nhất fast-forward vào `main` (chưa push).
+  Kiểm tra tiến độ: cả 6 chương, phụ lục đã `\input`, PDF 126 trang (bản dựng 30/11); mọi chương vẫn `[BẢN NHÁP]`,
+  còn `[VIẾT SAU]` ở Chương 1 (phỏng vấn, số liệu Verra, ảnh CAD Trust Việt Nam), Chương 4 (Slither, quy đổi USD,
+  tên EIP Sepolia), phụ lục B (kho GitHub công khai), main.tex (scan nhận xét GVHD, phiếu tiến độ).
+
+## 6. Việc còn mở
+
+### Trong báo cáo (`[VIẾT SAU]`)
+- Sinh viên đọc và viết lại các phần `[BẢN NHÁP]` của Chương 2–6, lời cảm ơn, tóm tắt, phụ lục.
+- Chương 4 mục "Minh họa": (tùy chọn) thay ảnh chụp cục bộ bằng ảnh trên Sepolia kèm hộp thoại MetaMask
+  và trang giao dịch Etherscan (cần Docker cho CSDL carbon_sepolia).
+- Chương 4: ghi tên bản nâng cấp/EIP làm Sepolia đổi biểu phí gas (đang `[VIẾT SAU]`); có thể chạy Slither.
+- Phụ lục B: kiểm tra kho GitHub để công khai trước khi nộp.
+- Chèn bản scan nhận xét GVHD và phiếu báo cáo tiến độ; phỏng vấn chuyên gia cho phần khảo sát (sinh viên tự làm).
+- Mã (tùy chọn): biểu mẫu chuyển nguyên lô NFT ở /wallet; hàm cứu NFT gửi vào pool bằng transferFrom.
+
+### Lệch giữa thiết kế và mã nguồn (`[CẦN SỬA MÃ]`)
+- Không còn (đã sửa 29/11/2026). Tài liệu giải thích slide (artifact FcVevjJyqZ9bk8AEq38mxK) đã cập
+  nhật theo deck 17 trang ngày 30/11/2026.
+
+### Kế hoạch tiếp theo (đề xuất)
+1. Sinh viên duyệt và viết lại Chương 2–6 (nội dung và hình).
+2. (Xong 29/11) Sửa mã theo ISSUER_ROLE và chạy lại toàn bộ kiểm thử.
+3. (Xong 30/11) Deploy và luồng mẫu trên Sepolia; địa chỉ, mã giao dịch đã vào Chương 4 (`tab:sepolia`).
+   Còn lại: slide 15. (Xong 30/11) Ảnh chụp giao diện cho Chương 4 (mạng cục bộ).
+4. (Xong 30/11) Viết nháp Chương 4, 5, 6, lời cảm ơn, tóm tắt, phụ lục.

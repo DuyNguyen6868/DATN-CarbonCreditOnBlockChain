@@ -1,0 +1,73 @@
+% ============================================================
+% CHƯƠNG 6 — KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN  (mẫu SoICT chương 6)
+% Đổi số chương 5 -> 6 ngày 17/11/2026 (tệp cũ Chap5.tex) khi Chương 2–3 đổi thành Phân tích, Thiết kế.
+% Tạo lại ngày 07/11/2026 theo mẫu Do_An_Latex_SoiCT. Chương 5 cũ "KẾT QUẢ THỰC NGHIỆM" đã gộp vào Chương 3
+% (bản cũ: backup/2026-11-07_truoc-mau-soict/Chap5.tex); khung Kết luận trước đây nằm trong main.tex.
+% Viết nháp ngày 30/11/2026 (bản khung trước đó: backup/2026-11-30_truoc-chuong-4-6/Chap6.tex).
+% [BẢN NHÁP] Sinh viên đọc lại và sửa theo văn phong của mình; mục Bài học kinh nghiệm nên viết lại
+% theo trải nghiệm thật của sinh viên.
+%
+% Hướng dẫn của mẫu SoICT:
+%   - Kết luận: so sánh kết quả với các sản phẩm, nghiên cứu tương tự; đã làm được gì, chưa làm được gì,
+%     đóng góp nổi bật, bài học kinh nghiệm;
+%   - Hướng phát triển: trước hết là công việc để hoàn thiện chức năng đã làm, sau đó là hướng mới để
+%     cải thiện, nâng cấp.
+% Văn phong: xem ghi chú đầu Chap1.tex (hạn chế xưng "em"; mục con dùng \subsection*, không \ref tới mục con).
+% ============================================================
+
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\label{chap:ketluan}
+
+\section{Kết luận}
+\label{sec:ketluan}
+
+\subsection*{Kết quả đạt được}
+
+Đồ án đã xây dựng một nguyên mẫu quản lý vòng đời tín chỉ các-bon từ phát hành, giao dịch đến hủy, theo kiến trúc lai giữa smart contract trên Ethereum và cơ sở dữ liệu off-chain theo CAD Trust V2.0. Đối chiếu với các mục tiêu ở mục~\ref{sec:muctieu}, phần smart contract đạt đủ ba chức năng đã đặt ra: hợp đồng CarbonCreditNFT phát hành mỗi lô thành một NFT ERC-721 và từ chối dãy sê-ri trùng hoặc hồ sơ đã dùng, hợp đồng CarbonPool cho phép giao dịch từng phần bằng token PCC, còn hàm hủy ghi người thụ hưởng và dãy sê-ri cụ thể kể cả khi người dùng hủy từ pool. Phần off-chain gồm cơ sở dữ liệu 15 bảng, 28 endpoint API, đăng nhập bằng chữ ký ví và bộ đồng bộ sự kiện có khả năng chạy lại mà không ghi trùng. Phần giao diện Next.js có màn hình cho từng vai trò, trang tra cứu công khai theo số sê-ri và dashboard so sánh lượng tín chỉ đã hủy với lượng phát thải khai báo.
+
+Về kiểm thử và triển khai, 26 ca kiểm thử hợp đồng, 18 ca kiểm thử API và hai kịch bản tích hợp đều đạt; độ phủ mã của hợp đồng đạt 100\% theo câu lệnh và 88,46\% theo nhánh, vượt ngưỡng 80\% đã đặt ra. Các kịch bản tính toán kép trong phạm vi hệ thống đều bị chặn, và chi phí gas của hàm phát hành không phụ thuộc vào kích thước lô. Hai hợp đồng đã được triển khai và xác minh mã nguồn trên testnet Sepolia, kèm một luồng mẫu từ phát hành tới hủy mà bất kỳ ai cũng tra cứu được trên Etherscan. Mục tiêu duy nhất trong kế hoạch chưa thực hiện là chạy công cụ phân tích tĩnh cho hợp đồng như đã nêu ở \autoref{tab:ks-khathi}.
+
+\autoref{tab:sosanh-ketluan} so sánh hệ thống của đồ án với bốn hệ thống đã khảo sát ở Chương~\ref{chap:khaosat}. Điểm khác biệt chính của đồ án là kết hợp được ba đặc điểm mà mỗi hệ thống hiện có chỉ có một phần: quyền sở hữu và lịch sử tín chỉ nằm on-chain như Toucan, chứng nhận hủy ghi dãy sê-ri cụ thể như Verra và UNDP, còn dữ liệu dự án theo mô hình chung của CAD Trust. Ngược lại, đồ án không có thẩm quyền pháp lý để cấp tín chỉ thật và chưa được kiểm chứng ở quy mô vận hành, là hai điểm mà các hệ thống đăng ký hiện hành đều có.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{So sánh hệ thống của đồ án với các hệ thống đã khảo sát}
+    \label{tab:sosanh-ketluan}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.9cm}|Y|Y|Y|Y|Y|}
+        \hline
+        \HD{Tiêu chí} & \HD{Verra Registry} & \HD{UNDP NCCR} & \HD{CAD Trust} & \HD{Toucan} & \HD{Đồ án} \\
+        \hline
+        Thẩm quyền cấp tín chỉ & Có & Có (khi quốc gia vận hành) & Không & Không & Không (nguyên mẫu) \\
+        \hline
+        Quyền sở hữu ghi on-chain & Không & Không & Không & Có & Có \\
+        \hline
+        Dãy sê-ri trên chứng nhận hủy & Có & Có & Có (dữ liệu từ hệ thống thành viên) & Không khi hủy bằng token pool & Có, kể cả khi hủy từ pool \\
+        \hline
+        Chặn tính toán kép bằng mã & Trong sổ cái tập trung & Trong sổ cái tập trung & Phát hiện dữ liệu bị sửa & Trong hợp đồng & Trong hợp đồng (phạm vi hệ thống) \\
+        \hline
+        Mô hình dữ liệu chung & Riêng & Riêng & CAD Trust V2.0 & Riêng & Theo CAD Trust V2.0 \\
+        \hline
+        Bên thứ ba tự kiểm tra & Tra cứu trên web & Tra cứu trên web & Kiểm tra mã băm & Kiểm tra on-chain & Kiểm tra on-chain \\
+        \hline
+        Mã nguồn mở & Không & Có & Có (phần mềm CADT) & Có & Có \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\subsection*{Hạn chế}
+
+Bên cạnh các kết quả trên, đồ án còn một số hạn chế. Về phạm vi, cơ chế chống tính toán kép chỉ có hiệu lực bên trong hệ thống, dữ liệu dự án và số liệu phát thải đều là dữ liệu mô phỏng do người dùng tự khai báo, và hệ thống không kết nối với Hệ thống đăng ký quốc gia hay Verra Registry. Về kỹ thuật, bộ đồng bộ sự kiện chưa xử lý trường hợp chuỗi khối bị tổ chức lại (reorg); NFT gửi vào pool bằng transferFrom thay vì safeTransferFrom sẽ nằm lại trong pool mà người gửi không nhận được token; tệp hồ sơ được lưu trong thư mục của backend thay vì một hệ thống lưu trữ phân tán như IPFS~\cite{benet2014ipfs}; quyền DEFAULT\_ADMIN\_ROLE nằm ở một ví duy nhất. Về kiểm chứng, đồ án chưa chạy công cụ phân tích tĩnh và chưa kiểm toán bảo mật cho hợp đồng, chưa kiểm thử tải cho API, và tên trường dữ liệu xuất theo CAD Trust chưa được đối chiếu với từ điển dữ liệu chính thức. Ngoài ra, số liệu gas đo trên Hardhat Network thấp hơn nhiều so với Sepolia vì hai mạng áp dụng biểu phí gas khác nhau, nên chi phí trên mạng chính cần được đo lại trên mạng đích trước khi đưa ra kết luận.
+
+\subsection*{Bài học kinh nghiệm}
+
+Quá trình thực hiện đồ án để lại ba bài học chính. Bài học thứ nhất là quy trình nghiệp vụ cần được xác định trước khi viết smart contract. Phiên bản đầu của hệ thống cấp quyền phát hành on-chain cho VVB, và khi đối chiếu với quy trình trong nước thì việc chuyển quyền này sang cơ quan quản lý kéo theo thay đổi ở hợp đồng, sự kiện, lược đồ cơ sở dữ liệu, giao diện và toàn bộ ca kiểm thử liên quan. Với hợp đồng đã triển khai, một thay đổi như vậy đồng nghĩa với việc triển khai hợp đồng mới và chuyển dữ liệu, nên chi phí sửa sai lớn hơn nhiều so với phần mềm thông thường.
+
+Bài học thứ hai là coi dữ liệu on-chain là nguồn sự thật duy nhất giúp đơn giản hóa cả thiết kế lẫn kiểm thử. Vì chỉ bộ đồng bộ được ghi vào các bảng tín chỉ, các ca kiểm thử backend chỉ cần đưa sự kiện giả lập vào hàm xử lý sự kiện rồi kiểm tra kết quả, và khi cơ sở dữ liệu có lỗi thì có thể dựng lại hoàn toàn từ blockchain. Bài học thứ ba là kết quả đo trên mạng cục bộ không thay thế được kết quả đo trên mạng đích: chi phí gas, thời gian xác nhận giao dịch và giới hạn của dịch vụ RPC công cộng trên Sepolia đều khác với Hardhat Network. Cùng với đó, khóa riêng của ví triển khai phải luôn nằm trong tệp cấu hình bị Git bỏ qua, vì một khóa lỡ đưa vào tệp được theo dõi có thể bị lộ qua lịch sử của kho mã.
+
+\section{Hướng phát triển}
+\label{sec:huongphattrien}
+
+Trước hết, các hạn chế kỹ thuật ở trên có thể khắc phục mà không cần thay đổi kiến trúc. Bộ đồng bộ chỉ cần đọc tới khối đã được mạng đánh dấu là cuối cùng (finalized) hoặc cách khối mới nhất một số khối an toàn để tránh ảnh hưởng của reorg. Hợp đồng pool cần thêm một hàm cho quản trị viên ghi nhận NFT đã gửi tới bằng transferFrom và trả token cho đúng chủ cũ. Quyền DEFAULT\_ADMIN\_ROLE nên chuyển cho một ví đa chữ ký kèm khoảng thời gian chờ trước khi thay đổi vai trò có hiệu lực. Tệp hồ sơ nên được lưu trên IPFS để mã băm trong hợp đồng trỏ được tới đúng tệp mà ai cũng tải về được. Trước khi dùng thật, hợp đồng cần được chạy qua công cụ phân tích tĩnh như Slither, kiểm toán bởi đơn vị độc lập và đo lại chi phí gas trên mạng đích; backend cần được kiểm thử tải, còn dữ liệu xuất cần được đối chiếu với từ điển dữ liệu CAD Trust V2.0. Cũng ở mức hoàn thiện, hệ thống có thể có nhiều pool với tiêu chí nhận lô riêng theo loại dự án hoặc vintage, để token của mỗi pool phản ánh chất lượng tín chỉ đồng đều hơn.
+
+Ở mức mở rộng, đồ án có năm hướng phát triển. Hướng thứ nhất là liên thông với CAD Trust hoặc với Hệ thống đăng ký quốc gia, để hợp đồng chỉ phát hành lô khi mã dự án và dãy sê-ri chưa xuất hiện ở hệ thống khác; đây là điều kiện để mở rộng cơ chế chống phát hành kép ra ngoài phạm vi một hệ thống. Hướng thứ hai là ánh xạ mã dự án và định dạng số sê-ri theo Thông tư 11/2026/TT-BNNMT~\cite{vietnam2026thongtu11}, đồng thời xuất dữ liệu theo mẫu báo cáo mà các nước dùng khi chuyển giao kết quả giảm phát thải theo Điều~6 Thỏa thuận Paris~\cite{unfccc2022cma3}. Hướng thứ ba là để VVB ký số báo cáo thẩm định và để hợp đồng kiểm tra chữ ký này khi phát hành, nhờ đó kết quả thẩm định cũng trở thành dữ liệu kiểm tra được on-chain thay vì chỉ là một mã băm. Hướng thứ tư là bổ sung lớp đo đạc, báo cáo và thẩm định số hóa với dữ liệu từ cảm biến IoT hoặc ảnh viễn thám, theo hướng kiến trúc bốn lớp mà Vaccargiu và cộng sự đề xuất cho một hệ thống điện mặt trời~\cite{vaccargiu2026blockchain}, để giảm phụ thuộc vào số liệu tự khai báo. Hướng thứ năm là bảo vệ thông tin giao dịch của doanh nghiệp, vì trên blockchain công khai thì số dư và lịch sử hủy của mọi ví đều lộ ra; Liu và cộng sự đã đề xuất một cách giao dịch chứng chỉ năng lượng tái tạo có bảo vệ quyền riêng tư~\cite{liu2024blockchain}, và hướng tiếp cận này có thể nghiên cứu để áp dụng cho tín chỉ các-bon.

@@ -267,7 +267,7 @@
 % ============================================================
 % HÌNH BỔ SUNG GIAI ĐOẠN 3–4 (vẽ theo mã nguồn thực tế trong contracts/ và backend/)
 %   \HinhLopHopDong   : biểu đồ lớp các hợp đồng thông minh   (fig:lophopdong)
-%   \HinhERD          : lược đồ CSDL off-chain                 (fig:erd)
+%   (\HinhERD chuyển sang figures_chap2.tex thành \HinhQuanHe, fig:dl-quanhe, ngày 15/12/2026)
 %   \HinhTuanTuMint   : tuần tự yêu cầu cấp – thẩm định – mint (fig:tuantu-mint)
 %   \HinhTuanTuRetire : tuần tự nạp pool – giao dịch – hủy     (fig:tuantu-retire)
 %   \BangAPI          : bảng endpoint API REST                 (tab:api)
@@ -352,61 +352,8 @@
 \end{figure}}
 
 % ---------- Lược đồ CSDL ----------
-% Bảng ERD: tên bảng / danh sách cột (khóa chính in đậm, khóa ngoại in nghiêng)
-\newcommand{\bangERD}[2]{%
-  \begin{tabular}{@{}l@{}}
-    \multicolumn{1}{c}{\textbf{#1}}\\ \hline
-    \rule{0pt}{2.2ex}#2
-  \end{tabular}}
-
-\newcommand{\HinhERD}{%
-\begin{figure}[htbp]
-\centering
-\begin{adjustbox}{max width=\textwidth}
-\begin{tikzpicture}[font=\scriptsize,
-    bang/.style={draw, fill=white, inner sep=2pt, align=left},
-    cad/.style={bang, fill=gray!12},
-    lk/.style={draw, thick},
-    n/.style={font=\tiny, fill=white, inner sep=1pt}]
-  % Nhóm CAD Trust (nền xám)
-  \node[cad] (proj) at (0,0) {\bangERD{projects}{%
-     \textbf{id}\\ project\_id (unique)\\ program, project\_name\\ methodology, sector\\
-     project\_status\\ \textit{owner\_address}}};
-  \node[cad] (loc) at (-4.6,2.0) {\bangERD{project\_locations}{\textbf{id}, \textit{project\_id}\\ country\\ in\_country\_region}};
-  \node[cad] (sh)  at (-4.6,-0.4) {\bangERD{stakeholders}{\textbf{id}, \textit{project\_id}\\ organization\\ stakeholder\_role}};
-  \node[cad] (val) at (-4.6,-2.8) {\bangERD{validations}{\textbf{id}, \textit{project\_id}\\ validation\_body\\ document\_hash}};
-  \node[cad] (ver) at (0,-4.2) {\bangERD{verifications}{\textbf{id}, \textit{project\_id}\\ verification\_body\\ verifier\_address\\ document\_hash (unique)}};
-  \node[cad] (iss) at (4.8,-1.4) {\bangERD{issuances}{\textbf{id}, \textit{project\_id}\\ \textit{verification\_id}\\ token\_id (unique)\\ vintage\_year\\ unit\_block\_start/end\\ unit\_count, tx\_hash}};
-  \node[cad] (unit) at (9.6,-1.4) {\bangERD{units}{\textbf{id}, \textit{issuance\_id}\\ token\_id, unit\_owner\\ unit\_block\_start/end\\ unit\_count, vintage\_year\\ unit\_status (Held/Retired)\\ in\_pool\\ retirement\_beneficiary\\ certificate\_id}};
-  % Nhóm riêng của ứng dụng (nền trắng)
-  \node[bang] (user) at (0,3.8) {\bangERD{app\_users}{\textbf{wallet\_address}\\ role, organization}};
-  \node[bang] (req)  at (4.8,2.8) {\bangERD{issuance\_requests}{\textbf{id}, \textit{project\_id}\\ requested\_by, quantity\\ vintage\_year, status\\ monitoring\_doc\_hash\\ verification\_doc\_hash\\ serial\_from, token\_id}};
-  \node[bang] (doc)  at (9.6,3.4) {\bangERD{documents}{\textbf{sha3\_hash}\\ file\_name\\ storage\_path}};
-  \node[bang] (ret)  at (9.6,-5.4) {\bangERD{retirements}{\textbf{certificate\_id}\\ token\_id, retiree\_address\\ amount, serial\_from/to\\ beneficiary, tx\_hash}};
-  \node[bang] (emi)  at (4.8,5.6) {\bangERD{emission\_declarations}{\textbf{id}, \textit{wallet\_address}\\ year, emissions, allowance}};
-  \node[bang] (evt)  at (4.8,-5.4) {\bangERD{chain\_events}{\textbf{tx\_hash, log\_index}\\ event\_name, payload}};
-  % Thêm ngày 25/11/2026: hai bảng còn thiếu so với schema.sql (đủ 15 bảng)
-  \node[bang] (non)  at (-4.6,4.0) {\bangERD{auth\_nonces}{\textbf{wallet\_address}\\ nonce, created\_at}};
-  \node[bang] (syn)  at (0.6,-6.3) {\bangERD{sync\_state}{\textbf{id}\\ last\_block}};
-  \draw[lk, dashed] (non) -- node[n, pos=0.2]{0..1} node[n, pos=0.8]{1} (user);
-
-  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (loc);
-  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (sh);
-  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (val);
-  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (ver);
-  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (iss);
-  \draw[lk] (ver) -- node[n, pos=0.2]{1} node[n, pos=0.8]{0..1} (iss);
-  \draw[lk] (iss) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (unit);
-  \draw[lk] (user) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (proj);
-  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (req);
-  \draw[lk] (user) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (emi);
-  \draw[lk, dashed] (unit) -- node[n, pos=0.2]{0..1} node[n, pos=0.8]{1} (ret);
-  \draw[lk, dashed] (req) -- node[n]{mã băm} (doc);
-\end{tikzpicture}
-\end{adjustbox}
-\caption[Lược đồ cơ sở dữ liệu off-chain (nền xám: các bảng theo mô hình CAD Trust V2.0)]{Lược đồ cơ sở dữ liệu off-chain (nền xám: các bảng theo mô hình CAD Trust V2.0) \hinhtao[Claude]{21/10/2026; Updated: 25/11/2026}}
-\label{fig:erd}
-\end{figure}}
+% Ngày 15/12/2026: \HinhERD (fig:erd) chuyển sang figures_chap2.tex thành \HinhQuanHe (fig:dl-quanhe),
+% sơ đồ dữ liệu quan hệ của Chương 2.
 
 % ---------- Biểu đồ tuần tự ----------
 % \dongdoi{tên nút}{x}{nhãn}{y cuối}: vẽ một đường đời (lifeline)

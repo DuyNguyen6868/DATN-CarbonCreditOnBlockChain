@@ -1,7 +1,7 @@
 # CLAUDE.md — Nhật ký và hướng dẫn làm việc cho ĐATN
 
 Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm trong repo, để mỗi phiên làm việc mới
-(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 14/12/2026.
+(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 15/12/2026.
 
 ## 1. Đề tài
 
@@ -33,18 +33,22 @@ Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm tron
 
 | Chương | Tệp | Hình vẽ | Trạng thái |
 |---|---|---|---|
-| 1. Giới thiệu và khảo sát bài toán | `Chap1.tex` | `figures_chap1.tex` | Đã có đủ nội dung (bản nháp 4/11 và 7/11/2026), đang `\input` |
-| 2. Phân tích hệ thống (`chap:phantich`) | `Chap2.tex` | `figures_chap2.tex` | Bản nháp 17/11, bổ sung 25/11/2026, đang `\input` |
+| 1. Giới thiệu và khảo sát bài toán | `Chap1.tex` | `figures_chap1.tex` | Đã có đủ nội dung (bản nháp 4/11 và 7/11/2026; 14/12 thêm luồng end-to-end, "Vì sao cần hệ thống mới", "Vì sao thế giới chưa làm"), đang `\input` |
+| 2. Phân tích hệ thống (`chap:phantich`) | `Chap2.tex` | `figures_chap2.tex` | Bản nháp 17/11, bổ sung 25/11 và 15/12/2026 (sơ đồ phân cấp chức năng, luồng dữ liệu, thực thể liên kết, dữ liệu quan hệ), đang `\input` |
 | 3. Thiết kế hệ thống (`chap:thietke`) | `Chap3.tex` | `figures_chap3.tex` | Bản nháp 17/11, bổ sung 25/11/2026, đang `\input` |
 | 4. Công nghệ, xây dựng và kiểm thử (`chap:congnghe`, `chap:xaydung`) | `Chap4.tex` | `figures_chap4.tex`, `figures_chap5.tex` | Bản nháp 30/11/2026, đang `\input`; có 7 ảnh chụp giao diện (mạng cục bộ) |
-| 5. Giải pháp và đóng góp (`chap:giaiphap`) | `Chap5.tex` | cuối `figures_chap5.tex` | Bản nháp 30/11/2026, đang `\input` |
-| 6. Kết luận và hướng phát triển (`chap:ketluan`) | `Chap6.tex` | bảng viết trực tiếp trong chương | Bản nháp 30/11/2026, đang `\input` |
-| Lời cảm ơn, tóm tắt | `main.tex` | — | Bản nháp 30/11/2026 (một trang, giãn dòng 1,25) |
+| 5. Giải pháp và đóng góp (`chap:giaiphap`) | `Chap5.tex` | cuối `figures_chap5.tex` | Bản nháp 30/11/2026; TẠM ẨN từ 15/12 (báo cáo tiến độ đợt 2 chỉ đến Chương 4) |
+| 6. Kết luận và hướng phát triển (`chap:ketluan`) | `Chap6.tex` | bảng viết trực tiếp trong chương | Bản nháp 30/11/2026; TẠM ẨN từ 15/12 cùng Chương 5 |
+| Lời cảm ơn, tóm tắt | `main.tex` | — | Đã bỏ 15/12/2026 theo yêu cầu (`[VIẾT SAU]`, sinh viên tự viết; bản nháp cũ ở `backup/2026-12-15_truoc-rut-gon/main.tex`) |
 | Phụ lục A, B | `PhuLuc.tex` | — | Bản nháp 30/11/2026 (đặc tả UC03, UC04, UC05, UC08, UC10; mã nguồn, cách chạy) |
 
 Mỗi tệp `figures_chapN.tex` chỉ được `\input` đúng một lần (trong chương tương ứng) để không định nghĩa
 trùng macro. Nội dung từng chương:
 
+- Chương 2 (bổ sung 15/12): sơ đồ phân cấp chức năng `fig:phancap` (6 nhóm, số nhóm = số tiến trình DFD), sơ đồ luồng
+  dữ liệu `fig:dfd-ngucanh`, `fig:dfd-mucdinh` (kho D1–D7, D7 = sổ cái blockchain) cuối mục Tổng quan chức năng;
+  mục mới `sec:phantichdulieu` (trước Yêu cầu phi chức năng): `fig:thucthe` (Chen, 12 thực thể) và `fig:dl-quanhe`
+  (lược đồ 15 bảng, trước đây là `fig:erd` của Chương 3; macro `\HinhQuanHe` cuối `figures_chap2.tex`).
 - Chương 2: tổng quan chức năng (bảng tác nhân `tab:tacnhan`, use case tổng quát `fig:usecase` +
   `tab:usecase` UC01–UC12, UC12 = Đăng nhập bằng chữ ký ví), sáu use case phân rã: `fig:uc-duan`
   (UC05), `fig:uc-phathanh` (UC06/01/02), `fig:uc-giaodich` (UC07/08/09), `fig:uc-dashboard` (UC10),
@@ -55,7 +59,7 @@ trùng macro. Nội dung từng chương:
   mockup TikZ `fig:mock-phathanh` /admin, `fig:mock-vi` /wallet, `fig:mock-tracuu` /lookup +
   /certificates; biểu đồ lớp hợp đồng `fig:lophopdong`, trạng thái lô `fig:trangthai`, tuần tự
   `fig:tuantu-mint`, `fig:tuantu-retire`, `fig:tuantu-login`, bảng API `tab:api`, phân tách
-  on/off-chain `fig:onoffchain` + `tab:onoffchain`, ERD `fig:erd` đủ 15 bảng, chi tiết bảng
+  on/off-chain `fig:onoffchain` + `tab:onoffchain`, CSDL dẫn tới `fig:dl-quanhe` ở Chương 2, chi tiết bảng
   `tab:csdl-yeucau` (issuance_requests) và `tab:csdl-units` (units)).
 - Mockup dùng dữ liệu mẫu thống nhất (lô #2 VN-SOLAR-0007 đã hủy sê-ri 1–300 cho Công ty B, lô #3
   VN-REDD-0001, yêu cầu #12); vẽ màn hình Quản trị theo thiết kế ISSUER_ROLE.
@@ -76,6 +80,13 @@ trùng macro. Nội dung từng chương:
 
 - MiKTeX, `latexmk -pdf main.tex`. Nên biên dịch trong một bản sao (thư mục tạm) rồi chép `main.pdf`
   về thư mục gốc repo.
+- Bản dựng mới nhất 15/12/2026 (sau khi thêm 4 sơ đồ Chương 2 và ẩn Chương 5, 6): 111 trang, 0 lỗi, không còn tham
+  chiếu treo (Chương 2 từ trang 27, 2.3 Phân tích dữ liệu 44, Chương 3: 48, Chương 4: 67, tài liệu tham khảo 90, phụ lục 95,
+  chỉ mục 101). Khi bật lại Chương 5, 6 ước khoảng 125 trang (Chương 2 dài thêm khoảng 4 trang).
+- Bản dựng 15/12/2026 trước khi thêm sơ đồ: 121 trang, 0 lỗi (Chương 2 từ trang 27, 3: 44, 4: 63, 5: 86, 6: 96, tài liệu
+  tham khảo 100, phụ lục 105, chỉ mục 111). Sinh viên yêu cầu giữ tổng khoảng 120 trang: khi thêm nội dung thì
+  cắt chỗ khác tương ứng.
+- Bản dựng 14/12/2026: 133 trang (Chương 2 từ trang 31, 3: 49, 4: 71, 5: 95, 6: 106).
 - Bản dựng 30/11/2026 (sau khi chèn ảnh chụp): 126 trang, 0 lỗi, không còn tham chiếu/trích dẫn chưa
   định nghĩa. Chương 2 bắt đầu ở trang 25, Chương 3 ở 43, Chương 4 ở 65, Chương 5 ở 89, Chương 6 ở 100,
   tài liệu tham khảo 104, phụ lục 110 (số trang Ả Rập; trang vật lý = số Ả Rập + 11).
@@ -211,17 +222,87 @@ trùng macro. Nội dung từng chương:
   Kiểm tra tiến độ: cả 6 chương, phụ lục đã `\input`, PDF 126 trang (bản dựng 30/11); mọi chương vẫn `[BẢN NHÁP]`,
   còn `[VIẾT SAU]` ở Chương 1 (phỏng vấn, số liệu Verra, ảnh CAD Trust Việt Nam), Chương 4 (Slither, quy đổi USD,
   tên EIP Sepolia), phụ lục B (kho GitHub công khai), main.tex (scan nhận xét GVHD, phiếu tiến độ).
+- 14/12/2026: Chương 1, mục Khảo sát hiện trạng (yêu cầu của sinh viên: thêm luồng end-to-end của các hệ thống
+  hiện tại, rút ra điểm mạnh/hạn chế, trả lời "vì sao cần hệ thống, giúp gì, vì sao thế giới chưa làm").
+  Bản trước: `backup/2026-12-14_truoc-luong-e2e/` (Chap1, figures_chap1, References.bib, CLAUDE.md).
+  - Mục con mới "Luồng end-to-end của các hệ thống hiện tại" (`subsec:ks-luong`) đặt trước "Đánh giá hiện trạng":
+    hình `fig:ks-luong` (macro `\HinhLuongEndToEnd`, ba làn trong nước / Verra / Toucan, mỗi làn 6 bước, màu theo
+    mức bên ngoài kiểm tra được, viền đỏ = một tín chỉ ghi ở hai nơi); văn bản đánh số bước khớp với hình; đoạn
+    UNDP, CAD Trust. Đoạn đầu "Đánh giá hiện trạng" viết lại để chỉ điểm mạnh/hạn chế theo vị trí trong luồng.
+  - Sau danh sách VĐ-1..VĐ-5: "Vì sao cần một hệ thống mới" (`subsec:ks-visao`, `tab:ks-sosanhluong` so sánh luồng
+    4 hệ thống, `tab:ks-loiich` lợi ích theo bên liên quan) và "Vì sao các hệ thống trên thế giới chưa làm theo
+    hướng này" (`subsec:ks-chualam`: thẩm quyền dữ liệu gốc, quyền riêng tư, khung pháp lý). Thêm một câu ở
+    kết chương.
+  - References.bib thêm badgley2022zombies (CarbonPlan), verra2022tokenconsultation, vietnam2025nghiquyet05.
+  - `[VIẾT SAU]` mới: nguồn cho "thanh toán ngoài Verra Registry"; chính sách cuối của Verra sau tham vấn 2022;
+    thêm hạn chế quyền riêng tư địa chỉ ví và mất khóa riêng vào mục Hạn chế Chương 6.
+  - Bản dựng: 133 trang, 0 lỗi. Chương 2 bắt đầu trang 31, Chương 3: 49, Chương 4: 71, Chương 5: 95, Chương 6: 106.
+- 15/12/2026: thiết kế lại giao diện frontend (yêu cầu: dễ nhìn, dễ thao tác, thấy đủ thông tin quan trọng) và
+  viết hướng dẫn chụp lại ảnh. Chưa commit. Không sửa tệp .tex nào; ảnh trong `image/` vẫn là bản 30/11.
+  - Viết lại `globals.css` và `components/ui.js` (PageHeader, Section, Stat có viền màu theo trạng thái, Badge in
+    nhãn tiếng Việt kèm mã gốc trong CSDL, RequestSteps Gửi → VVB duyệt → Phát hành, Meter, Addr có nút sao chép,
+    Hash, Notice, Tabs, ActionButton hiện mã giao dịch); Nav đánh dấu trang đang mở, chip mạng, user chip
+    (vai trò / tổ chức · địa chỉ), Footer có địa chỉ hai hợp đồng; RoleGuide thêm `FlowSteps` (6 bước).
+  - Sửa cả mười trang: trang chủ (ô thống kê, vòng đời 6 bước, lọc dự án, cột tỷ lệ đã hủy), /verifier (thẻ yêu
+    cầu đủ thông tin, khung kết luận), /admin (ô trạng thái hợp đồng có nút Tạm dừng/Tiếp tục ở đầu trang, bảng
+    tham số mintBatch có tên tham số), /wallet (khung riêng nạp pool/hủy trực tiếp, giải thích khi không đủ PCC
+    để đổi lô), /dashboard (cột mức bù trừ), /lookup (dải kết luận ĐÃ HỦY/CÒN HIỆU LỰC, thanh vị trí sê-ri trong
+    lô), /projects/[id], /certificates/[id] (bố cục tờ chứng nhận, nút In), /owner (biểu mẫu gom vào thẻ).
+    Giữ nguyên mọi nhãn nút và tiêu đề mục mà Chương 3, 4 trích dẫn.
+  - `lib/chain.js`: bỏ trình duyệt khối khi chainId 31337.
+  - Script mới `contracts/scripts/seed-ui.js` (chỉ chạy `--network localhost`): nạp dữ liệu mẫu đúng như các
+    hình Chương 4 (tài khoản Hardhat #0 quản lý, #1 VVB, #2 chủ dự án, #3 Công ty B; yêu cầu #1–#4, lô #1–#2,
+    chứng nhận #0, khai báo phát thải 2025/2026).
+  - Kiểm tra: `next build` thành công; chụp thử cả 10 trang bằng Edge headless (rộng 1280 px), số liệu đúng;
+    chuyển 1 PCC qua giao diện hiện mã giao dịch. Đã trả hai tệp contracts.json về bản Sepolia.
+  - Hướng dẫn chụp ảnh cho sinh viên: `Huong_dan_chup_anh_giao_dien.md` (MetaMask, thứ tự chạy, danh sách 7 ảnh
+    + 2 ảnh tùy chọn, các đoạn Chap3/Chap4 cần sửa theo giao diện mới).
+- 15/12/2026: theo yêu cầu "chụp các ảnh như trong file hướng dẫn và thay thế, làm ngắn báo cáo khoảng 120 trang,
+  bỏ lời cảm ơn và tóm tắt để tự viết lại". Bản trước: `backup/2026-12-15_truoc-rut-gon/` (mọi *.tex, References.bib,
+  CLAUDE.md, main.pdf, `image/ui_*.png` cũ).
+  - Thay 7 ảnh `image/ui_*.png` bằng ảnh chụp giao diện mới (Edge headless, rộng 1280 px, seed-ui.js); macro
+    `\HinhUI`/`\HinhUITraCuu` ghi `Updated: 15/12/2026`; sửa câu mô tả Quản trị, Ví (nút đổi lại cả lô bị khóa khi
+    thiếu PCC) ở Chap4, câu về nhãn trạng thái tiếng Việt kèm mã gốc ở Chap3.
+  - main.tex: bỏ lời cảm ơn và tóm tắt, để lại khung mẫu trong chú thích kèm `[VIẾT SAU]`.
+  - Rút gọn 133 -> 121 trang. Chương 1: bỏ hình `fig:verra`, gộp 7 hình quan sát thành 4 (bỏ ảnh dvc hồ sơ, thời hạn,
+    danh mục hạn ngạch HNX, trang chủ Verra Registry; nhãn cũ giữ làm nhãn phụ), bỏ bảng `tab:iso14064` và
+    `tab:ks-tieukhoan` (thay bằng câu), rút gọn các đoạn luồng end-to-end, "Vì sao cần", "Vì sao chưa làm" và
+    khung pháp lý. Chương 2: rút gọn đoạn tác nhân, use case tổng quát, các use case phân rã, quy trình nghiệp vụ.
+    Chương 3: rút gọn kiến trúc bốn lớp, thiết kế gói, giao diện, mockup, lớp hợp đồng, trình tự; gộp đoạn xác thực
+    vào đoạn trình tự đăng nhập; gộp hai đoạn dẫn bảng issuance_requests/units. Chương 4: rút gọn nền tảng,
+    công cụ, lỗ hổng, minh họa, kiểm thử, triển khai; thu nhỏ ảnh (0,68–0,75). Chương 5, 6: rút gọn các đoạn
+    vấn đề và hướng khắc phục. Không bỏ use case, đặc tả, bảng kiểm thử hay phụ lục.
+- 15/12/2026: theo yêu cầu "thêm sơ đồ phân cấp chức năng, sơ đồ luồng dữ liệu, sơ đồ thực thể liên kết, sơ đồ dữ liệu
+  quan hệ cho Chương 2" và "tạm ẩn Chương 5, 6 vì báo cáo tiến độ đợt 2 chỉ cần đến Chương 4". Không có bản sao lưu riêng
+  cho lần sửa này (so với HEAD bằng git diff; các phần thêm nằm gọn trong các mục mới).
+  - `figures_chap2.tex` thêm `\HinhPhanCap`, `\HinhDFDNguCanh`, `\HinhDFDMucDinh`, `\HinhThucThe`, `\HinhQuanHe` (vẽ theo
+    schema.sql, routes, indexer.js). `\HinhERD` bỏ khỏi `figures_chap3.tex`, chuyển thành `\HinhQuanHe`; sửa theo schema
+    (documents có khóa chính id, thêm email, block_number, cột phát thải).
+  - `Chap2.tex`: mục con "Sơ đồ phân cấp chức năng" sau bảng tác nhân; "Sơ đồ luồng dữ liệu" sau Quy trình nghiệp vụ; mục
+    2.3 "Phân tích dữ liệu" (thực thể liên kết, dữ liệu quan hệ); sửa đoạn mở đầu và kết chương. `[BẢN NHÁP]`.
+  - `Chap3.tex`: đoạn thiết kế CSDL dẫn tới `fig:dl-quanhe` ở Chương 2, bỏ `\HinhERD`. `Chap4.tex`: câu về màn hình
+    Thẩm định trỏ `tab:tacnhan` thay cho `tab:phanquyen` (Chương 5).
+  - `main.tex`: `\input{Chap5}`, `\input{Chap6}` để trong chú thích `[TẠM ẨN 15/12/2026]`; hai nhãn tạm `chap:giaiphap`,
+    `chap:ketluan` (`\newlabel` ngay trước `\begin{document}`) để các chỗ nhắc Chương 5, 6 ở Chương 1, 3, 4, phụ lục vẫn
+    in số 5, 6. Khi bật lại hai chương: bỏ dấu % và xóa hai nhãn tạm.
 
 ## 6. Việc còn mở
 
 ### Trong báo cáo (`[VIẾT SAU]`)
-- Sinh viên đọc và viết lại các phần `[BẢN NHÁP]` của Chương 2–6, lời cảm ơn, tóm tắt, phụ lục.
+- Sinh viên đọc và viết lại các phần `[BẢN NHÁP]` của Chương 2–6, phụ lục (đặc biệt các đoạn đã rút gọn 15/12).
+- Sinh viên tự viết lời cảm ơn và tóm tắt nội dung đồ án (khung mẫu trong chú thích của main.tex).
 - Chương 4 mục "Minh họa": (tùy chọn) thay ảnh chụp cục bộ bằng ảnh trên Sepolia kèm hộp thoại MetaMask
   và trang giao dịch Etherscan (cần Docker cho CSDL carbon_sepolia).
 - Chương 4: ghi tên bản nâng cấp/EIP làm Sepolia đổi biểu phí gas (đang `[VIẾT SAU]`); có thể chạy Slither.
 - Phụ lục B: kiểm tra kho GitHub để công khai trước khi nộp.
 - Chèn bản scan nhận xét GVHD và phiếu báo cáo tiến độ; phỏng vấn chuyên gia cho phần khảo sát (sinh viên tự làm).
+- Chương 1 (14/12): tìm nguồn cho bước thanh toán ngoài Verra Registry và chính sách token hóa cuối cùng của Verra;
+  Chương 6 thêm hạn chế quyền riêng tư địa chỉ ví và mất khóa riêng của người dùng.
 - Mã (tùy chọn): biểu mẫu chuyển nguyên lô NFT ở /wallet; hàm cứu NFT gửi vào pool bằng transferFrom.
+- Bật lại Chương 5, 6 sau báo cáo tiến độ đợt 2 (xem chú thích `[TẠM ẨN]` trong main.tex); khi đó cắt bớt khoảng
+  4–5 trang để giữ tổng khoảng 120 trang.
+- Sinh viên đọc lại các đoạn và bốn sơ đồ mới của Chương 2 (15/12).
+- (15/12) Ảnh giao diện đã thay; còn lại: commit giao diện mới, ảnh, báo cáo rút gọn (chưa commit).
 
 ### Lệch giữa thiết kế và mã nguồn (`[CẦN SỬA MÃ]`)
 - Không còn (đã sửa 29/11/2026). Tài liệu giải thích slide (artifact FcVevjJyqZ9bk8AEq38mxK) đã cập

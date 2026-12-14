@@ -26,7 +26,7 @@ Chương này trình bày bốn giải pháp mà đồ án coi là đóng góp c
 
 \subsection*{Vấn đề}
 
-Schneider và cộng sự phân biệt ba dạng tính toán kép là phát hành kép, sử dụng kép và tuyên bố kép~\cite{schneider2019double}. Hai dạng đầu phụ thuộc vào cách một hệ thống đăng ký định danh, ghi nhận và hủy tín chỉ, và ở hệ thống trong nước, các ràng buộc như không cấp trùng dãy sê-ri hay không hủy một tín chỉ hai lần hiện do phần mềm và quy trình của đơn vị vận hành bảo đảm~\cite{vietnam2026thongtu11}. Bên mua và tổ chức bên ngoài vì vậy không tự kiểm tra được các ràng buộc này (VĐ-2), còn hồ sơ thẩm định chưa gắn với lô tín chỉ bằng một cơ chế kỹ thuật nào (VĐ-3). Đưa các ràng buộc này vào smart contract là hướng tự nhiên, nhưng có một khó khăn về chi phí: một lô có thể gồm hàng nghìn số sê-ri, và nếu hợp đồng lưu trạng thái của từng số sê-ri thì mỗi lần phát hành phải ghi hàng nghìn ô nhớ, với chi phí gas tăng tuyến tính theo kích thước lô.
+Hai dạng tính toán kép mà một hệ thống đăng ký phải chặn là phát hành kép và sử dụng kép~\cite{schneider2019double}; ở hệ thống trong nước, các ràng buộc tương ứng hiện do phần mềm của đơn vị vận hành bảo đảm nên bên ngoài không tự kiểm tra được (VĐ-2), còn hồ sơ thẩm định chưa gắn với lô tín chỉ bằng cơ chế kỹ thuật nào (VĐ-3). Đưa các ràng buộc này vào smart contract gặp một khó khăn về chi phí: một lô có thể gồm hàng nghìn số sê-ri, và nếu hợp đồng lưu trạng thái của từng số sê-ri thì chi phí gas của mỗi lần phát hành tăng tuyến tính theo kích thước lô.
 
 \subsection*{Giải pháp}
 
@@ -50,7 +50,7 @@ Cơ chế này có ba giới hạn cần nêu rõ. Thứ nhất, cơ chế chỉ
 
 \subsection*{Vấn đề}
 
-Doanh nghiệp thường chỉ cần mua một phần nhỏ của một lô, chẳng hạn 300 trong 1.000~tCO$_2$e, nên hệ thống cần một dạng token có thể chia nhỏ (NC-05). Ngược lại, tín chỉ chỉ có giá trị khi người mua biết nó đến từ dự án nào, năm nào, và khi bị hủy thì chứng nhận phải ghi được dãy sê-ri cụ thể (NC-03, NC-06). Hai yêu cầu này mâu thuẫn nhau ở mức chuẩn token, vì token có thể thay thế không có danh tính, còn NFT có danh tính nhưng không chia nhỏ được (\autoref{tab:chuantoken}). Toucan Protocol giải quyết mâu thuẫn bằng cách gom tín chỉ của nhiều dự án vào pool BCT, nhưng khi người dùng hủy bằng token pool chung thì thông tin riêng của dự án bị mất~\cite{toucan2025docs}. Hệ thống của UNDP giữ được dãy sê-ri bằng cách tách khối sê-ri khi chuyển một phần, nhưng việc tách này diễn ra trong sổ cái tập trung mà bên ngoài không tự kiểm tra được~\cite{undp2024nationalregistry}.
+Doanh nghiệp thường chỉ cần mua một phần nhỏ của một lô, nên hệ thống cần token chia nhỏ được (NC-05), nhưng chứng nhận hủy lại phải ghi được dự án, vintage và dãy sê-ri cụ thể (NC-03, NC-06). Hai yêu cầu này mâu thuẫn ở mức chuẩn token (\autoref{tab:chuantoken}). Toucan Protocol gom tín chỉ vào pool BCT nhưng làm mất thông tin riêng của dự án khi hủy bằng token pool~\cite{toucan2025docs}, còn UNDP giữ được dãy sê-ri bằng cách tách khối trong một sổ cái tập trung mà bên ngoài không tự kiểm tra được~\cite{undp2024nationalregistry}.
 
 \subsection*{Giải pháp}
 
@@ -60,7 +60,7 @@ Doanh nghiệp thường chỉ cần mua một phần nhỏ của một lô, ch�
 
 \HinhTachKhoi
 
-Giải pháp này có một đánh đổi về hàm redeem: người giữ token chỉ đổi lại được cả phần còn lại của một lô chứ không rút được một phần lô ra khỏi pool. Đồ án chấp nhận đánh đổi này vì nếu cho rút một phần thì hợp đồng phải tách NFT thành nhiều NFT con, làm tăng đáng kể độ phức tạp và chi phí gas, trong khi doanh nghiệp chỉ cần một phần lô để hủy thì đã hủy được trực tiếp qua pool.
+Đánh đổi của giải pháp nằm ở hàm redeem: người giữ token chỉ đổi lại được cả phần còn lại của một lô, vì cho rút một phần lô thì hợp đồng phải tách NFT thành nhiều NFT con với chi phí gas cao hơn nhiều, trong khi doanh nghiệp cần một phần lô để hủy thì đã hủy được trực tiếp qua pool.
 
 \subsection*{Kết quả}
 
@@ -76,7 +76,7 @@ Giải pháp còn hai hạn chế. Thứ nhất, hệ thống hiện chỉ có m
 
 \subsection*{Vấn đề}
 
-Mỗi hệ thống đăng ký dùng một định dạng và một hệ mã định danh riêng, nên dữ liệu tín chỉ bị phân mảnh và khó liên thông; mô hình dữ liệu chung CAD Trust V2.0 mới ra đời năm 2025 để giải quyết vấn đề này~\cite{cadtrust2025datamodel}. Với một hệ thống lai, dữ liệu còn có thêm một nguy cơ phân mảnh bên trong: cùng một lô tín chỉ tồn tại ở cả hợp đồng và cơ sở dữ liệu, và nếu backend tự cập nhật trạng thái lô theo yêu cầu của người dùng thì hai phía có thể lệch nhau, chẳng hạn cơ sở dữ liệu ghi một yêu cầu đã phát hành trong khi giao dịch phát hành thực ra đã bị revert. Khi đó cơ sở dữ liệu off-chain trở thành một nguồn sự thật thứ hai, đúng điều mà kiến trúc lai muốn tránh.
+Ngoài việc dữ liệu giữa các hệ thống đăng ký bị phân mảnh, vấn đề mà CAD Trust V2.0 nhắm tới~\cite{cadtrust2025datamodel}, một hệ thống lai còn có nguy cơ phân mảnh bên trong: cùng một lô tín chỉ tồn tại ở cả hợp đồng và cơ sở dữ liệu, và nếu backend tự cập nhật trạng thái lô theo yêu cầu của người dùng thì hai phía có thể lệch nhau, chẳng hạn cơ sở dữ liệu ghi một yêu cầu đã phát hành trong khi giao dịch thực ra đã bị revert. Khi đó cơ sở dữ liệu trở thành một nguồn sự thật thứ hai, đúng điều mà kiến trúc lai muốn tránh.
 
 \subsection*{Giải pháp}
 
@@ -86,7 +86,7 @@ Phần thứ hai là luồng dữ liệu một chiều từ on-chain xuống off
 
 \BangAnhXaCAD
 
-Để việc đồng bộ chịu được lỗi mạng và khởi động lại, mỗi sự kiện được xử lý trong một giao dịch cơ sở dữ liệu gồm hai bước: ghi sự kiện vào bảng chain\_events với khóa chính (tx\_hash, log\_index) rồi mới cập nhật các bảng nghiệp vụ. Nếu sự kiện đã có trong chain\_events thì bộ đồng bộ bỏ qua, nên đọc lại một đoạn khối nhiều lần cũng không ghi trùng. Vì dữ liệu on-chain là gốc, khi cơ sở dữ liệu hỏng, người vận hành chỉ cần xóa các bảng đồng bộ và đặt lại số khối trong sync\_state về khối triển khai để dựng lại toàn bộ.
+Để chịu được lỗi mạng và khởi động lại, mỗi sự kiện được xử lý trong một giao dịch cơ sở dữ liệu: ghi sự kiện vào bảng chain\_events với khóa chính (tx\_hash, log\_index) rồi mới cập nhật các bảng nghiệp vụ, và sự kiện đã có trong chain\_events thì bị bỏ qua. Vì dữ liệu on-chain là gốc, khi cơ sở dữ liệu hỏng thì chỉ cần đặt lại số khối trong sync\_state về khối triển khai để dựng lại toàn bộ.
 
 \subsection*{Kết quả}
 
@@ -100,7 +100,7 @@ Hai giới hạn của giải pháp đã được ghi nhận. Bộ đồng bộ 
 
 \subsection*{Vấn đề}
 
-Nghị định 396/2026/NĐ-CP phân cấp thẩm quyền cấp tín chỉ cho cấp tỉnh~\cite{vietnam2026nghidinh396}, nên hệ thống cần cho phép nhiều tài khoản cùng có quyền phát hành và ghi lại tài khoản nào đã phát hành từng lô (VĐ-5, NC-09). Theo quy trình trong nước, VVB chỉ thẩm định và phê duyệt kết quả, còn cơ quan quản lý mới là bên cấp tín chỉ~\cite{mae2025qd2935}; đây cũng là nguyên tắc tách người tạo và người duyệt thường gặp trong các hệ thống tài chính. Phiên bản đầu của mã nguồn để VVB giữ vai trò phát hành on-chain, tức là VVB vừa duyệt vừa tạo tín chỉ, và thiết kế này đi ngược cả quy định lẫn nguyên tắc trên. Ngoài ra, cơ quan quản lý cần một cách dừng hệ thống khi phát hiện sự cố mà không phải triển khai lại hợp đồng.
+Nghị định 396/2026/NĐ-CP phân cấp thẩm quyền cấp tín chỉ cho cấp tỉnh~\cite{vietnam2026nghidinh396}, nên hệ thống cần cho phép nhiều tài khoản cùng phát hành và ghi lại tài khoản nào đã phát hành từng lô (VĐ-5, NC-09). Theo quy trình trong nước, VVB chỉ thẩm định và phê duyệt, còn cơ quan quản lý mới cấp tín chỉ~\cite{mae2025qd2935}, trong khi phiên bản đầu của mã nguồn để VVB vừa duyệt vừa phát hành on-chain. Ngoài ra, cơ quan quản lý cần dừng được hệ thống khi có sự cố mà không phải triển khai lại hợp đồng.
 
 \subsection*{Giải pháp}
 
@@ -108,7 +108,7 @@ Nghị định 396/2026/NĐ-CP phân cấp thẩm quyền cấp tín chỉ cho c
 
 \BangPhanQuyen
 
-ISSUER\_ROLE có thể cấp cho nhiều ví, mỗi ví ứng với một cơ quan quản lý cấp tỉnh. Hợp đồng ghi ví đã phát hành vào trường issuer của từng lô và vào tham số issuer của sự kiện CreditMinted; tham số này được đánh chỉ mục (indexed), nên bất kỳ ai cũng lọc được các lô do một tỉnh phát hành trực tiếp trên Etherscan. Khi cơ quan quản lý đổi vai trò của một tài khoản thành ADMIN trên màn hình Quản trị, giao diện gửi giao dịch cấp ISSUER\_ROLE on-chain trước rồi mới cập nhật vai trò off-chain, và làm ngược lại khi thu hồi, để hai lớp quyền khớp nhau. Hàm pause chặn việc phát hành, chuyển nhượng NFT và hủy tín chỉ, kể cả hủy qua pool; việc chuyển token PCC giữa các ví vẫn diễn ra vì pool không kế thừa Pausable, nhưng token không thể dùng để hủy hay đổi lại lô cho tới khi hợp đồng tiếp tục.
+ISSUER\_ROLE có thể cấp cho nhiều ví, mỗi ví ứng với một cơ quan quản lý cấp tỉnh, và hợp đồng ghi ví đã phát hành vào trường issuer của lô và vào tham số indexed của sự kiện CreditMinted, nên ai cũng lọc được các lô do một tỉnh phát hành trên Etherscan. Khi vai trò của một tài khoản đổi sang hoặc khỏi ADMIN, giao diện gửi giao dịch cấp hoặc thu hồi ISSUER\_ROLE on-chain trước rồi mới cập nhật vai trò off-chain. Hàm pause chặn việc phát hành, chuyển nhượng NFT và hủy tín chỉ, kể cả hủy qua pool; token PCC vẫn chuyển được giữa các ví vì pool không kế thừa Pausable, nhưng không dùng được để hủy hay đổi lại lô cho tới khi hợp đồng tiếp tục.
 
 \subsection*{Kết quả}
 

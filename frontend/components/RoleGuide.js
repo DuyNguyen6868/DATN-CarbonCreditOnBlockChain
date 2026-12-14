@@ -1,4 +1,33 @@
 "use client";
+import Link from "next/link";
+
+// Quy trình sáu bước của tín chỉ, từ đăng ký dự án tới hủy và tra cứu; nhãn on-chain/off-chain cho biết
+// bước nào ghi lên hợp đồng (cần ký trong MetaMask) và bước nào chỉ ghi vào CSDL.
+const FLOW = [
+  ["Đăng ký dự án", "Chủ dự án", "Khai báo dự án, gắn PDD", false],
+  ["Gửi yêu cầu cấp", "Chủ dự án", "Kèm báo cáo giám sát", false],
+  ["Thẩm định", "VVB", "Phê duyệt hoặc từ chối", false],
+  ["Phát hành lô NFT", "Cơ quan quản lý", "mintBatch, cấp dãy sê-ri", true],
+  ["Giao dịch", "Chủ sở hữu", "Nạp pool nhận PCC, chuyển", true],
+  ["Hủy tín chỉ", "Doanh nghiệp", "Nhận chứng nhận, tra cứu", true],
+];
+
+export function FlowSteps() {
+  return (
+    <div className="flow">
+      {FLOW.map(([t, who, what, onchain], i) => (
+        <div key={t} className="flow-step">
+          <div className="n">{i + 1}</div>
+          <b>{t}</b>
+          <div className="who">
+            {who} · {what}
+          </div>
+          <span className={`tag ${onchain ? "onchain" : ""}`}>{onchain ? "ON-CHAIN" : "OFF-CHAIN"}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // Hướng dẫn vai trò cho khách chưa đăng nhập: mỗi vai trò làm được gì, ở trang nào, và cách có vai trò đó.
 const ROLES = [
@@ -6,7 +35,7 @@ const ROLES = [
     name: "Chủ dự án",
     page: "Dự án của tôi",
     does: ["Đăng ký, sửa dự án", "Gắn hồ sơ thiết kế dự án (PDD)", "Gửi yêu cầu cấp tín chỉ kèm báo cáo giám sát"],
-    how: "Chọn \"Chủ dự án\" khi kết nối ví lần đầu",
+    how: "Chọn \"Tôi là chủ dự án\" khi kết nối ví lần đầu",
   },
   {
     name: "VVB (tổ chức thẩm định)",
@@ -24,18 +53,22 @@ const ROLES = [
     name: "Doanh nghiệp mua",
     page: "Ví tín chỉ, Dashboard",
     does: ["Nhận, chuyển token PCC", "Hủy tín chỉ để bù trừ, nhận chứng nhận", "Theo dõi phát thải và hạn ngạch"],
-    how: "Chọn \"Doanh nghiệp mua\" khi kết nối ví lần đầu",
+    how: "Chọn \"Tôi là doanh nghiệp mua\" khi kết nối ví lần đầu",
   },
 ];
 
 export default function RoleGuide() {
   return (
-    <section className="panel" style={{ marginTop: 16 }}>
-      <h2 style={{ marginTop: 0 }}>Bắt đầu sử dụng</h2>
-      <p className="muted" style={{ marginTop: 0 }}>
-        Không cần đăng nhập để xem dự án, tra cứu số sê-ri và chứng nhận hủy. Các chức năng còn lại cần bấm "Kết nối
-        MetaMask" trên thanh menu; menu sẽ hiện thêm trang tương ứng với vai trò của tài khoản.
-      </p>
+    <section className="section">
+      <div className="section-head">
+        <div>
+          <h2>Bắt đầu sử dụng</h2>
+          <p className="desc">
+            Không cần đăng nhập để xem dự án, <Link href="/lookup">tra cứu số sê-ri</Link> và chứng nhận hủy. Các chức năng
+            còn lại cần bấm "Kết nối MetaMask"; menu sẽ hiện thêm trang tương ứng với vai trò của tài khoản.
+          </p>
+        </div>
+      </div>
       <div className="roles">
         {ROLES.map((r) => (
           <div key={r.name} className="role">

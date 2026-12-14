@@ -1,0 +1,299 @@
+% ============================================================
+% HÌNH VÀ BẢNG CHƯƠNG 4 (CÔNG NGHỆ, XÂY DỰNG VÀ KIỂM THỬ) — gọi bằng macro trong Chap4.tex
+%   \HinhChuoiKhoi   : cấu trúc liên kết các khối           (fig:chuoikhoi)   [chuyển từ figures_chap2 ngày 17/11/2026]
+%   \BangNenTang     : so sánh nền tảng blockchain          (tab:nentang)     [30/11/2026]
+%   \BangChuanToken  : so sánh chuẩn token                   (tab:chuantoken)  [30/11/2026]
+%   \HinhLuongDApp   : luồng tương tác của dApp              (fig:luongdapp)   [chuyển từ figures_chap2 ngày 17/11/2026]
+%   \BangCongNghe    : công nghệ và phiên bản sử dụng      (tab:congnghe)
+%   \HinhCauTrucMa   : cấu trúc thư mục mã nguồn            (fig:cautrucma)
+%   \BangThongKeMa   : thống kê mã nguồn                     (tab:thongkema)   [30/11/2026]
+%   \HinhTrienKhai   : sơ đồ triển khai hệ thống            (fig:trienkhai)
+%   \BangSepolia     : hợp đồng và giao dịch mẫu trên Sepolia (tab:sepolia)    [30/11/2026]
+%   \HinhUI{tệp}{rộng}{chú thích}{nhãn} : ảnh chụp màn hình image/ui_*.png (fig:ui-...) [30/11/2026]
+%   \HinhUITraCuu    : tra cứu sê-ri và chứng nhận hủy      (fig:ui-tracuu)   [30/11/2026]
+% Phiên bản lấy từ package.json / hardhat.config.js; kiểm tra lại ngày 30/11/2026.
+% ============================================================
+
+% ---------- Cấu trúc liên kết các khối ----------
+\newcommand{\HinhChuoiKhoi}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    truong/.style={draw, minimum width=3.3cm, minimum height=0.55cm,
+                   font=\footnotesize, fill=white, inner sep=1pt},
+    tieude/.style={truong, fill=gray!20, font=\footnotesize\bfseries}]
+  \foreach \i/\x/\ten in {0/0/N-1, 1/4.6/N, 2/9.2/N+1} {
+    \node[tieude] (h\i) at (\x,0) {Khối \ten};
+    \node[truong, below=0pt of h\i] (p\i) {Mã băm khối trước};
+    \node[truong, below=0pt of p\i] (t\i) {Dấu thời gian};
+    \node[truong, below=0pt of t\i] (m\i) {Gốc Merkle};
+    \node[truong, below=0pt of m\i, minimum height=1cm, align=center] (g\i)
+        {Danh sách\\giao dịch};
+    \node[draw, thick, rounded corners=2pt, inner sep=3pt, fit=(h\i)(g\i)] (b\i) {};
+  }
+  \draw[->, thick] (p1.west) -- (b0.east |- p1.west);
+  \draw[->, thick] (p2.west) -- (b1.east |- p2.west);
+  \node[font=\large] at (-2.35,-1.4) {$\cdots$};
+  \node[font=\large] at (11.55,-1.4) {$\cdots$};
+\end{tikzpicture}
+\caption[Cấu trúc liên kết giữa các khối trong chuỗi khối]{Cấu trúc liên kết giữa các khối trong chuỗi khối \hinhtao[Claude]{20/10/2026}}
+\label{fig:chuoikhoi}
+\end{figure}}
+
+% ---------- So sánh nền tảng blockchain ----------
+\newcommand{\BangNenTang}{%
+\begin{table}[!htbp]
+\centering
+\caption{So sánh ba nền tảng blockchain được cân nhắc}
+\label{tab:nentang}
+\small
+\begin{tabularx}{\textwidth}{|L{3.1cm}|Y|Y|Y|}
+\hline
+\HD{Tiêu chí} & \HD{Ethereum} & \HD{Hyperledger Fabric} & \HD{Chia} \\
+\hline
+Mô hình truy cập & Công khai, ai cũng đọc và gửi giao dịch & Cấp phép, chỉ thành viên đã đăng ký tham gia & Công khai \\
+\hline
+Đồng thuận & Proof of Stake & Sắp thứ tự (Raft), không cần token & Proof of Space and Time \\
+\hline
+Ngôn ngữ smart contract & Solidity (EVM) & Go, Java, JavaScript (chaincode) & Chialisp \\
+\hline
+Chuẩn token & ERC-20, ERC-721, ERC-1155 & Không có chuẩn chung & CAT, NFT1 \\
+\hline
+Ví người dùng & MetaMask và nhiều ví khác & Chứng chỉ do tổ chức cấp & Ví Chia \\
+\hline
+Mạng thử nghiệm công khai & Sepolia, có Etherscan & Không (mỗi tổ chức tự dựng) & Có \\
+\hline
+Bên thứ ba tự kiểm tra & Có & Chỉ khi được cấp quyền đọc & Có \\
+\hline
+Hệ thống tương tự đã dùng & Toucan Protocol (trên Polygon, Celo, tương thích EVM) & Vaccargiu và cộng sự & CAD Trust \\
+\hline
+\end{tabularx}
+\end{table}}
+
+% ---------- So sánh chuẩn token ----------
+\newcommand{\BangChuanToken}{%
+\begin{table}[!htbp]
+\centering
+\caption{So sánh các chuẩn token cho tín chỉ các-bon}
+\label{tab:chuantoken}
+\small
+\begin{tabularx}{\textwidth}{|L{3.6cm}|Y|Y|Y|}
+\hline
+\HD{Tiêu chí} & \HD{ERC-20} & \HD{ERC-721} & \HD{ERC-1155} \\
+\hline
+Mỗi token có dữ liệu riêng & Không, mọi token như nhau & Có, theo tokenId & Có, theo id loại token \\
+\hline
+Chia nhỏ để giao dịch & Có & Không & Có trong cùng một id \\
+\hline
+Giữ dự án, vintage, dãy sê-ri của lô & Không & Có & Có, nhưng các bản của một id dùng chung dữ liệu \\
+\hline
+Hỗ trợ của ví và trình duyệt khối & Rất phổ biến & Phổ biến & Ít hơn \\
+\hline
+Vai trò trong đồ án & Token PCC của pool & NFT đại diện cho lô tín chỉ & Không dùng \\
+\hline
+\end{tabularx}
+\end{table}}
+
+% ---------- Luồng tương tác của ứng dụng phi tập trung ----------
+\newcommand{\HinhLuongDApp}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    hop/.style={draw, rounded corners=3pt, align=center, font=\footnotesize,
+                text width=2.1cm, minimum height=1.1cm, fill=white},
+    nhan/.style={font=\scriptsize, align=center}]
+  \node[hop]                         (u)   at (0,0)     {Người dùng};
+  \node[hop]                         (fe)  at (3.7,0)   {Giao diện web\\(Next.js,\\ethers.js)};
+  \node[hop]                         (mm)  at (7.4,0)   {Ví\\MetaMask\\(giữ khóa riêng)};
+  \node[hop, text width=2.6cm, minimum height=1.6cm, fill=gray!12]
+                                     (net) at (11.3,0)  {Mạng Ethereum\\(Sepolia)\\nút RPC, EVM,\\hợp đồng thông minh};
+  \node[hop]                         (be)  at (3.7,-3)  {Backend\\(Node.js, Express)};
+  \node[hop]                         (db)  at (0,-3)    {CSDL off-chain\\(PostgreSQL)};
+
+  \draw[->] (u) -- node[nhan, above] {thao tác} (fe);
+  \draw[->] (fe) -- node[nhan, above] {yêu cầu ký\\(EIP-1193)} (mm);
+  \draw[->] (mm) -- node[nhan, above] {giao dịch\\đã ký} (net);
+  \draw[->, dashed] (fe.north) to[bend left=22]
+      node[nhan, above] {đọc trạng thái on-chain (call)} (net.north);
+  \draw[->] (net.south) |- node[nhan, pos=0.75, below] {sự kiện (CreditMinted, Transfer, CreditRetired)} (be.east);
+  \draw[<->] (fe) -- node[nhan, right] {API REST} (be);
+  \draw[<->] (be) -- node[nhan, above] {đọc/ghi} (db);
+\end{tikzpicture}
+\caption[Luồng tương tác giữa giao diện, ví MetaMask, mạng Ethereum và backend]{Luồng tương tác giữa giao diện, ví MetaMask, mạng Ethereum và backend \hinhtao[Claude]{20/10/2026, Updated: 30/11/2026}}
+\label{fig:luongdapp}
+\end{figure}}
+
+\newcommand{\BangCongNghe}{%
+\begin{table}[htbp]
+\centering
+\caption{Công nghệ và phiên bản sử dụng}
+\label{tab:congnghe}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|p{4.4cm}|X|}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ (phiên bản)} & \textbf{Vai trò}\\ \hline
+Hợp đồng thông minh & Solidity 0.8.24, OpenZeppelin Contracts 5.1.0 & ERC-721, ERC-20, AccessControl, Pausable, ReentrancyGuard\\ \hline
+Môi trường phát triển & Hardhat 2.29, hardhat-toolbox 5 (ethers 6, Mocha/Chai, solidity-coverage, gas reporter) & Biên dịch, kiểm thử, đo độ phủ và gas, triển khai, verify mã trên Etherscan\\ \hline
+Mạng blockchain & Hardhat Network (cục bộ), Ethereum Sepolia & Kiểm thử và triển khai thử nghiệm\\ \hline
+Backend & Node.js 22.14, Express 4.21, jsonwebtoken 9, multer 1.4 & API REST, xác thực bằng chữ ký ví, tải hồ sơ\\ \hline
+Cơ sở dữ liệu & PostgreSQL 16 (Docker, thư viện pg 8.13); pg-mem 3 khi kiểm thử & Lưu dữ liệu off-chain theo mô hình CAD Trust\\ \hline
+Đồng bộ sự kiện & ethers 6.13 (JsonRpcProvider, queryFilter) & Đọc sự kiện on-chain vào CSDL\\ \hline
+Kiểm thử API & node:test (Node.js 22), supertest 7 & Gọi API trên CSDL trong bộ nhớ\\ \hline
+Frontend & Next.js 14.2 (App Router), React 18.3, ethers 6.13 & Giao diện web, kết nối MetaMask\\ \hline
+Ví & MetaMask (tiện ích trình duyệt) & Ký đăng nhập và ký giao dịch\\ \hline
+\end{tabularx}
+\end{table}}
+
+\newcommand{\HinhCauTrucMa}{%
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}l l@{}}
+\texttt{DATN-CarbonCreditOnBlockChain/} & \\
+\texttt{\quad contracts/} & \textit{Hardhat}\\
+\texttt{\quad\quad contracts/CarbonCreditNFT.sol} & lô tín chỉ ERC-721: mint, retire\\
+\texttt{\quad\quad contracts/CarbonPool.sol} & pool ERC-20: deposit, redeem, retire\\
+\texttt{\quad\quad test/CarbonCredit.test.js} & 26 ca kiểm thử TC-01 đến TC-26\\
+\texttt{\quad\quad scripts/deploy.js} & triển khai, cấp quyền\\
+\texttt{\quad\quad scripts/demo.js} & kịch bản demo tính toán kép, đo gas\\
+\texttt{\quad\quad scripts/e2e-indexer.js} & kiểm thử on-chain $\rightarrow$ CSDL\\
+\texttt{\quad\quad scripts/smoke-api.js} & kiểm thử toàn hệ thống đang chạy\\
+\texttt{\quad\quad scripts/sample-sepolia.js} & luồng mẫu trên Sepolia\\
+\texttt{\quad\quad deployments/*.json} & địa chỉ hợp đồng theo mạng\\
+\texttt{\quad backend/} & \textit{Node.js + Express}\\
+\texttt{\quad\quad db/schema.sql} & lược đồ CSDL (CAD Trust + ứng dụng)\\
+\texttt{\quad\quad src/routes/*.js} & tám nhóm endpoint API\\
+\texttt{\quad\quad src/indexer.js} & đồng bộ sự kiện on-chain\\
+\texttt{\quad\quad test/api.test.js} & 18 ca kiểm thử API-01 đến API-18\\
+\texttt{\quad frontend/} & \textit{Next.js}\\
+\texttt{\quad\quad app/} & chín màn hình giao diện\\
+\texttt{\quad\quad components/WalletProvider.js} & đăng nhập bằng ví\\
+\texttt{\quad\quad lib/chain.js, lib/api.js} & gọi hợp đồng và API\\
+\end{tabular}
+\caption[Cấu trúc thư mục mã nguồn]{Cấu trúc thư mục mã nguồn \hinhtao[Claude]{21/10/2026, Updated: 30/11/2026}}
+\label{fig:cautrucma}
+\end{figure}}
+
+% ---------- Thống kê mã nguồn (đếm ngày 30/11/2026, chỉ tệp .sol, .js, .sql, .css do sinh viên viết) ----------
+\newcommand{\BangThongKeMa}{%
+\begin{table}[!htbp]
+\centering
+\caption{Thống kê mã nguồn của hệ thống}
+\label{tab:thongkema}
+\small
+\begin{tabularx}{\textwidth}{|L{3.4cm}|r|r|Y|}
+\hline
+\HD{Thành phần} & \HD{Số tệp} & \HD{Số dòng} & \HD{Nội dung chính} \\
+\hline
+Smart contract & 2 & 387 & 2 hợp đồng, 5 sự kiện riêng, 10 lỗi tùy chỉnh \\
+\hline
+Kiểm thử và script hợp đồng & 7 & 829 & 26 ca kiểm thử đơn vị, 6 script triển khai, demo, kiểm thử tích hợp \\
+\hline
+Backend & 17 & 1.506 & 8 router, 28 endpoint, bộ đồng bộ sự kiện, lược đồ 15 bảng \\
+\hline
+Kiểm thử backend & 2 & 408 & 18 ca kiểm thử API \\
+\hline
+Frontend & 17 & 1.479 & 9 màn hình, 4 thành phần dùng chung, 2 tệp thư viện \\
+\hline
+\textbf{Tổng} & \textbf{45} & \textbf{4.609} & \\
+\hline
+\end{tabularx}
+\end{table}}
+
+\newcommand{\HinhTrienKhai}{%
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[>=Stealth, font=\footnotesize,
+    hop/.style={draw, rounded corners=3pt, align=center, fill=white, minimum height=1.1cm, text width=3.2cm},
+    nhan/.style={font=\scriptsize, align=center}]
+  \node[draw, dashed, rounded corners=4pt, minimum width=15.4cm, minimum height=5.7cm,
+        label={[font=\scriptsize\itshape, anchor=south west]south west:Máy chủ ứng dụng (máy phát triển của sinh viên)}]
+        (may) at (5.2,-1.55) {};
+  \node[hop] (br)  at (0,0)    {\textbf{Trình duyệt}\\ giao diện Next.js\\ + MetaMask};
+  \node[hop] (fe)  at (0,-3.2) {\textbf{Frontend}\\ Next.js, cổng 3000};
+  \node[hop] (be)  at (5.2,0)  {\textbf{Backend}\\ Express, cổng 4000\\ + bộ đồng bộ sự kiện};
+  \node[hop] (db)  at (10.4,0) {\textbf{PostgreSQL 16}\\ (Docker)\\ CSDL\\ carbon\_sepolia};
+  \node[hop] (fs)  at (10.4,-3.2) {\textbf{Kho tệp}\\ thư mục uploads/};
+  \node[hop] (rpc) at (5.2,-3.2) {\textbf{Nút RPC công khai}\\ publicnode.com};
+  \node[hop, fill=gray!10] (eth) at (5.2,-6.0) {\textbf{Ethereum Sepolia}\\ CarbonCreditNFT, CarbonPool};
+  \node[hop] (scan) at (10.4,-6.0) {\textbf{Etherscan}\\ tra cứu giao dịch,\\ mã nguồn đã verify};
+  \draw[->] (fe) -- node[nhan, left] {tải trang\\ (HTTP)} (br);
+  \draw[<->] (br) -- node[nhan, above] {REST/JSON\\ + JWT} (be);
+  \draw[<->] (be) -- node[nhan, above] {SQL} (db);
+  \draw[->] (be) -- node[nhan, right] {lưu tệp} (fs);
+  \draw[->] (be) -- node[nhan, right] {đọc sự kiện} (rpc);
+  \draw[->] (br.south east) to[bend left=10] (rpc.north west);
+  \node[nhan, anchor=east] at (2.45,-1.85) {MetaMask ký\\ và gửi giao dịch};
+  \draw[<->] (rpc) -- (eth);
+  \draw[->] (eth) -- node[nhan, above] {đọc khối} (scan);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Sơ đồ triển khai hệ thống]{Sơ đồ triển khai hệ thống \hinhtao[Claude]{21/10/2026, Updated: 30/11/2026}}
+\label{fig:trienkhai}
+\end{figure}}
+
+% ---------- Hợp đồng và giao dịch mẫu trên Sepolia (contracts/deployments/sepolia.json, sample-sepolia.json) ----------
+\newcommand{\BangSepolia}{%
+\begin{table}[!htbp]
+\centering
+\caption{Hợp đồng và giao dịch mẫu trên testnet Sepolia}
+\label{tab:sepolia}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{3.6cm}|Y|r|}
+\hline
+\HD{Mục} & \HD{Địa chỉ hoặc mã giao dịch} & \HD{Gas} \\
+\hline
+Ví cơ quan quản lý & \texttt{0x0AD34A1BDd421F316f6Db16aD87469AB47635Cd7} & -- \\
+\hline
+Hợp đồng CarbonCreditNFT & \texttt{0xe334873023AEd8E84E725Db27B0eEf1b928b617C} & -- \\
+\hline
+Hợp đồng CarbonPool & \texttt{0x5867bcdb5f2593c529910C992636167A08162D70} & -- \\
+\hline
+Phát hành lô \#1, sê-ri 1--1000 & \texttt{0x985f02e8125552a257daeb6f284acb25}\newline\texttt{0c576ffcf9725f198eda3135fe60891c} & 1.484.784 \\
+\hline
+Nạp lô \#1 vào pool & \texttt{0x3506823e7c1e310ece72f9ed8fb8e000}\newline\texttt{284bc1534de8617f6b4582cf2d069415} & 712.187 \\
+\hline
+Chuyển 300 PCC cho Công ty B & \texttt{0xd23539bf2e939626dc2f044c42c14432}\newline\texttt{0c76cfabc5bc4c7c3b2e6611e1b94ca0} & 140.815 \\
+\hline
+Công ty B hủy sê-ri 1--300 & \texttt{0x4ecfd896d58e99c35a7ced216f29f207}\newline\texttt{b9daed1fff3aeb2e9db765dfabfd2dc2} & 1.164.597 \\
+\hline
+\end{tabularx}
+\end{table}}
+
+% ---------- Ảnh chụp màn hình giao diện (30/11/2026) ----------
+% Chụp bằng Edge headless (rộng 1150 px, tỉ lệ 1,5) trên mạng Hardhat cục bộ với dữ liệu mẫu giống luồng Sepolia;
+% đăng nhập bằng chữ ký từ tài khoản Hardhat (#0 cơ quan quản lý, #1 VVB, #3 Công ty B).
+\newcommand{\HinhUI}[4]{%
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=#2\textwidth]{image/#1}
+\caption[#3]{#3 \hinhtao[Claude]{30/11/2026}}
+\label{#4}
+\end{figure}}
+
+\newcommand{\HinhUITraCuu}{%
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.88\textwidth}
+\centering
+\includegraphics[width=\textwidth]{image/ui_lookup.png}
+\caption{Tra cứu sê-ri 150 của dự án VN-SOLAR-0007, vintage 2025}
+\label{fig:ui-lookup}
+\end{subfigure}
+
+\vspace{4mm}
+\begin{subfigure}{0.88\textwidth}
+\centering
+\includegraphics[width=\textwidth]{image/ui_certificate.png}
+\caption{Trang chứng nhận hủy \#0}
+\label{fig:ui-certificate}
+\end{subfigure}
+\caption[Màn hình Tra cứu và trang chứng nhận hủy]{Màn hình Tra cứu và trang chứng nhận hủy \hinhtao[Claude]{30/11/2026}}
+\label{fig:ui-tracuu}
+\end{figure}}

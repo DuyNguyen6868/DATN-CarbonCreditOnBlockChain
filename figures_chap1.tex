@@ -1,7 +1,8 @@
 % ============================================================
 % FIGURES_CHAP1.TEX — Hình tự vẽ (TikZ) cho Chương 1
 % Mỗi hình là một lệnh, gọi đúng chỗ trong Chap1.tex:
-%   \HinhDieuSau  \HinhMRV  \HinhVaccargiu  \HinhToucan  \HinhKienTruc
+%   \HinhDieuSau  \HinhMRV  \HinhVaccargiu  \HinhToucan  \HinhKienTruc  \HinhMoHinhToChuc
+%   \HinhLuongEndToEnd (14/12/2026)
 % Các hình được vẽ vừa bề rộng vùng chữ (15 cm), không cần thu nhỏ.
 % Preamble main.tex cần:
 %   \usepackage{tikz}
@@ -287,5 +288,78 @@
 \caption[Mô hình tổ chức thị trường các-bon trong nước]%
 {Mô hình tổ chức và luồng dữ liệu giữa các bên của thị trường các-bon trong nước (tổng hợp từ Thông tư 11/2026/TT-BNNMT~\cite{vietnam2026thongtu11}, Nghị định 29/2026/NĐ-CP~\cite{vietnam2026nghidinh29} và Nghị định 396/2026/NĐ-CP~\cite{vietnam2026nghidinh396}) \hinhtao[Claude]{04/11/2026}}
 \label{fig:mohinhtochuc}
+\end{figure}
+}
+
+% ------------------------------------------------------------
+% HÌNH: Luồng end-to-end của một tín chỉ trong ba hệ thống hiện có — mục Luồng end-to-end
+% (tạo ngày 14/12/2026). Màu ô: xám = chỉ đơn vị vận hành thấy; vàng = công bố một phần;
+% xanh = bên ngoài tự kiểm tra được; viền đỏ nét đứt = một tín chỉ được ghi ở hai nơi.
+% Số bước trong ô khớp với số bước trong văn bản (Chap1.tex, subsec:ks-luong).
+% ------------------------------------------------------------
+\newcommand{\HinhLuongEndToEnd}{%
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    b/.style        = {draw, rounded corners=2pt, align=center, text width=1.7cm,
+                       minimum height=1.6cm, inner sep=2pt, font=\scriptsize},
+    noibo/.style    = {b, fill=black!8},
+    motphan/.style  = {b, fill=yellow!25},
+    congkhai/.style = {b, fill=green!18},
+    haisocai/.style = {draw=red!70, very thick, dashed},
+    lan/.style      = {font=\scriptsize\bfseries, align=center, text width=1.3cm, inner sep=1pt},
+    mt/.style       = {-{Stealth[length=4pt]}, semithick},
+]
+    % Dải phân cách giữa các làn
+    \draw[black!25] (0.1, -1.0) -- (14.9, -1.0);
+    \draw[black!25] (0.1, -3.0) -- (14.9, -3.0);
+
+    % ---- Làn 1: hệ thống trong nước ----
+    \node[lan] at (0.75, 0) {Hệ thống\\trong nước};
+    \node[noibo]  (t1) at (2.39, 0)  {1. Quyết định cấp\\{\itshape UBND tỉnh}};
+    \node[noibo]  (t2) at (4.71, 0)  {2. Ghi sổ, cấp sê-ri\\{\itshape Bộ, 05 ngày}};
+    \node[noibo]  (t3) at (7.04, 0)  {3. Ký gửi\\{\itshape VSDC, 01 ngày}};
+    \node[noibo]  (t4) at (9.36, 0)  {4. Khớp lệnh, thanh toán\\{\itshape HNX, VSDC}};
+    \node[noibo, haisocai] (t5) at (11.69, 0) {5. Đối soát cuối ngày\\{\itshape Bộ -- VSDC}};
+    \node[motphan] (t6) at (14.01, 0) {6. Bù trừ, hủy\\{\itshape công bố trong 72 giờ}};
+
+    % ---- Làn 2: Verra Registry ----
+    \node[lan] at (0.75, -2.0) {Verra\\Registry};
+    \node[motphan]  (v1) at (2.39, -2.0)  {1. Đăng ký dự án\\{\itshape PDD, validation}};
+    \node[noibo]    (v2) at (4.71, -2.0)  {2. Verification\\{\itshape VVB}};
+    \node[motphan]  (v3) at (7.04, -2.0)  {3. Cấp VCU\\{\itshape trừ tài khoản đệm}};
+    \node[noibo]    (v4) at (9.36, -2.0)  {4. Chuyển VCU\\{\itshape giữa các tài khoản}};
+    \node[noibo]    (v5) at (11.69, -2.0) {5. Thanh toán\\{\itshape ngoài Registry}};
+    \node[congkhai] (v6) at (14.01, -2.0) {6. Hủy (retire)\\{\itshape báo cáo công khai}};
+
+    % ---- Làn 3: Toucan Protocol ----
+    \node[lan] at (0.75, -4.0) {Toucan\\Protocol};
+    \node[motphan]  (k1) at (2.39, -4.0)  {1. Tín chỉ đã cấp\\{\itshape Verra, Puro}};
+    \node[motphan, haisocai] (k2) at (4.71, -4.0) {2. Hủy trên Registry gốc\\{\itshape cầu nối cũ}};
+    \node[congkhai] (k3) at (7.04, -4.0)  {3. Batch NFT\\{\itshape ERC-721}};
+    \node[congkhai] (k4) at (9.36, -4.0)  {4. Token TCO2\\{\itshape ERC-20}};
+    \node[congkhai] (k5) at (11.69, -4.0) {5. Nạp pool, giao dịch\\{\itshape BCT, CHAR}};
+    \node[congkhai] (k6) at (14.01, -4.0) {6. retire()\\{\itshape NFT chứng nhận}};
+
+    \foreach \a/\b in {t1/t2, t2/t3, t3/t4, t4/t5, t5/t6,
+                       v1/v2, v2/v3, v3/v4, v4/v5, v5/v6,
+                       k1/k2, k2/k3, k3/k4, k4/k5, k5/k6}
+        \draw[mt] (\a) -- (\b);
+
+    % ---- Chú giải ----
+    \begin{scope}[font=\scriptsize]
+        \node[draw, fill=black!8, minimum size=0.3cm] (g1) at (0.35, -5.25) {};
+        \node[anchor=west] at (g1.east) {Chỉ đơn vị vận hành thấy};
+        \node[draw, fill=yellow!25, minimum size=0.3cm] (g2) at (4.1, -5.25) {};
+        \node[anchor=west] at (g2.east) {Công bố một phần};
+        \node[draw, fill=green!18, minimum size=0.3cm] (g3) at (7.1, -5.25) {};
+        \node[anchor=west] at (g3.east) {Bên ngoài tự kiểm tra được};
+        \node[draw=red!70, very thick, dashed, minimum size=0.3cm] (g4) at (11.3, -5.25) {};
+        \node[anchor=west] at (g4.east) {Một tín chỉ ghi ở hai nơi};
+    \end{scope}
+\end{tikzpicture}
+\caption[Luồng end-to-end của một tín chỉ trong ba hệ thống hiện có]%
+{Luồng end-to-end của một tín chỉ trong hệ thống trong nước, Verra Registry và Toucan Protocol (tổng hợp từ~\cite{vietnam2026thongtu11,verra2024vcs,toucan2025docs,badgley2022zombies}) \hinhtao[Claude]{14/12/2026}}
+\label{fig:ks-luong}
 \end{figure}
 }

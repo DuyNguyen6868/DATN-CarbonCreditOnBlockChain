@@ -15,6 +15,13 @@
 % Cho phép ngắt dòng URL dài trong danh mục tài liệu tham khảo tại dấu gạch nối, dấu chấm
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-\do\.\do\/}
 
+% [TẠM ẨN 15/12/2026] Chương 5, 6 đang để trong chú thích (xem chỗ \input{Chap5} bên dưới). Hai nhãn tạm sau giữ
+% cho các chỗ nhắc Chương 5, 6 ở Chương 1, 3, 4 và phụ lục in đúng số chương; xóa khi bật lại hai chương.
+\makeatletter
+\newlabel{chap:giaiphap}{{5}{}{Giải pháp và đóng góp}{Doc-Start}{}}
+\newlabel{chap:ketluan}{{6}{}{Kết luận và hướng phát triển}{Doc-Start}{}}
+\makeatother
+
 \begin{document}
 \bstctlcite{BSTcontrol}   % in đầy đủ tên tác giả lặp lại trong TLTK (không dùng "——"), xem References.bib
 
@@ -84,25 +91,19 @@
 
 % ================= 4. LỜI CẢM ƠN + TÓM TẮT (CÙNG 1 TRANG, SINH VIÊN KÝ) =================
 % Theo hướng dẫn của Khoa: "Lời cảm ơn" và "Tóm tắt đồ án" trình bày trong 1 trang, sinh viên ký
-% và ghi rõ họ tên. Nội dung tóm tắt theo mẫu SoICT (0_3_Tom_tat_noi_dung.tex).
-% [BẢN NHÁP] Viết nháp ngày 30/11/2026. Lời cảm ơn là phần riêng của sinh viên: sinh viên viết lại
-% theo ý mình (có thể xưng "em" ở phần này nếu GVHD cho phép), thêm người cần cảm ơn cụ thể.
-% Tóm tắt khoảng 270 chữ; nếu cả trang tràn sang trang sau thì rút gọn lời cảm ơn.
-\clearpage
-\begingroup\setstretch{1.25}% giãn dòng 1,25 riêng trang này để lời cảm ơn, tóm tắt và chữ ký nằm trong một trang
-\begin{center}\vspace*{6pt}\textbf{LỜI CẢM ƠN}\end{center}
-% Ngắn gọn, khoảng 100–150 từ, tránh từ sáo rỗng.
-Lời đầu tiên, xin gửi lời cảm ơn chân thành tới PGS.TS Lê Chí Ngọc, người đã định hướng đề tài và góp ý cho từng bản báo cáo. Xin cảm ơn các thầy cô Khoa Toán -- Tin, Đại học Bách khoa Hà Nội đã truyền đạt những kiến thức nền tảng mà đồ án đã vận dụng. Cuối cùng, xin cảm ơn gia đình và bạn bè đã luôn động viên, hỗ trợ trong suốt thời gian học tập và thực hiện đồ án.
-
-\begin{center}\vspace{6pt}\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}\end{center}
-% Tối đa khoảng 300 chữ, viết thành đoạn văn, không gạch đầu dòng. Theo thứ tự: (i) vấn đề cần
-% giải quyết và hạn chế của các hướng tiếp cận hiện có; (ii) hướng tiếp cận của đồ án và lý do;
-% (iii) tổng quan giải pháp, công cụ sử dụng; (iv) đóng góp chính, kết quả đạt được, tính thực tế,
-% hướng phát triển; kiến thức và kỹ năng đạt được.
-Thị trường các-bon chỉ vận hành được khi mỗi tín chỉ được cấp, giao dịch và hủy đúng một lần, nhưng các hệ thống đăng ký hiện nay lưu toàn bộ dữ liệu ở một đơn vị vận hành, nên bên mua và bên thứ ba khó tự kiểm tra nguồn gốc của tín chỉ và bằng chứng hủy, còn dữ liệu giữa các hệ thống bị phân mảnh. Các giao thức token hóa cho phép kiểm tra công khai nhưng làm mất dãy sê-ri khi gom tín chỉ vào pool. Đồ án xây dựng một hệ thống quản lý tín chỉ các-bon theo kiến trúc lai: ba thao tác phát hành, chuyển nhượng và hủy chạy bằng smart contract trên Ethereum, còn dữ liệu dự án và hồ sơ nằm trong cơ sở dữ liệu off-chain theo mô hình CAD Trust V2.0. Mỗi lô tín chỉ là một NFT ERC-721 do cơ quan quản lý phát hành sau khi bên thẩm định độc lập phê duyệt, và hợp đồng chặn dãy sê-ri trùng. Một pool ERC-20 cho phép giao dịch từng phần, và việc hủy từ pool vẫn ghi được người hủy và dãy sê-ri cụ thể. Hệ thống dùng Solidity, OpenZeppelin, Hardhat, Node.js, Express, PostgreSQL và Next.js. Cả 26 ca kiểm thử hợp đồng (độ phủ 100\% theo câu lệnh, 88,46\% theo nhánh), 18 ca kiểm thử API và hai kịch bản tích hợp đều đạt, và hai hợp đồng đã được triển khai, xác minh trên testnet Sepolia. Cơ chế chống tính toán kép mới có hiệu lực trong phạm vi hệ thống; hướng phát triển là liên thông với các hệ thống đăng ký khác, chữ ký số của bên thẩm định và kiểm toán bảo mật. Qua đồ án, sinh viên rèn luyện được kỹ năng phân tích nghiệp vụ, thiết kế hệ thống phân tán và lập trình smart contract.
-
-\khoichuky{Sinh viên thực hiện}
-\endgroup
+% và ghi rõ họ tên. Nội dung tóm tắt theo mẫu SoICT (0_3_Tom_tat_noi_dung.tex): tối đa khoảng 300 chữ,
+% viết thành đoạn văn: (i) vấn đề và hạn chế của các hướng hiện có; (ii) hướng tiếp cận và lý do;
+% (iii) tổng quan giải pháp, công cụ; (iv) đóng góp, kết quả, hướng phát triển; kiến thức, kỹ năng đạt được.
+% [VIẾT SAU] 15/12/2026: bỏ bản nháp theo yêu cầu, sinh viên tự viết lại. Bản nháp cũ (30/11/2026) ở
+% backup/2026-12-15_truoc-rut-gon/main.tex. Khung để điền:
+% \clearpage
+% \begingroup\setstretch{1.25}
+% \begin{center}\vspace*{6pt}\textbf{LỜI CẢM ƠN}\end{center}
+% <lời cảm ơn>
+% \begin{center}\vspace{6pt}\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}\end{center}
+% <tóm tắt>
+% \khoichuky{Sinh viên thực hiện}
+% \endgroup
 %
 % % ABSTRACT: không bắt buộc (mẫu SoICT). Nếu viết thì phải đủ nội dung như bản tiếng Việt.
 % % \clearpage
@@ -255,11 +256,15 @@ Vintage         & Năm xảy ra lượng giảm phát thải ghi trên tín ch�
 % Chương 5 = mẫu SoICT chương 5 "Các giải pháp và đóng góp nổi bật" (tối thiểu 5 trang;
 % nếu ngắn hơn thì gộp vào chương kết luận).
 % Viết nháp 30/11/2026.
-\input{Chap5}
+% [TẠM ẨN 15/12/2026] Báo cáo tiến độ đợt 2 chỉ cần đến Chương 4 nên Chương 5, 6 tạm để trong chú thích
+% (nội dung Chap5.tex, Chap6.tex giữ nguyên). Khi bật lại: bỏ dấu % ở hai dòng \input và xóa hai nhãn tạm
+% chap:giaiphap, chap:ketluan ở cuối phần khai báo (ngay trước \begin{document}). Hai nhãn tạm này giữ cho các chỗ nhắc "Chương 5", "Chương 6" ở Chương 1, 3, 4 và
+% phụ lục vẫn in đúng số chương dự kiến thay vì "??".
+% \input{Chap5}
 
 % Chương 6 = mẫu SoICT chương 6 "Kết luận và hướng phát triển".
 % Viết nháp 30/11/2026.
-\input{Chap6}
+% \input{Chap6}
 
 % ================= TÀI LIỆU THAM KHẢO (kiểu IEEE) =================
 % Mẫu SoICT: chỉ tài liệu được trích dẫn mới xuất hiện; không dùng bài giảng, Wikipedia, trang web

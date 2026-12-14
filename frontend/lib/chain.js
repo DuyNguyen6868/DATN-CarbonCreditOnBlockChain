@@ -2,7 +2,8 @@ import { BrowserProvider, Contract } from "ethers";
 import contracts from "./contracts.json";
 
 export const deployment = contracts.deployment;
-export const EXPLORER = process.env.NEXT_PUBLIC_EXPLORER || "";
+// Mạng Hardhat cục bộ (31337) không có trình duyệt khối, nên bỏ qua NEXT_PUBLIC_EXPLORER khi chạy mạng này.
+export const EXPLORER = deployment?.chainId === 31337 ? "" : process.env.NEXT_PUBLIC_EXPLORER || "";
 
 export const txUrl = (hash) => (EXPLORER ? `${EXPLORER}/tx/${hash}` : null);
 export const addressUrl = (a) => (EXPLORER ? `${EXPLORER}/address/${a}` : null);
