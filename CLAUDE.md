@@ -303,7 +303,8 @@ trùng macro. Nội dung từng chương:
   4–5 trang để giữ tổng khoảng 120 trang.
 - Sinh viên đọc lại các đoạn và bốn sơ đồ mới của Chương 2 (15/12).
 - (15/12) Đã commit 05e92e2 trên nhánh `bao-cao-tien-do-dot-2-2026-12-15` và push lên origin (không gồm `.claude/`).
-  `main` cục bộ vẫn đi trước `origin/main` 3 commit cũ (a41fece, 4701ed2, 18ff01d) chưa push; nhánh mới chưa hợp nhất vào `main`.
+  Sau đó hợp nhất (fast-forward) vào `main` và push `main` lên origin; nhánh cũ `bao-cao-chuong-2-3-2026-11-25` đã nằm
+  trong `main` từ trước. `origin/main` nay khớp `main` cục bộ.
 
 ### Lệch giữa thiết kế và mã nguồn (`[CẦN SỬA MÃ]`)
 - Không còn (đã sửa 29/11/2026). Tài liệu giải thích slide (artifact FcVevjJyqZ9bk8AEq38mxK) đã cập
