@@ -302,7 +302,8 @@ trùng macro. Nội dung từng chương:
 - Bật lại Chương 5, 6 sau báo cáo tiến độ đợt 2 (xem chú thích `[TẠM ẨN]` trong main.tex); khi đó cắt bớt khoảng
   4–5 trang để giữ tổng khoảng 120 trang.
 - Sinh viên đọc lại các đoạn và bốn sơ đồ mới của Chương 2 (15/12).
-- (15/12) Ảnh giao diện đã thay; còn lại: commit giao diện mới, ảnh, báo cáo rút gọn (chưa commit).
+- (15/12) Đã commit 05e92e2 trên nhánh `bao-cao-tien-do-dot-2-2026-12-15` và push lên origin (không gồm `.claude/`).
+  `main` cục bộ vẫn đi trước `origin/main` 3 commit cũ (a41fece, 4701ed2, 18ff01d) chưa push; nhánh mới chưa hợp nhất vào `main`.
 
 ### Lệch giữa thiết kế và mã nguồn (`[CẦN SỬA MÃ]`)
 - Không còn (đã sửa 29/11/2026). Tài liệu giải thích slide (artifact FcVevjJyqZ9bk8AEq38mxK) đã cập
