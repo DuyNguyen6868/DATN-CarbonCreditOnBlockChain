@@ -1,0 +1,292 @@
+% ============================================================
+% CHƯƠNG 3 — THIẾT KẾ HỆ THỐNG
+% Viết lại ngày 17/11/2026 theo yêu cầu của sinh viên: Chương 3 "Thiết kế, triển khai và đánh giá" đổi thành
+% "Thiết kế hệ thống". Phần Xây dựng ứng dụng, Kiểm thử, Triển khai (cùng các bảng \BangCongNghe, \BangTest...,
+% \HinhTrienKhai, \HinhCauTrucMa) chuyển sang Chap4.tex "Công nghệ, xây dựng và kiểm thử hệ thống".
+% Bản trước: backup/2026-11-17_truoc-phantich-thietke/Chap3.tex.
+%
+% Bố cục theo mẫu SoICT: Thiết kế kiến trúc (lựa chọn kiến trúc, thiết kế tổng quan = biểu đồ gói,
+% thiết kế chi tiết gói) -> Thiết kế chi tiết (giao diện, lớp, trình tự, API, CSDL).
+% Đã thống nhất (07/11/2026): VVB chỉ phê duyệt, cơ quan quản lý phát hành (ISSUER_ROLE).
+% Mã đã sửa theo thiết kế (29/11/2026): mintBatch dưới ISSUER_ROLE, trường CreditBatch.issuer, sự kiện
+% CreditMinted(..., issuer, ...), frontend/app/admin cấp ISSUER_ROLE và có nút phát hành; /verifier chỉ phê duyệt.
+% Các chương 4–6 chưa \input trong main.tex, nên chương này không \ref tới nhãn của các chương đó.
+% Văn phong: xem ghi chú đầu Chap1.tex. [BẢN NHÁP] Sinh viên đọc lại và sửa theo văn phong của mình.
+% Bổ sung 25/11/2026 (bản trước: backup/2026-11-25_truoc-bo-sung-uc/Chap3.tex): biểu đồ gói chi tiết
+% frontend, backend; đặc tả màn hình và ba mockup; biểu đồ trình tự đăng nhập; bảng chi tiết hai bảng CSDL.
+% ============================================================
+
+\chapter{THIẾT KẾ HỆ THỐNG}
+\label{chap:thietke}
+\input{figures_chap3}
+
+Chương này trình bày thiết kế của hệ thống dựa trên các use case và yêu cầu phi chức năng ở Chương~\ref{chap:phantich}. Mục~\ref{sec:tk-kientruc} chọn kiến trúc lai kết hợp với kiến trúc phân lớp, rồi chia hệ thống thành các gói của ba thành phần frontend, backend và smart contract. Mục~\ref{sec:tk-chitiet} đi vào thiết kế chi tiết gồm giao diện, các lớp của hai smart contract và vòng đời của một lô tín chỉ, các biểu đồ trình tự cho đăng nhập và hai quy trình nghiệp vụ chính, thiết kế API và thiết kế cơ sở dữ liệu. Trong mỗi phần, thiết kế ghi rõ ràng buộc chống tính toán kép nào nằm ở smart contract và ràng buộc nào chỉ nằm ở backend.
+
+% ------------------------------------------------------------
+\section{Thiết kế kiến trúc}
+\label{sec:tk-kientruc}
+
+\subsection*{Lựa chọn kiến trúc phần mềm}
+\label{sec:kientruc}
+
+Từ các yêu cầu ở Chương~\ref{chap:phantich}, đồ án chọn kiến trúc lai (hybrid architecture)\index{Kien truc lai@Kiến trúc lai (Hybrid Architecture)} kết hợp hai phần on-chain và off-chain, tổ chức theo kiến trúc phân lớp (layered architecture)\index{Kien truc phan lop@Kiến trúc phân lớp (Layered Architecture)} gồm bốn lớp (\autoref{fig:kientruc}). Phần off-chain giữ những dữ liệu có dung lượng lớn hoặc thay đổi thường xuyên như hồ sơ dự án, metadata và tài khoản người dùng, nhờ đó hệ thống giảm được chi phí lưu trữ và truy vấn nhanh hơn. Phần on-chain chỉ thực hiện ba thao tác mà bên thứ ba cần kiểm tra công khai là phát hành, chuyển nhượng và hủy tín chỉ. Mỗi lớp chỉ gọi tới lớp ngay bên dưới, nên có thể thay đổi một lớp, chẳng hạn chuyển nơi lưu tệp từ ổ đĩa cục bộ sang IPFS, mà không phải sửa smart contract đã triển khai.
+
+Lớp thứ nhất là lớp nguồn dữ liệu và MRV (data source and MRV layer), cung cấp hồ sơ thiết kế dự án (PDD), báo cáo giám sát và báo cáo thẩm định; trong phạm vi đồ án, chủ dự án và VVB tải hồ sơ lên qua giao diện web, còn số liệu giám sát là dữ liệu mô phỏng. Đồ án không cài đặt việc thu thập dữ liệu bằng cảm biến IoT theo mô hình của Vaccargiu và cộng sự~\cite{vaccargiu2026blockchain}, nhưng thiết bị có thể gửi dữ liệu tổng hợp vào lớp thứ hai qua API RESTful.
+
+Lớp thứ hai là lớp dịch vụ và lưu trữ off-chain (off-chain service and storage layer). Backend Node.js và Express cung cấp API RESTful\index{REST API}, xác thực người dùng và kiểm tra hồ sơ, còn cơ sở dữ liệu PostgreSQL\index{PostgreSQL} dựa trên các thực thể Project, Stakeholders, Validations, Verifications, Issuances và Units của CAD Trust V2.0~\cite{cadtrust2025datamodel} và chỉ lưu đường dẫn, mã băm của tệp hồ sơ. Một tiến trình đồng bộ sự kiện (event listener) đọc sự kiện của smart contract để cập nhật cơ sở dữ liệu, nên quyền sở hữu và trạng thái hủy lấy dữ liệu on-chain làm gốc, giống vai trò của PostgreSQL trong hệ thống của UNDP~\cite{undp2024nationalregistry}.
+
+Lớp thứ ba là lớp smart contract (on-chain smart contract layer), gồm hai hợp đồng Solidity dùng thư viện OpenZeppelin, triển khai trên testnet Sepolia. Cơ quan quản lý ký giao dịch phát hành từ ví của mình, và hợp đồng NFT kiểm tra vai trò của bên gọi rồi tạo một token ERC-721\index{ERC-721} cho mỗi lô, lưu số lượng tCO$_2$e, dãy sê-ri, mã băm hồ sơ và URI metadata, đồng thời từ chối dãy sê-ri trùng hoặc hồ sơ đã dùng; hợp đồng không tự đánh giá nội dung hồ sơ, nên độ chính xác của số liệu vẫn dựa vào VVB. Hợp đồng pool khóa NFT và trả cho người nạp lượng token ERC-20\index{ERC-20} tương ứng (1 token = 1 tCO$_2$e), và người giữ token có thể đổi token lấy lại một lô (redeem). Hàm hủy ghi số lượng, dãy sê-ri và người thụ hưởng, nên phần tín chỉ đã hủy không thể chuyển nhượng hay hủy lại trong hệ thống (Chương~\ref{chap:giaiphap}).
+
+Lớp thứ tư là lớp giao diện và API (presentation and API layer). Ứng dụng web Next.js dùng ethers.js kết nối ví MetaMask để người dùng tự ký mọi giao dịch, nên khóa riêng không rời khỏi ví; dashboard so sánh lượng tín chỉ đã hủy với lượng phát thải doanh nghiệp khai báo, và người xem công khai tra cứu được tín chỉ theo số sê-ri. API liên thông xuất dữ liệu theo cấu trúc CAD Trust V2.0~\cite{cadtrust2025datamodel}, còn việc xuất báo cáo AEF như hệ thống của UNDP~\cite{undp2024nationalregistry} là hướng mở rộng.
+
+\HinhKienTruc
+
+\subsection*{Thiết kế tổng quan}
+\label{subsec:tk-tongquan}
+
+Từ kiến trúc bốn lớp, mã nguồn của hệ thống chia thành ba thành phần độc lập là frontend, backend và smart contract, mỗi thành phần gồm một số gói như \autoref{fig:goi}. Gói lib của frontend gọi API REST của backend bằng HTTP và JSON, đồng thời gửi giao dịch tới smart contract qua JSON-RPC mà MetaMask cung cấp; khác với ứng dụng web ba tầng thông thường, giao dịch ghi on-chain đi thẳng từ ví của người dùng tới blockchain, còn backend chỉ đọc sự kiện qua gói indexer. Hợp đồng CarbonPool phụ thuộc vào CarbonCreditNFT để chuyển NFT và gọi hàm hủy, và cả hai kế thừa hợp đồng chuẩn của OpenZeppelin~\cite{openzeppelin2024contracts}. Không có phụ thuộc nào đi ngược từ tầng dưới lên tầng trên, nên có thể thay frontend hoặc viết lại backend mà không phải triển khai lại smart contract.
+
+\HinhGoi
+
+\subsection*{Thiết kế chi tiết gói}
+\label{subsec:tk-chitietgoi}
+
+Trong frontend (\autoref{fig:goi-frontend}), gói app chứa chín màn hình theo cơ chế định tuyến theo thư mục của Next.js, gói components chứa các thành phần dùng chung, còn gói lib gom toàn bộ phần giao tiếp với bên ngoài: chain.js tạo đối tượng hợp đồng từ ABI và địa chỉ trong contracts.json, kiểm tra MetaMask đang ở đúng mạng và đổi tên lỗi revert thành thông báo dễ đọc, còn api.js gắn JWT vào mỗi yêu cầu. Các màn hình chia thành ba nhóm theo cách dùng gói lib: nhóm công khai chỉ đọc dữ liệu qua api.js, nhóm nghiệp vụ off-chain gọi các endpoint cần JWT, còn nhóm ghi on-chain dùng thêm sendTx và getSigner để gửi giao dịch qua MetaMask. RootLayout chứa WalletProvider và Nav, nên mọi màn hình lấy địa chỉ ví, vai trò và JWT qua hook useWallet, còn useLoad và ActionButton đóng gói hai thao tác lặp lại là tải dữ liệu và gửi giao dịch rồi chờ kết quả.
+
+\HinhGoiFrontend
+
+Trong backend (\autoref{fig:goi-backend}), gói routes gồm tám router Express ứng với tám nhóm chức năng, gói core gồm phần xác thực, phân quyền (auth.js), kiểm tra dữ liệu đầu vào (validate.js) và lỗi HTTP (errors.js), còn gói indexer định kỳ đọc các sự kiện CreditMinted, Transfer và CreditRetired theo từng đoạn khối, ghi vào cơ sở dữ liệu trong một giao dịch rồi lưu số khối đã đồng bộ. Tệp server.js là điểm lắp ráp (composition root): tệp này gọi createDb rồi truyền đối tượng Db cho createApp và createIndexer, nên không gói nào tự mở kết nối cơ sở dữ liệu, và các router chỉ dùng bốn hàm query, one, many, tx của Db. Nhờ các phụ thuộc truyền qua tham số, bộ kiểm thử thay Db bằng pg-mem và gọi trực tiếp hàm applyEvent của indexer với các sự kiện dựng sẵn mà không cần kết nối blockchain.
+
+\HinhGoiBackend
+
+Trong thành phần smart contract, hai hợp đồng tách theo trách nhiệm: CarbonCreditNFT giữ dữ liệu lô và chứng nhận hủy, còn CarbonPool chỉ giữ token có thể thay thế và danh sách NFT đang khóa. Thiết kế lớp của hai hợp đồng này nằm ở mục~\ref{sec:tk-chitiet}.
+
+% ------------------------------------------------------------
+\section{Thiết kế chi tiết}
+\label{sec:tk-chitiet}
+
+\subsection*{Thiết kế giao diện}
+\label{subsec:tk-giaodien}
+% Mockup vẽ bằng TikZ ngày 25/11/2026 (fig:mock-phathanh, fig:mock-vi, fig:mock-tracuu). [BẢN NHÁP] Sinh viên có thể
+% thay bằng mockup Figma; ảnh chụp màn hình thật đưa vào Chương 4 (phần Xây dựng ứng dụng).
+
+Giao diện nhắm tới máy tính có độ rộng màn hình từ 1280~điểm ảnh trở lên và đã cài tiện ích MetaMask trên Chrome, Edge, Firefox hoặc Brave, vì các thao tác ghi on-chain đều cần ví trên trình duyệt. Nội dung mỗi màn hình nằm trong một cột rộng tối đa 1100~điểm ảnh căn giữa, các ô số liệu và hàng nút dùng bố cục co giãn, nhưng đồ án chưa tối ưu riêng cho điện thoại. Giao diện dùng nền trung tính, màu nhấn xanh lá (\#1f7a4d) cho nút chính và liên kết, màu đỏ (\#b3261e) cho lỗi và trạng thái đã hủy hoặc bị từ chối, tự chuyển sang bảng màu tối khi hệ điều hành đặt chế độ tối, và dùng phông mặc định của hệ điều hành nên tiếng Việt hiển thị đúng mà không phải tải phông ngoài.
+
+Giao diện của hệ thống gồm chín màn hình, chia thành nhóm công khai và nhóm cần đăng nhập (\autoref{tab:manhinh}). Mỗi màn hình phục vụ một hoặc vài use case ở Chương~\ref{chap:phantich}, và thanh điều hướng chỉ hiện những màn hình mà vai trò của người dùng có quyền dùng. Người dùng mới chọn vai trò chủ dự án hoặc doanh nghiệp mua rồi bấm ``Kết nối MetaMask''; hệ thống tạo tài khoản ở lần đăng nhập đầu, còn vai trò VVB và cơ quan quản lý chỉ do cơ quan quản lý cấp ở màn hình quản trị.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Các màn hình của ứng dụng web}
+    \label{tab:manhinh}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.6cm}|L{2.8cm}|L{2.6cm}|Y|}
+        \hline
+        \HD{Màn hình} & \HD{Đường dẫn} & \HD{Vai trò} & \HD{Chức năng chính} \\
+        \hline
+        Danh sách dự án & / & Công khai & Danh sách dự án kèm tổng số tín chỉ đã cấp, đã hủy \\
+        \hline
+        Chi tiết dự án & /projects/[id] & Công khai & Thông tin dự án, các bên, kết quả thẩm định, đợt cấp, tải hồ sơ \\
+        \hline
+        Tra cứu & /lookup & Công khai & Tra cứu theo mã dự án, vintage và số sê-ri (UC11) \\
+        \hline
+        Chứng nhận hủy & /certificates/[id] & Công khai & Chứng nhận hủy kèm liên kết giao dịch trên Etherscan \\
+        \hline
+        Dự án của tôi & /owner & Chủ dự án & Đăng ký dự án, gửi yêu cầu cấp, theo dõi trạng thái (UC05, UC06) \\
+        \hline
+        Thẩm định & /verifier & VVB & Xem yêu cầu, tải báo cáo thẩm định, phê duyệt hoặc từ chối (UC01) \\
+        \hline
+        Ví tín chỉ & /wallet & Đã đăng nhập & Lô đang giữ, nạp pool, chuyển token PCC, đổi lại lô, hủy tín chỉ, chứng nhận của tôi (UC07--UC09) \\
+        \hline
+        Dashboard & /dashboard & Đã đăng nhập & Khai báo phát thải, hạn ngạch theo năm và so sánh với tín chỉ đã hủy (UC10) \\
+        \hline
+        Quản trị & /admin & Cơ quan quản lý & Phát hành lô, quản lý tài khoản và vai trò, tạm dừng hợp đồng, đổi trạng thái dự án (UC02, UC03) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Thiết kế giao diện tuân theo ba quy ước chung để người dùng chưa quen với ví blockchain vẫn thao tác được. Thứ nhất, mọi thao tác ghi on-chain dùng chung một thành phần nút chuyển sang trạng thái ``Đang xử lý cho tới khi giao dịch có xác nhận rồi hiển thị kết quả kèm mã giao dịch ngay cạnh nút, hoặc hiển thị lỗi. Thứ hai, giao diện đổi lỗi thô của thư viện sang câu dễ hiểu, chẳng hạn ``Bạn đã từ chối giao dịch trong MetaMask, còn smart contract revert thì hiện tên lỗi như SerialOverlap hay ExceedsRemaining. Thứ ba, trạng thái của yêu cầu cấp và của khối tín chỉ hiển thị bằng nhãn màu tiếng Việt kèm mã trạng thái gốc trong cơ sở dữ liệu (SUBMITTED, APPROVED, REJECTED, MINTED, Held, Retired), để người dùng và người kiểm tra đối chiếu được với dữ liệu gốc.
+
+Ba mockup sau trình bày giao diện của ba chức năng quan trọng nhất, mỗi chức năng ứng với một khâu chống tính toán kép, và các số tròn đen trên hình đánh dấu những vùng được giải thích trong văn bản. Dữ liệu mẫu trên ba hình thống nhất với nhau: lô \#2 của dự án VN-SOLAR-0007 đã hủy sê-ri 1 đến 300 cho Công ty B và còn 4.700~tCO$_2$e trong pool, lô \#3 của dự án VN-REDD-0001 đang nằm trong ví của doanh nghiệp.
+
+\autoref{fig:mock-phathanh} là màn hình Quản trị của cơ quan quản lý (UC02, UC03). Vùng 1 hiển thị trạng thái hợp đồng CarbonCreditNFT cùng hai nút Tạm dừng và Tiếp tục; vùng 2 liệt kê các yêu cầu VVB đã phê duyệt kèm tên VVB, báo cáo thẩm định và bảng tham số của hàm mintBatch, để cơ quan quản lý kiểm tra ví nhận, dãy sê-ri và mã băm trước khi ký ở nút phát hành (vùng 3); vùng 4 là bảng tài khoản để đổi vai trò của từng ví.
+
+\HinhMockPhatHanh
+
+\autoref{fig:mock-vi} là màn hình Ví tín chỉ (UC07, UC08, UC09). Vùng 1 gồm ba ô số dư token PCC, tổng tCO$_2$e trong các lô đang giữ và tổng đã hủy; mỗi lô đang giữ có nút ``Nạp vào pool (vùng 2) và hàng hủy tín chỉ (vùng 3) với ô số lượng giới hạn sẵn bằng phần còn lại của lô để tránh giao dịch chắc chắn bị revert ExceedsRemaining. Vùng 4 liệt kê các lô trong pool, nơi người giữ token hủy một phần lô hoặc đổi lại cả lô, và cuối màn hình là danh sách chứng nhận hủy của ví.
+
+\HinhMockVi
+
+\autoref{fig:mock-tracuu} gồm hai màn hình công khai phục vụ UC11. Màn hình Tra cứu nhận mã dự án, vintage và số sê-ri (vùng 1) rồi trả về khối tín chỉ chứa số sê-ri đó: nếu đã hủy thì hiện ngày hủy, người thụ hưởng và liên kết tới chứng nhận (vùng 2), nếu chưa thì hiện ví đang giữ và cho biết khối có đang khóa trong pool không (vùng 3). Màn hình Chứng nhận hủy hiển thị đủ các trường của RetirementCertificate (vùng 4) cùng mã băm báo cáo thẩm định và mã giao dịch (vùng 5), để người nhận tự đối chiếu với dữ liệu on-chain.
+
+\HinhMockTraCuu
+% Mã đã khớp (29/11/2026): nút phát hành nằm ở /admin.
+
+\subsection*{Thiết kế lớp}
+\label{subsec:tk-lop}
+\label{sec:tk-hopdong}
+
+Phần quan trọng nhất của thiết kế lớp là hai smart contract, vì đây là nơi các ràng buộc chống tính toán kép có hiệu lực, và \autoref{fig:lophopdong} trình bày thuộc tính, phương thức và quan hệ kế thừa của hai hợp đồng này. Hợp đồng CarbonCreditNFT kế thừa ERC721URIStorage để mỗi lô là một NFT có URI metadata riêng~\cite{eip721}, kế thừa AccessControl để quản lý vai trò và Pausable để tạm dừng khi có sự cố. Dữ liệu của mỗi lô nằm trong cấu trúc CreditBatch gồm mã dự án, vintage, sê-ri đầu, số lượng, số đã hủy, mã băm báo cáo thẩm định, ví đã phát hành và thời điểm phát hành. Hai ánh xạ nextAvailableSerial và documentUsed giữ trạng thái chống phát hành kép: ánh xạ thứ nhất lưu sê-ri nhỏ nhất còn được phép cấp cho mỗi khóa keccak256(mã dự án, vintage), còn ánh xạ thứ hai đánh dấu mã băm báo cáo thẩm định đã dùng. Hàm mintBatch chỉ chấp nhận sê-ri đầu không nhỏ hơn giá trị trong nextAvailableSerial, nên hai lô của cùng dự án và vintage không thể có dãy sê-ri chồng lấn.
+
+Hàm retire và retireFor cùng gọi một hàm nội bộ luôn hủy từ đầu phần sê-ri còn lại của lô (lô sê-ri 1 đến 1.000 đã hủy 300 thì lần hủy tiếp theo bắt đầu từ sê-ri 301), tạo một RetirementCertificate ghi dãy sê-ri, số lượng, người hủy, người thụ hưởng, lý do, thời điểm và phát sự kiện CreditRetired; khi đã hủy hết, hợp đồng đốt NFT nhưng dữ liệu lô vẫn đọc được qua getBatch. Hàm retireFor chỉ dành cho hợp đồng có RETIREMENT\_AGENT\_ROLE đang sở hữu NFT, tức là CarbonPool, còn hàm \_update của ERC-721 được ghi đè để chặn mọi lần chuyển NFT khi đang tạm dừng.
+
+Hợp đồng CarbonPool kế thừa ERC20 với số chữ số thập phân bằng không, nên 1 token PCC luôn bằng đúng 1~tCO$_2$e~\cite{eip20}. Mọi đường nạp NFT đều đi qua hàm onERC721Received, hàm này kiểm tra NFT đến từ đúng hợp đồng CarbonCreditNFT rồi đúc cho người nạp số token bằng phần còn lại của lô; hàm redeem đốt số token đó và trả NFT về, còn hàm retire của pool đốt token trước rồi mới gọi retireFor. Nhờ vậy tổng cung PCC luôn bằng tổng phần còn lại của các lô đang khóa trong pool, và một lô không thể vừa bán dưới dạng NFT vừa bán dưới dạng token. Ba hàm deposit, redeem và retire dùng ReentrancyGuard vì đều gọi sang hợp đồng NFT, nơi lần chuyển NFT có thể kích hoạt mã của bên nhận.
+% Hình fig:lophopdong khớp mã (ISSUER_ROLE, trường issuer) từ 29/11/2026.
+
+\HinhLopHopDong
+
+Vòng đời của một lô tín chỉ (\autoref{fig:trangthai}) gắn các trạng thái nghiệp vụ với các hàm của hai hợp đồng. Ba trạng thái Nháp, Chờ thẩm định và Bị từ chối chỉ tồn tại off-chain; lô sang trạng thái Đã cấp khi mintBatch thành công, sang Trong pool khi được nạp vào pool và trở lại Đã cấp khi có người gọi redeem, còn việc chuyển nhượng hay hủy một phần không đổi trạng thái của lô. Lô kết thúc ở trạng thái Đã hủy khi phần còn lại bằng không, dù lần hủy cuối diễn ra trực tiếp hay qua pool.
+
+\HinhTrangThai
+
+\FloatBarrier
+\subsection*{Biểu đồ trình tự}
+\label{sec:tk-tuantu}
+
+\autoref{fig:tuantu-mint} trình bày trình tự yêu cầu cấp, thẩm định và phát hành (UC06, UC01, UC02). Chủ dự án tải báo cáo giám sát lên rồi gửi yêu cầu cấp; VVB tải báo cáo thẩm định và phê duyệt, còn backend kiểm tra mã băm chưa dùng và chuyển yêu cầu sang APPROVED. Cơ quan quản lý lấy tham số phát hành từ backend rồi ký mintBatch bằng ví của mình, hợp đồng tự kiểm tra lại vai trò, dãy sê-ri và mã băm, và cơ sở dữ liệu chỉ ghi đợt cấp sau khi bộ đồng bộ đọc được sự kiện CreditMinted, nên trạng thái MINTED luôn có một giao dịch on-chain tương ứng.
+
+\HinhTuanTuMint
+
+\autoref{fig:tuantu-retire} trình bày trình tự giao dịch qua pool và hủy tín chỉ. Chủ dự án chuyển NFT vào pool bằng safeTransferFrom, hợp đồng NFT gọi lại onERC721Received và pool đúc token theo phần còn lại của lô; chủ dự án bán token cho doanh nghiệp bằng hàm transfer của ERC-20, doanh nghiệp gọi retire của pool, và pool đốt token rồi gọi retireFor để hợp đồng NFT ghi chứng nhận hủy với dãy sê-ri cụ thể mà bộ đồng bộ sau đó chép vào cơ sở dữ liệu.
+
+\HinhTuanTuRetire
+
+\autoref{fig:tuantu-login} trình bày trình tự đăng nhập bằng chữ ký ví (UC12), cách xác thực thay cho mật khẩu. WalletProvider xin địa chỉ ví từ MetaMask, kiểm tra đúng mạng rồi yêu cầu backend tạo nonce; backend xóa nonce cũ, lưu nonce mới vào bảng auth\_nonces và trả về thông điệp cần ký. Người dùng ký bằng personal\_sign, frontend gửi chữ ký cùng vai trò đã chọn tới endpoint login, và backend khôi phục địa chỉ bằng verifyMessage của ethers.js~\cite{ethers2024docs}; nếu khớp, backend cấp một JWT có hiệu lực tám giờ chứa địa chỉ ví và vai trò. Nonce bị xóa ngay sau lần kiểm tra nên chữ ký đã dùng không gửi lại được, hệ thống không lưu mật khẩu nào, và tài khoản off-chain luôn gắn với đúng ví ký các giao dịch on-chain.
+
+\HinhTuanTuLogin
+
+\FloatBarrier
+\subsection*{Thiết kế API}
+\label{subsec:tk-api}
+
+Backend cung cấp API REST với các endpoint ở \autoref{tab:api}, chia thành ba mức quyền: công khai, đã đăng nhập và theo vai trò. Mọi endpoint đọc dữ liệu tín chỉ, đợt cấp, chứng nhận hủy và hồ sơ đều công khai để bên thứ ba kiểm tra độc lập (mục~\ref{sec:phichucnang}), còn các endpoint ghi dữ liệu nghiệp vụ được một middleware chung kiểm tra vai trò. API không có endpoint nào gửi giao dịch on-chain: endpoint phê duyệt chỉ trả về tham số phát hành, còn việc ký giao dịch thuộc về ví của người dùng.
+
+\BangAPI
+
+\FloatBarrier
+\subsection*{Thiết kế cơ sở dữ liệu}
+\label{subsec:tk-csdl}
+\label{sec:tk-csdl}
+\label{sec:onoffchain}
+
+Trước khi thiết kế cơ sở dữ liệu, đồ án xác định dữ liệu nào nằm on-chain và dữ liệu nào nằm off-chain (\autoref{fig:onoffchain}, \autoref{tab:onoffchain}) theo các tiêu chí chi phí, khả năng kiểm tra và tính riêng tư của Xu và cộng sự~\cite{xu2017taxonomy}: dữ liệu mà bên thứ ba cần kiểm tra và không ai được sửa nằm on-chain, còn dữ liệu dung lượng lớn, cần sửa hoặc cần bảo mật nằm off-chain. Hai phía giữ nhất quán nhờ mã băm báo cáo thẩm định trong dữ liệu lô on-chain và nhờ bộ đồng bộ sự kiện, vốn chỉ chép lại dữ liệu on-chain chứ không tự tạo trạng thái mới.
+
+\HinhOnOffChain
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Phân bổ dữ liệu giữa on-chain và off-chain}
+    \label{tab:onoffchain}
+    \small
+    \begin{tabularx}{\textwidth}{|L{4.6cm}|L{2.6cm}|Y|}
+        \hline
+        \HD{Dữ liệu} & \HD{Nơi lưu} & \HD{Lý do} \\
+        \hline
+        Quyền sở hữu lô (NFT), số dư token PCC & On-chain & Bên thứ ba cần kiểm tra; là dữ liệu gốc khi hai phía lệch nhau \\
+        \hline
+        Dữ liệu lô: mã dự án, vintage, dãy sê-ri, số lượng, số đã hủy, mã băm báo cáo thẩm định & On-chain & Smart contract cần các giá trị này để chặn phát hành kép và gắn hồ sơ với lô \\
+        \hline
+        Chứng nhận hủy & On-chain & Bằng chứng hủy công khai, không ai sửa hay xóa được \\
+        \hline
+        Thông tin dự án theo CAD Trust V2.0 & Off-chain & Nhiều trường, cần sửa khi dự án thay đổi, phục vụ xuất dữ liệu liên thông \\
+        \hline
+        Tệp hồ sơ (PDD, báo cáo giám sát, báo cáo thẩm định) & Off-chain (kho tệp) & Dung lượng lớn; chỉ mã băm cần nằm on-chain \\
+        \hline
+        Tài khoản, vai trò off-chain, yêu cầu cấp, kết quả thẩm định & Off-chain & Quy trình còn có thể quay lại; thông tin định danh cần bảo mật \\
+        \hline
+        Khai báo phát thải, hạn ngạch & Off-chain & Dữ liệu riêng của doanh nghiệp, chỉ dùng cho dashboard \\
+        \hline
+        Bản sao đợt cấp, khối tín chỉ, chứng nhận hủy & Off-chain (đồng bộ) & Truy vấn nhanh theo dự án, chủ sở hữu, số sê-ri; on-chain vẫn là gốc \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Cơ sở dữ liệu off-chain cài đặt sơ đồ dữ liệu quan hệ ở \autoref{fig:dl-quanhe} (Chương~\ref{chap:phantich}) thành mười lăm bảng PostgreSQL. Mỗi đợt cấp ứng với đúng một NFT và có nhiều khối tín chỉ; khi người dùng hủy một phần lô, bộ đồng bộ tách khối thành một dòng Retired cho dãy sê-ri đã hủy và một dòng Held cho phần còn lại, giữ đúng ý nghĩa của bảng Units trong CAD Trust.
+
+
+Lược đồ lặp lại các ràng buộc nghiệp vụ ở phía off-chain để backend phát hiện sai sót trước khi người dùng tốn phí gas: project\_id của projects, document\_hash của verifications và issuances (tương ứng documentUsed của smart contract) và token\_id của issuances đều là duy nhất, còn cột trạng thái dùng ràng buộc CHECK. Bảng chain\_events có khóa chính (tx\_hash, log\_index), nên khi bộ đồng bộ đọc lại một đoạn khối thì sự kiện trùng bị bỏ qua. Bộ đồng bộ coi mọi khối đã đọc là cuối cùng và chưa xử lý tổ chức lại chuỗi (reorg); giới hạn này chấp nhận được trên testnet nhưng cần bổ sung khi triển khai thật.
+
+Hai bảng trung tâm của lược đồ là issuance\_requests, giữ trạng thái của quy trình thẩm định và phát hành (\autoref{tab:csdl-yeucau}), và units, giữ trạng thái của từng khối sê-ri sau khi phát hành (\autoref{tab:csdl-units}). Một yêu cầu cấp chuyển từ SUBMITTED sang APPROVED khi VVB phê duyệt, và sang MINTED khi bộ đồng bộ đọc được sự kiện CreditMinted có mã băm trùng verification\_doc\_hash; trong bảng units, cột unit\_owner ghi địa chỉ pool khi lô đang khóa trong pool, còn certificate\_id là duy nhất để mỗi chứng nhận hủy on-chain ứng với đúng một khối sê-ri off-chain.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Chi tiết bảng issuance\_requests}
+    \label{tab:csdl-yeucau}
+    \small
+    \begin{tabularx}{\textwidth}{|L{3.9cm}|L{2.85cm}|L{2.6cm}|Y|}
+        \hline
+        \HD{Cột} & \HD{Kiểu} & \HD{Ràng buộc} & \HD{Ý nghĩa} \\
+        \hline
+        id & SERIAL & Khóa chính & Mã yêu cầu cấp \\
+        \hline
+        project\_id & INTEGER & NOT NULL, khóa ngoại tới projects & Dự án xin cấp tín chỉ \\
+        \hline
+        requested\_by & VARCHAR(42) & NOT NULL & Ví của chủ dự án gửi yêu cầu \\
+        \hline
+        vintage\_year & INTEGER & NOT NULL & Năm giảm phát thải (vintage) \\
+        \hline
+        quantity & BIGINT & NOT NULL, CHECK $> 0$ & Số tín chỉ xin cấp (tCO$_2$e) \\
+        \hline
+        reporting\_period\_start, reporting\_period\_end & DATE & & Kỳ giám sát mà báo cáo bao phủ \\
+        \hline
+        monitoring\_doc\_hash & VARCHAR(66) & NOT NULL & Mã băm keccak256 của báo cáo giám sát \\
+        \hline
+        verification\_doc\_hash & VARCHAR(66) & & Mã băm báo cáo thẩm định của VVB, dùng làm tham số documentHash khi phát hành \\
+        \hline
+        status & VARCHAR(20) & NOT NULL, mặc định SUBMITTED, CHECK & Một trong SUBMITTED, APPROVED, REJECTED, MINTED \\
+        \hline
+        reviewer\_address & VARCHAR(42) & & Ví của VVB đã phê duyệt hoặc từ chối \\
+        \hline
+        review\_note & TEXT & & Nhận xét hoặc lý do từ chối của VVB \\
+        \hline
+        serial\_from & BIGINT & & Sê-ri đầu dự kiến cho lô sẽ phát hành \\
+        \hline
+        token\_id & INTEGER & & Mã NFT của lô, ghi khi đã phát hành \\
+        \hline
+        created\_at, updated\_at & TIMESTAMP & NOT NULL, mặc định NOW() & Thời điểm tạo và cập nhật gần nhất \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Chi tiết bảng units}
+    \label{tab:csdl-units}
+    \small
+    \begin{tabularx}{\textwidth}{|L{3.9cm}|L{2.85cm}|L{2.6cm}|Y|}
+        \hline
+        \HD{Cột} & \HD{Kiểu} & \HD{Ràng buộc} & \HD{Ý nghĩa} \\
+        \hline
+        id & SERIAL & Khóa chính & Mã khối tín chỉ \\
+        \hline
+        issuance\_id & INTEGER & NOT NULL, khóa ngoại tới issuances & Đợt cấp chứa khối này \\
+        \hline
+        token\_id & INTEGER & NOT NULL & Mã NFT của lô on-chain \\
+        \hline
+        unit\_owner & VARCHAR(42) & & Ví đang giữ, là địa chỉ pool nếu lô đang trong pool \\
+        \hline
+        unit\_block\_start, unit\_block\_end & BIGINT & NOT NULL & Sê-ri đầu và sê-ri cuối của khối \\
+        \hline
+        unit\_count & BIGINT & NOT NULL & Số tín chỉ trong khối \\
+        \hline
+        vintage\_year & INTEGER & NOT NULL & Năm giảm phát thải (vintage) \\
+        \hline
+        unit\_status & VARCHAR(20) & NOT NULL, CHECK & Held hoặc Retired \\
+        \hline
+        in\_pool & BOOLEAN & NOT NULL, mặc định FALSE & Lô có đang khóa trong pool ERC-20 hay không \\
+        \hline
+        unit\_status\_reason & VARCHAR(500) & & Lý do hủy \\
+        \hline
+        retirement\_beneficiary & VARCHAR(255) & & Người thụ hưởng của lần hủy \\
+        \hline
+        retirement\_date & TIMESTAMP & & Thời điểm hủy \\
+        \hline
+        certificate\_id & INTEGER & UNIQUE & Mã chứng nhận hủy on-chain \\
+        \hline
+        updated\_at & TIMESTAMP & NOT NULL, mặc định NOW() & Thời điểm bộ đồng bộ cập nhật gần nhất \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------
+% Kết chương (Normal, không tiêu đề).
+Qua chương này, tác giả đã thiết kế hệ thống theo kiến trúc lai bốn lớp, chia thành ba thành phần frontend, backend và smart contract với các phụ thuộc một chiều, trong đó giao dịch on-chain đi thẳng từ ví người dùng tới blockchain và backend không giữ khóa riêng nào. Thiết kế giao diện cho chín màn hình dùng chung một cách hiển thị trạng thái giao dịch, và ba mockup cho màn hình Quản trị, Ví tín chỉ và Tra cứu cho thấy người dùng kiểm tra được tham số phát hành, giới hạn số lượng hủy và chứng nhận hủy ngay trên giao diện. Thiết kế lớp của hai smart contract cho thấy ba ràng buộc chống tính toán kép trong phạm vi hệ thống đều có cơ chế kỹ thuật cụ thể: dãy sê-ri tăng dần và mã băm dùng một lần chặn phát hành kép, khóa NFT trong pool và bất biến tổng cung chặn bán kép, còn chứng nhận hủy với dãy sê-ri cụ thể và việc đốt NFT chặn hủy lại. Thiết kế cơ sở dữ liệu theo CAD Trust V2.0 lặp lại các ràng buộc này ở phía off-chain để phát hiện sai sót sớm, nhưng vẫn lấy dữ liệu on-chain làm gốc. Chương~\ref{chap:xaydung} sẽ trình bày công nghệ sử dụng, việc cài đặt các thiết kế này, kết quả kiểm thử và triển khai trên testnet Sepolia.

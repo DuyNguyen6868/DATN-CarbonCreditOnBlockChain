@@ -277,23 +277,28 @@ Công ty B hủy sê-ri 1--300 & \texttt{0x4ecfd896d58e99c35a7ced216f29f207}\new
 \label{#4}
 \end{figure}}
 
-\newcommand{\HinhUITraCuu}{%
+% [RÚT GỌN 15/12/2026] Ảnh giao diện xếp từng cặp cạnh nhau để bớt khoảng trắng.
+% \HinhUIDoi{ảnh 1}{chú thích 1}{nhãn 1}{ảnh 2}{chú thích 2}{nhãn 2}{chú thích chung}{nhãn chung}
+\newcommand{\HinhUIDoi}[8]{%
 \begin{figure}[!htbp]
 \centering
-\begin{subfigure}{0.72\textwidth}
+\begin{subfigure}[t]{0.49\textwidth}
 \centering
-\includegraphics[width=\textwidth]{image/ui_lookup.png}
-\caption{Tra cứu sê-ri 150 của dự án VN-SOLAR-0007, vintage 2025}
-\label{fig:ui-lookup}
-\end{subfigure}
-
-\vspace{4mm}
-\begin{subfigure}{0.72\textwidth}
+\includegraphics[width=\textwidth]{image/#1}
+\caption{#2}
+\label{#3}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}
 \centering
-\includegraphics[width=\textwidth]{image/ui_certificate.png}
-\caption{Trang chứng nhận hủy \#0}
-\label{fig:ui-certificate}
+\includegraphics[width=\textwidth]{image/#4}
+\caption{#5}
+\label{#6}
 \end{subfigure}
-\caption[Màn hình Tra cứu và trang chứng nhận hủy]{Màn hình Tra cứu và trang chứng nhận hủy \hinhtao[Claude]{30/11/2026; Updated: 15/12/2026}}
-\label{fig:ui-tracuu}
+\caption[#7]{#7 \hinhtao[Claude]{30/11/2026; Updated: 15/12/2026}}
+\label{#8}
 \end{figure}}
+
+\newcommand{\HinhUITraCuu}{%
+\HinhUIDoi{ui_lookup.png}{Tra cứu sê-ri 150 của dự án VN-SOLAR-0007, vintage 2025}{fig:ui-lookup}%
+{ui_certificate.png}{Trang chứng nhận hủy \#0}{fig:ui-certificate}%
+{Màn hình Tra cứu và trang chứng nhận hủy}{fig:ui-tracuu}}

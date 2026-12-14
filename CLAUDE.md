@@ -286,6 +286,21 @@ trùng macro. Nội dung từng chương:
     `chap:ketluan` (`\newlabel` ngay trước `\begin{document}`) để các chỗ nhắc Chương 5, 6 ở Chương 1, 3, 4, phụ lục vẫn
     in số 5, 6. Khi bật lại hai chương: bỏ dấu % và xóa hai nhãn tạm.
 
+- 15/12/2026: theo yêu cầu "thu gọn còn khoảng 80 trang cho 4 chương" (làm trực tiếp trên `main`). Bản trước:
+  `backup/2026-12-15_truoc-rut-gon-80-trang/` (Chap1–4, figures_chap1–5, main.tex, CLAUDE.md, main.pdf).
+  Kết quả: 4 chương từ 89 xuống 80 trang (Chương 1: 1–20, Chương 2: 21–41, Chương 3: 42–60, Chương 4: 61–80), PDF 102 trang,
+  0 lỗi, không còn tham chiếu treo. Biên dịch trên Linux (TeX Live 2023, latexmk) trong bản sao ở thư mục tạm.
+  - Chương 1 (26 -> 20 trang): bỏ bảng `tab:ks-khathi`, `tab:dieu6`, `tab:ks-loiich`, hình `fig:dieu6`, `fig:ks-hnx`,
+    `fig:ks-cadtrust` (nhãn phụ `fig:ks-toucan`); rút gọn khung nghiệp vụ (Điều 6, ISO 14064, VCS), hệ thống trong nước
+    (tiểu khoản, công bố thông tin), UNDP, nghiên cứu liên quan, kết quả quan sát, luồng end-to-end, "Vì sao cần",
+    "Vì sao chưa làm" (gộp ba yếu tố vào một đoạn). Các chỗ bỏ có chú thích `% [RÚT GỌN 15/12/2026]`.
+    Chương 6 (đang ẩn) còn nhắc `tab:ks-khathi`: khi bật lại Chương 6 phải sửa câu đó.
+  - Chương 4 (23 -> 20 trang): macro mới `\HinhUIDoi` (hai ảnh cạnh nhau, subfigure) trong `figures_chap4.tex`; ghép
+    `fig:ui-verifier` + `fig:ui-admin` (hình chung `fig:ui-thamdinh-quantri`), `fig:ui-wallet` + `fig:ui-project`
+    (`fig:ui-vi-duan`), `fig:ui-lookup` + `fig:ui-certificate` (`fig:ui-tracuu`); dashboard thu còn 0,6. Rút gọn các đoạn
+    tài khoản/gas, Sepolia, Solidity, OpenZeppelin, Hardhat, ERC-20/721 và đoạn so sánh mã với thiết kế.
+  - Chương 2, 3 không đổi.
+
 ## 6. Việc còn mở
 
 ### Trong báo cáo (`[VIẾT SAU]`)

@@ -1,0 +1,615 @@
+% ============================================================
+% HÌNH VẼ CHƯƠNG 2 — PHÂN TÍCH HỆ THỐNG (TikZ), gọi bằng macro trong Chap2.tex
+% Viết lại ngày 17/11/2026 khi Chương 2 đổi thành "Phân tích hệ thống". Hai hình cũ của chương
+% Công nghệ (\HinhChuoiKhoi, \HinhLuongDApp) đã chuyển sang figures_chap4.tex.
+%   \HinhUseCase       : biểu đồ use case tổng quát (chuyển từ figures_chap3, vẽ lại có mã UC)  (fig:usecase)
+%   \HinhUCPhatHanh    : use case phân rã "Phát hành tín chỉ"                                   (fig:uc-phathanh)
+%   \HinhUCGiaoDich    : use case phân rã "Giao dịch và hủy tín chỉ"                            (fig:uc-giaodich)
+%   \HinhQuyTrinh      : biểu đồ hoạt động của quy trình nghiệp vụ chính                         (fig:quytrinh)
+% Thêm ngày 25/11/2026 (bốn biểu đồ phân rã còn thiếu, vẽ theo route backend và trang frontend thật):
+%   \HinhUCDuAn        : use case phân rã "Đăng ký dự án, tải hồ sơ" (UC05)                      (fig:uc-duan)
+%   \HinhUCDashboard   : use case phân rã "Theo dõi dashboard phát thải" (UC10)                  (fig:uc-dashboard)
+%   \HinhUCTraCuu      : use case phân rã "Tra cứu tín chỉ, chứng nhận hủy" (UC11)               (fig:uc-tracuu)
+%   \HinhUCQuanTri     : use case phân rã "Quản lý tài khoản, phân quyền" (UC03)                 (fig:uc-quantri)
+% Thêm ngày 15/12/2026: \HinhPhanCap, \HinhDFDNguCanh, \HinhDFDMucDinh, \HinhThucThe, \HinhQuanHe (cuối tệp).
+% ============================================================
+
+% Hình người (tác nhân UML)
+\tikzset{
+  tacnhan/.pic={
+    \draw[thick] (0,0.62) circle (0.15);
+    \draw[thick] (0,0.47) -- (0,0.05);
+    \draw[thick] (-0.25,0.33) -- (0.25,0.33);
+    \draw[thick] (0,0.05) -- (-0.18,-0.28);
+    \draw[thick] (0,0.05) -- (0.18,-0.28);
+  },
+  uc/.style={draw, ellipse, align=center, font=\footnotesize, inner sep=1pt,
+             minimum height=0.72cm, fill=white},
+  ucquanhe/.style={->, >=Stealth, dashed},
+  ucnhan/.style={font=\scriptsize, fill=white, inner sep=1pt}
+}
+
+% ---------- Biểu đồ use case tổng quát ----------
+\newcommand{\HinhUseCase}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  % Sửa ngày 07/11/2026: VVB thẩm định, phê duyệt; cơ quan quản lý phát hành (mint).
+  % Vẽ lại ngày 17/11/2026: thêm mã UC01–UC11, tác nhân Người xem công khai và use case xuất dữ liệu CAD Trust.
+  % Sửa ngày 25/11/2026: thêm UC12 "Đăng nhập bằng chữ ký ví" cho bốn tác nhân có tài khoản. UC12 đặt giữa
+  % UC04 và UC05 (không theo thứ tự số) để đường nối từ bốn tác nhân không cắt nhau.
+  \draw[thick] (2.3,-5.85) rectangle (10.5,4.95);
+  \node[font=\footnotesize\bfseries] at (6.4,4.62) {Hệ thống quản lý tín chỉ các-bon};
+  \foreach \ten/\y/\noidung in {
+      uc01/4.0/{UC01. Thẩm định, phê duyệt yêu cầu cấp},
+      uc02/3.15/{UC02. Phát hành lô tín chỉ (mint)},
+      uc03/2.3/{UC03. Quản lý tài khoản, phân quyền},
+      uc04/1.45/{UC04. Xuất dữ liệu theo CAD Trust V2.0},
+      uc12/0.6/{UC12. Đăng nhập bằng chữ ký ví},
+      uc05/-0.25/{UC05. Đăng ký dự án, tải hồ sơ},
+      uc06/-1.1/{UC06. Gửi yêu cầu cấp tín chỉ},
+      uc07/-1.95/{UC07. Nạp tín chỉ vào pool, đổi token},
+      uc08/-2.8/{UC08. Mua bán, chuyển nhượng tín chỉ},
+      uc09/-3.65/{UC09. Hủy tín chỉ để bù trừ (retire)},
+      uc10/-4.5/{UC10. Theo dõi dashboard phát thải},
+      uc11/-5.35/{UC11. Tra cứu tín chỉ, chứng nhận hủy}} {
+    \draw (6.4,\y) ellipse (3.95cm and 0.38cm);
+    \node at (6.4,\y) {\noidung};
+    \coordinate (\ten-w) at (2.45,\y);
+    \coordinate (\ten-e) at (10.35,\y);
+  }
+  % Tác nhân bên trái
+  \pic at (0.6,3.75) {tacnhan};  \node at (0.6,3.2) {VVB};
+  \pic at (0.6,-1.45) {tacnhan}; \node at (0.6,-2.0) {Chủ dự án};
+  \pic at (0.6,-5.0) {tacnhan};  \node[align=center] at (0.6,-5.7) {Người xem\\công khai};
+  % Tác nhân bên phải
+  \pic at (11.7,2.3) {tacnhan};  \node[align=left, anchor=west] at (12.0,2.35) {Cơ quan\\quản lý};
+  \pic at (11.7,-3.4) {tacnhan}; \node[align=left, anchor=west] at (12.0,-3.35) {Doanh nghiệp\\mua};
+  % Liên kết
+  \foreach \u in {uc01,uc12} \draw (0.9,4.05) -- (\u-w);
+  \foreach \u in {uc12,uc05,uc06,uc07,uc08} \draw (0.9,-1.15) -- (\u-w);
+  \draw (0.9,-4.7) -- (uc11-w);
+  \foreach \u in {uc02,uc03,uc04,uc12} \draw (11.4,2.6) -- (\u-e);
+  \foreach \u in {uc12,uc07,uc08,uc09,uc10,uc11} \draw (11.4,-3.1) -- (\u-e);
+\end{tikzpicture}
+\caption[Biểu đồ use case tổng quát của hệ thống]{Biểu đồ use case tổng quát của hệ thống \hinhtao[Claude]{20/10/2026; Updated: 25/11/2026}}
+\label{fig:usecase}
+\end{figure}}
+
+% ---------- Use case phân rã "Phát hành tín chỉ" ----------
+\newcommand{\HinhUCPhatHanh}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  % Sửa ngày 17/11/2026: tách hai use case bên phải thành hai dòng và dời sang phải để không chồng lên cột trái.
+  \draw[thick] (2.6,-3.75) rectangle (14.4,2.75);
+  \node[font=\footnotesize\bfseries] at (8.5,2.42) {Phát hành tín chỉ};
+  \node[uc] (gui)    at (6.0,1.6)  {UC06. Gửi yêu cầu cấp tín chỉ};
+  \node[uc] (xem)    at (6.0,0.5)  {Xem yêu cầu cấp};
+  \node[uc] (duyet)  at (6.0,-0.6) {UC01. Phê duyệt yêu cầu cấp};
+  \node[uc] (tuchoi) at (6.0,-1.7) {Từ chối yêu cầu cấp};
+  \node[uc] (mint)   at (6.0,-2.8) {UC02. Phát hành lô tín chỉ};
+  \node[uc] (tai)    at (12.3,0.5) {Tải hồ sơ,\\tính mã băm};
+  \node[uc] (ky)     at (12.3,-2.8) {Ký giao dịch\\bằng MetaMask};
+  \draw[ucquanhe] (gui) -- node[ucnhan, sloped, above] {$\ll$include$\gg$} (tai);
+  \draw[ucquanhe] (duyet) -- node[ucnhan, sloped, below] {$\ll$include$\gg$} (tai);
+  \draw[ucquanhe] (mint) -- node[ucnhan, above] {$\ll$include$\gg$} (ky);
+  % Tác nhân
+  \pic at (0.9,1.25) {tacnhan};  \node at (0.9,0.7) {Chủ dự án};
+  \pic at (0.9,-1.15) {tacnhan}; \node at (0.9,-1.7) {VVB};
+  \pic at (0.9,-3.15) {tacnhan}; \node[align=center] at (0.9,-3.85) {Cơ quan\\quản lý};
+  \draw (1.2,1.55) -- (gui.west);
+  \draw (1.2,1.55) -- (xem.west);
+  \draw (1.2,-0.85) -- (xem.west);
+  \draw (1.2,-0.85) -- (duyet.west);
+  \draw (1.2,-0.85) -- (tuchoi.west);
+  \draw (1.2,-2.85) -- (mint.west);
+\end{tikzpicture}
+\caption[Biểu đồ use case phân rã ``Phát hành tín chỉ'']{Biểu đồ use case phân rã ``Phát hành tín chỉ'' \hinhtao[Claude]{17/11/2026}}
+\label{fig:uc-phathanh}
+\end{figure}}
+
+% ---------- Use case phân rã "Giao dịch và hủy tín chỉ" ----------
+\newcommand{\HinhUCGiaoDich}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (2.6,-3.95) rectangle (14.4,3.45);
+  \node[font=\footnotesize\bfseries] at (8.5,3.12) {Giao dịch và hủy tín chỉ};
+  \node[uc, minimum width=4.8cm] (t1) at (6.0,2.2)  {Chuyển nhượng lô NFT};
+  \node[uc, minimum width=4.8cm] (t2) at (6.0,1.1)  {Nạp lô vào pool};
+  \node[uc, minimum width=4.8cm] (t3) at (6.0,0.0)  {Đổi token lấy lô (redeem)};
+  \node[uc, minimum width=4.8cm] (t4) at (6.0,-1.1) {Chuyển token PCC};
+  \node[uc, minimum width=4.8cm] (t5) at (6.0,-2.2) {Hủy tín chỉ từ lô};
+  \node[uc, minimum width=4.8cm] (t6) at (6.0,-3.3) {Hủy tín chỉ từ pool};
+  \node[uc] (cn) at (12.3,-2.75) {Xem chứng nhận hủy};
+  \draw[ucquanhe] (cn) -- node[ucnhan, sloped, above] {$\ll$extend$\gg$} (t5);
+  \draw[ucquanhe] (cn) -- node[ucnhan, sloped, below] {$\ll$extend$\gg$} (t6);
+  % Tác nhân
+  \pic at (0.9,1.4) {tacnhan};   \node at (0.9,0.85) {Chủ dự án};
+  \pic at (0.9,-1.9) {tacnhan};  \node[align=center] at (0.9,-2.6) {Doanh nghiệp\\mua};
+  \foreach \u in {t1,t2,t4} \draw (1.2,1.7) -- (\u.west);
+  \foreach \u in {t1,t3,t4,t5,t6} \draw (1.2,-1.6) -- (\u.west);
+\end{tikzpicture}
+\caption[Biểu đồ use case phân rã ``Giao dịch và hủy tín chỉ'']{Biểu đồ use case phân rã ``Giao dịch và hủy tín chỉ'' \hinhtao[Claude]{17/11/2026}}
+\label{fig:uc-giaodich}
+\end{figure}}
+
+% ---------- Biểu đồ hoạt động của quy trình nghiệp vụ ----------
+\newcommand{\HinhQuyTrinh}{%
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.78\textheight}
+\begin{tikzpicture}[
+    >=Stealth,
+    hd/.style={draw, rounded corners=6pt, align=center, font=\scriptsize,
+               text width=2.6cm, minimum height=0.62cm, fill=white, inner sep=2pt},
+    rn/.style={draw, diamond, aspect=1.8, font=\scriptsize, inner sep=1pt, fill=white},
+    nhan/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  % Làn (swimlane)
+  \foreach \x/\ten in {0/Chủ dự án, 3.3/Hệ thống, 6.6/VVB, 9.9/Cơ quan quản lý, 13.2/Doanh nghiệp}
+    \node[font=\scriptsize\bfseries] at (\x,0.75) {\ten};
+  \foreach \x in {-1.65,1.65,4.95,8.25,11.55,14.85}
+    \draw[gray] (\x,1.1) -- (\x,-18.0);
+  \draw[gray] (-1.65,1.1) -- (14.85,1.1);
+  \draw[gray] (-1.65,0.4) -- (14.85,0.4);
+  \draw[gray] (-1.65,-18.0) -- (14.85,-18.0);
+  % Nút (sửa ngày 17/11/2026: giãn khoảng cách dọc để nút hai, ba dòng không chồng lên nhau)
+  \node[circle, fill=black, inner sep=3pt] (bd) at (0,0) {};
+  \node[hd] (a1)  at (0,-0.8)     {Đăng ký dự án};
+  \node[hd] (a2)  at (0,-1.85)    {Tải báo cáo giám sát lên};
+  \node[hd] (a3)  at (0,-2.95)    {Gửi yêu cầu cấp tín chỉ};
+  \node[hd] (a4)  at (3.3,-4.1)   {Lưu yêu cầu (SUBMITTED)};
+  \node[hd] (a5)  at (6.6,-5.15)  {Thẩm định hồ sơ};
+  \node[rn] (d1)  at (6.6,-6.2)   {Đạt?};
+  \node[hd] (a6)  at (3.3,-6.2)   {Ghi lý do từ chối (REJECTED)};
+  \node[hd] (a7)  at (6.6,-7.4)   {Tải báo cáo thẩm định, phê duyệt};
+  \node[hd] (a8)  at (3.3,-8.65)  {Ghi kết quả thẩm định, đề xuất sê-ri (APPROVED)};
+  \node[hd] (a9)  at (9.9,-9.9)   {Ký giao dịch phát hành lô};
+  \node[hd] (a10) at (3.3,-11.15) {Kiểm tra vai trò, sê-ri, mã băm; tạo NFT lô};
+  \node[hd] (a11) at (3.3,-12.45) {Đồng bộ sự kiện (MINTED)};
+  \node[hd] (a12) at (0,-13.6)    {Nạp lô vào pool, bán token PCC};
+  \node[hd] (a13) at (13.2,-14.7) {Mua token PCC};
+  \node[hd] (a14) at (13.2,-15.75) {Hủy tín chỉ, nhập người thụ hưởng};
+  \node[hd] (a15) at (3.3,-16.9)  {Đốt token, ghi chứng nhận hủy};
+  \node[circle, draw, inner sep=4pt] (kt) at (3.3,-17.6) {};
+  \node[circle, fill=black, inner sep=2pt] at (kt) {};
+  % Luồng
+  \draw[->] (bd) -- (a1);
+  \draw[->] (a1) -- (a2);
+  \draw[->] (a2) -- (a3);
+  \draw[->] (a3.south) |- (a4.west);
+  \draw[->] (a4.south) |- (a5.west);
+  \draw[->] (a5) -- (d1);
+  \draw[->] (d1.west) -- node[nhan, above] {không} (a6.east);
+  \draw[->] (a6.west) -- node[nhan, above, pos=0.55] {bổ sung hồ sơ} (-1.45,-6.2) |- (a2.west);
+  \draw[->] (d1.south) -- node[nhan, right] {đạt} (a7.north);
+  \draw[->] (a7.south) |- (a8.east);
+  \draw[->] (a8.south) |- (a9.west);
+  \draw[->] (a9.south) |- (a10.east);
+  \draw[->] (a10) -- (a11);
+  \draw[->] (a11.south) |- (a12.east);
+  \draw[->] (a12.south) |- (a13.west);
+  \draw[->] (a13) -- (a14);
+  \draw[->] (a14.south) |- (a15.east);
+  \draw[->] (a15) -- (kt);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Biểu đồ hoạt động của quy trình cấp, giao dịch và hủy tín chỉ]{Biểu đồ hoạt động của quy trình cấp, giao dịch và hủy tín chỉ \hinhtao[Claude]{17/11/2026}}
+\label{fig:quytrinh}
+\end{figure}}
+
+% ---------- Use case phân rã "Đăng ký dự án, tải hồ sơ" (UC05) ----------
+% Nguồn: backend/src/routes/projects.js (POST, PATCH, GET ?owner=), routes/documents.js, frontend/app/owner.
+\newcommand{\HinhUCDuAn}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (2.6,-2.65) rectangle (14.4,2.65);
+  \node[font=\footnotesize\bfseries] at (8.5,2.32) {Đăng ký dự án, tải hồ sơ};
+  \node[uc, minimum width=4.8cm] (dk)   at (6.0,1.45)  {Đăng ký dự án mới};
+  \node[uc, minimum width=4.8cm] (sua)  at (6.0,0.4)   {Sửa thông tin dự án};
+  \node[uc, minimum width=4.8cm] (ds)   at (6.0,-0.65) {Xem danh sách dự án của tôi};
+  \node[uc, minimum width=4.8cm] (tai)  at (6.0,-1.7)  {Tải hồ sơ, tính mã băm};
+  \node[uc] (vt) at (12.2,1.45)  {Nhập vị trí,\\các bên liên quan};
+  \node[uc] (ct) at (12.2,-0.65) {Xem chi tiết dự án};
+  \draw[ucquanhe] (dk) -- node[ucnhan, above] {$\ll$include$\gg$} (vt);
+  \draw[ucquanhe] (ct) -- node[ucnhan, above] {$\ll$extend$\gg$} (ds);
+  % Tác nhân
+  \pic at (0.9,-0.25) {tacnhan}; \node at (0.9,-0.8) {Chủ dự án};
+  \foreach \u in {dk,sua,ds,tai} \draw (1.2,0.05) -- (\u.west);
+\end{tikzpicture}
+\caption[Biểu đồ use case phân rã ``Đăng ký dự án, tải hồ sơ'']{Biểu đồ use case phân rã ``Đăng ký dự án, tải hồ sơ'' \hinhtao[Claude]{25/11/2026}}
+\label{fig:uc-duan}
+\end{figure}}
+
+% ---------- Use case phân rã "Theo dõi dashboard phát thải" (UC10) ----------
+% Nguồn: backend/src/routes/dashboard.js (GET /me, PUT /emissions), frontend/app/dashboard, app/wallet.
+\newcommand{\HinhUCDashboard}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (2.6,-2.65) rectangle (14.4,2.65);
+  \node[font=\footnotesize\bfseries] at (8.5,2.32) {Theo dõi dashboard phát thải};
+  \node[uc, minimum width=5.2cm] (kb) at (6.2,1.45)  {Khai báo phát thải,\\hạn ngạch theo năm};
+  \node[uc, minimum width=5.2cm] (gi) at (6.2,0.4)   {Xem tín chỉ đang giữ};
+  \node[uc, minimum width=5.2cm] (bt) at (6.2,-0.65) {Xem bảng bù trừ theo năm};
+  \node[uc, minimum width=5.2cm] (cn) at (6.2,-1.7)  {Xem chứng nhận hủy của tôi};
+  \node[uc] (sua) at (12.4,1.45) {Sửa số liệu\\đã khai báo};
+  \node[uc] (xcn) at (12.4,-1.7) {UC11. Xem\\chứng nhận hủy};
+  \draw[ucquanhe] (sua) -- node[ucnhan, above] {$\ll$extend$\gg$} (kb);
+  \draw[ucquanhe] (xcn) -- node[ucnhan, above] {$\ll$extend$\gg$} (cn);
+  % Tác nhân
+  \pic at (0.9,-0.25) {tacnhan}; \node[align=center] at (0.9,-0.95) {Doanh nghiệp\\mua};
+  \foreach \u in {kb,gi,bt,cn} \draw (1.2,0.05) -- (\u.west);
+\end{tikzpicture}
+\caption[Biểu đồ use case phân rã ``Theo dõi dashboard phát thải'']{Biểu đồ use case phân rã ``Theo dõi dashboard phát thải'' \hinhtao[Claude]{25/11/2026}}
+\label{fig:uc-dashboard}
+\end{figure}}
+
+% ---------- Use case phân rã "Tra cứu tín chỉ, chứng nhận hủy" (UC11) ----------
+% Nguồn: backend/src/routes/registry.js, projects.js (GET), documents.js (GET ?download),
+% frontend/app/page.js, projects/[id], lookup, certificates/[id].
+\newcommand{\HinhUCTraCuu}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (2.6,-3.3) rectangle (14.4,3.3);
+  \node[font=\footnotesize\bfseries] at (8.5,2.97) {Tra cứu tín chỉ, chứng nhận hủy};
+  \node[uc, minimum width=5.4cm] (ds) at (6.3,2.05)  {Xem danh sách dự án,\\số liệu tổng hợp};
+  \node[uc, minimum width=5.4cm] (ct) at (6.3,1.0)   {Xem chi tiết dự án};
+  \node[uc, minimum width=5.4cm] (tc) at (6.3,-0.05) {Tra cứu theo số sê-ri};
+  \node[uc, minimum width=5.4cm] (cn) at (6.3,-1.25) {Xem chứng nhận hủy};
+  \node[uc, minimum width=5.4cm] (hs) at (6.3,-2.35) {Tải hồ sơ, đối chiếu mã băm};
+  \node[uc] (cad) at (12.5,2.0)  {UC04. Xuất dữ liệu\\theo CAD Trust};
+  \node[uc] (eth) at (12.5,-0.15) {Xem giao dịch\\trên Etherscan};
+  \draw[ucquanhe] (cn.north) -- node[ucnhan, right] {$\ll$extend$\gg$} (tc.south);
+  \draw[ucquanhe] (cad.south west) -- node[ucnhan, sloped, above] {$\ll$extend$\gg$} (ct.east);
+  \draw[ucquanhe] (eth.north west) -- node[ucnhan, sloped, above] {$\ll$extend$\gg$} (ct.south east);
+  \draw[ucquanhe] (eth.south west) -- node[ucnhan, sloped, below] {$\ll$extend$\gg$} (cn.north east);
+  % Tác nhân
+  \pic at (0.9,-0.25) {tacnhan}; \node[align=center] at (0.9,-0.95) {Người xem\\công khai};
+  \foreach \u in {ds,ct,tc,cn,hs} \draw (1.2,0.05) -- (\u.west);
+\end{tikzpicture}
+\caption[Biểu đồ use case phân rã ``Tra cứu tín chỉ, chứng nhận hủy'']{Biểu đồ use case phân rã ``Tra cứu tín chỉ, chứng nhận hủy'' \hinhtao[Claude]{25/11/2026}}
+\label{fig:uc-tracuu}
+\end{figure}}
+
+% ---------- Use case phân rã "Quản lý tài khoản, phân quyền" (UC03) ----------
+% Nguồn: backend/src/routes/users.js, projects.js (PATCH project_status), frontend/app/admin.
+% Theo thiết kế (07/11/2026): cấp vai trò phát hành ISSUER_ROLE cho ví cơ quan quản lý.
+% Mã đã khớp (29/11/2026): frontend/app/admin cấp, thu hồi ISSUER_ROLE khi đổi vai trò sang/khỏi ADMIN.
+\newcommand{\HinhUCQuanTri}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (2.6,-2.65) rectangle (14.4,2.65);
+  \node[font=\footnotesize\bfseries] at (8.5,2.32) {Quản lý tài khoản, phân quyền};
+  \node[uc, minimum width=4.8cm] (ds)  at (6.0,1.45)  {Xem danh sách tài khoản};
+  \node[uc, minimum width=4.8cm] (dv)  at (6.0,0.4)   {Đổi vai trò off-chain};
+  \node[uc, minimum width=4.8cm] (tt)  at (6.0,-0.65) {Đổi trạng thái dự án};
+  \node[uc, minimum width=4.8cm] (pa)  at (6.0,-1.7)  {Tạm dừng, tiếp tục hợp đồng};
+  \node[uc] (cap) at (12.2,0.4)  {Cấp, thu hồi vai trò\\phát hành on-chain};
+  \node[uc] (ky)  at (12.2,-1.7) {Ký giao dịch\\bằng MetaMask};
+  \draw[ucquanhe] (cap) -- node[ucnhan, above] {$\ll$extend$\gg$} (dv);
+  \draw[ucquanhe] (cap) -- node[ucnhan, right] {$\ll$include$\gg$} (ky);
+  \draw[ucquanhe] (pa) -- node[ucnhan, above] {$\ll$include$\gg$} (ky);
+  % Tác nhân
+  \pic at (0.9,-0.25) {tacnhan}; \node[align=center] at (0.9,-0.95) {Cơ quan\\quản lý};
+  \foreach \u in {ds,dv,tt,pa} \draw (1.2,0.05) -- (\u.west);
+\end{tikzpicture}
+\caption[Biểu đồ use case phân rã ``Quản lý tài khoản, phân quyền'']{Biểu đồ use case phân rã ``Quản lý tài khoản, phân quyền'' \hinhtao[Claude]{25/11/2026}}
+\label{fig:uc-quantri}
+\end{figure}}
+
+% ============================================================
+% Thêm ngày 15/12/2026 (yêu cầu của sinh viên: bổ sung sơ đồ phân cấp chức năng, sơ đồ luồng dữ liệu,
+% sơ đồ thực thể liên kết, sơ đồ dữ liệu quan hệ cho Chương 2). Vẽ theo mã nguồn thật:
+% backend/db/schema.sql, backend/src/routes/*.js, backend/src/indexer.js, contracts/contracts/*.sol.
+%   \HinhPhanCap      : sơ đồ phân cấp chức năng                       (fig:phancap)
+%   \HinhDFDNguCanh   : sơ đồ luồng dữ liệu mức ngữ cảnh               (fig:dfd-ngucanh)
+%   \HinhDFDMucDinh   : sơ đồ luồng dữ liệu mức đỉnh                   (fig:dfd-mucdinh)
+%   \HinhThucThe      : sơ đồ thực thể liên kết                        (fig:thucthe)
+%   \HinhQuanHe       : sơ đồ dữ liệu quan hệ (chuyển từ \HinhERD của figures_chap3) (fig:dl-quanhe)
+% ============================================================
+
+% ---------- Sơ đồ phân cấp chức năng ----------
+% \bfdnhom{x}{tiêu đề nhóm}; \bfdcon{x}{y}{chức năng con}; \bfdtruc{x}{y cuối}: trục dọc nối các chức năng con
+\newcommand{\bfdnhom}[2]{%
+  \draw[thick] (#1,-0.75) -- (#1,-1.0);
+  \node[bfdnhom, anchor=north] at (#1,-1.0) {#2};}
+\newcommand{\bfdcon}[3]{%
+  \node[bfdcon, anchor=west] at (#1-0.9,#2) {#3};
+  \draw (#1-1.05,#2) -- (#1-0.9,#2);}
+\newcommand{\bfdtruc}[2]{\draw (#1-1.05,-2.0) -- (#1-1.05,#2);}
+
+\newcommand{\HinhPhanCap}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+    bfdgoc/.style={draw, thick, fill=gray!18, align=center, inner sep=4pt, font=\footnotesize\bfseries},
+    bfdnhom/.style={draw, thick, fill=gray!8, align=center, text width=2.3cm, minimum height=1.0cm,
+                    inner sep=2pt, font=\scriptsize\bfseries},
+    bfdcon/.style={draw, align=left, text width=2.08cm, minimum height=0.74cm, inner sep=2pt, font=\scriptsize}]
+  \node[bfdgoc] (goc) at (7.5,0) {Hệ thống quản lý tín chỉ các-bon trên blockchain};
+  \draw[thick] (goc.south) -- (7.5,-0.75);
+  \draw[thick] (1.25,-0.75) -- (13.75,-0.75);
+  \bfdnhom{1.25}{1. Quản lý dự án và hồ sơ}
+  \bfdnhom{3.75}{2. Cấp tín chỉ}
+  \bfdnhom{6.25}{3. Giao dịch và\\hủy tín chỉ}
+  \bfdnhom{8.75}{4. Đồng bộ dữ liệu on-chain}
+  \bfdnhom{11.25}{5. Tra cứu và\\báo cáo}
+  \bfdnhom{13.75}{6. Quản trị\\hệ thống}
+  % 1. Quản lý dự án và hồ sơ (UC05)
+  \bfdcon{1.25}{-2.65}{Đăng ký dự án}
+  \bfdcon{1.25}{-3.6}{Sửa thông tin dự án}
+  \bfdcon{1.25}{-4.55}{Nhập vị trí, các bên liên quan}
+  \bfdcon{1.25}{-5.5}{Tải hồ sơ, tính mã băm}
+  \bfdcon{1.25}{-6.45}{Gắn hồ sơ thiết kế (PDD)}
+  \bfdtruc{1.25}{-6.45}
+  % 2. Cấp tín chỉ (UC06, UC01, UC02)
+  \bfdcon{3.75}{-2.65}{Gửi yêu cầu cấp}
+  \bfdcon{3.75}{-3.6}{Theo dõi trạng thái yêu cầu}
+  \bfdcon{3.75}{-4.55}{Phê duyệt, từ chối yêu cầu}
+  \bfdcon{3.75}{-5.5}{Đề xuất sê-ri đầu của lô}
+  \bfdcon{3.75}{-6.45}{Phát hành lô tín chỉ}
+  \bfdtruc{3.75}{-6.45}
+  % 3. Giao dịch và hủy tín chỉ (UC07, UC08, UC09)
+  \bfdcon{6.25}{-2.65}{Chuyển nguyên lô NFT}
+  \bfdcon{6.25}{-3.6}{Nạp lô vào pool}
+  \bfdcon{6.25}{-4.55}{Chuyển token PCC}
+  \bfdcon{6.25}{-5.5}{Đổi token lấy lô}
+  \bfdcon{6.25}{-6.45}{Hủy trực tiếp từ lô}
+  \bfdcon{6.25}{-7.4}{Hủy từ pool}
+  \bfdtruc{6.25}{-7.4}
+  % 4. Đồng bộ dữ liệu on-chain (bộ đồng bộ sự kiện, indexer.js)
+  \bfdcon{8.75}{-2.65}{Đọc sự kiện theo khối}
+  \bfdcon{8.75}{-3.6}{Ghi đợt cấp, khối tín chỉ}
+  \bfdcon{8.75}{-4.55}{Cập nhật yêu cầu đã cấp}
+  \bfdcon{8.75}{-5.5}{Cập nhật chủ sở hữu lô}
+  \bfdcon{8.75}{-6.45}{Ghi chứng nhận, tách khối}
+  \bfdtruc{8.75}{-6.45}
+  % 5. Tra cứu và báo cáo (UC11, UC10, UC04)
+  \bfdcon{11.25}{-2.65}{Xem danh sách, chi tiết dự án}
+  \bfdcon{11.25}{-3.6}{Tra cứu theo số sê-ri}
+  \bfdcon{11.25}{-4.55}{Xem chứng nhận hủy}
+  \bfdcon{11.25}{-5.5}{Khai báo phát thải, hạn ngạch}
+  \bfdcon{11.25}{-6.45}{Xem bảng bù trừ}
+  \bfdcon{11.25}{-7.4}{Xuất dữ liệu CAD Trust}
+  \bfdtruc{11.25}{-7.4}
+  % 6. Quản trị hệ thống (UC12, UC03)
+  \bfdcon{13.75}{-2.65}{Đăng nhập bằng chữ ký ví}
+  \bfdcon{13.75}{-3.6}{Quản lý tài khoản, vai trò}
+  \bfdcon{13.75}{-4.55}{Cấp, thu hồi ISSUER\_\allowbreak ROLE}
+  \bfdcon{13.75}{-5.5}{Đổi trạng thái dự án}
+  \bfdcon{13.75}{-6.45}{Tạm dừng, tiếp tục hợp đồng}
+  \bfdtruc{13.75}{-6.45}
+\end{tikzpicture}
+\caption[Sơ đồ phân cấp chức năng của hệ thống]{Sơ đồ phân cấp chức năng của hệ thống \hinhtao[Claude]{15/12/2026}}
+\label{fig:phancap}
+\end{figure}}
+
+% ---------- Sơ đồ luồng dữ liệu ----------
+% Ký hiệu: tiến trình (hình tròn, có số), tác nhân ngoài (hình chữ nhật nền xám),
+% kho dữ liệu (hai đường ngang, ô mã kho bên trái), luồng dữ liệu (mũi tên có nhãn).
+\tikzset{
+  dfdtt/.style={draw, thick, circle, align=center, minimum size=2.05cm, inner sep=1pt, fill=white, font=\scriptsize},
+  dfdtn/.style={draw, thick, fill=gray!15, align=center, minimum height=0.75cm, inner sep=3pt, font=\scriptsize},
+  dfdkho/.style={align=left, minimum height=0.66cm, inner sep=2pt, font=\scriptsize, text width=#1},
+  dfdkho/.default=2.0cm,
+  dfdluong/.style={->, >=Stealth},
+  dfdnhan/.style={font=\tiny, fill=white, inner sep=1pt, align=center}
+}
+% \khodl[độ rộng phần tên]{tên nút}{(x,y)}{mã kho}{tên kho}: ô mã kho rộng 0,5 cm nằm bên trái nút
+\newcommand{\khodl}[5][2.0cm]{%
+  \node[dfdkho=#1] (#2) at #3 {#5};
+  \draw[thick] ($(#2.north west)+(-0.5,0)$) -- (#2.north east)
+               ($(#2.south west)+(-0.5,0)$) -- (#2.south east)
+               ($(#2.north west)+(-0.5,0)$) -- ($(#2.south west)+(-0.5,0)$);
+  \draw (#2.north west) -- (#2.south west);
+  \node[font=\scriptsize\bfseries] at ($(#2.west)+(-0.25,0)$) {#4};}
+
+\newcommand{\HinhDFDNguCanh}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \node[dfdtt, minimum size=2.7cm, font=\footnotesize] (ht) at (7.5,0) {\textbf{0}\\[2pt]Hệ thống quản lý\\tín chỉ các-bon};
+  \node[dfdtn] (cda) at (1.0,1.6)  {Chủ dự án};
+  \node[dfdtn] (vvb) at (1.0,-1.6) {VVB};
+  \node[dfdtn] (cq)  at (14.0,1.6) {Cơ quan quản lý};
+  \node[dfdtn] (dn)  at (14.0,-1.6) {Doanh nghiệp mua};
+  \node[dfdtn] (nx)  at (7.5,-3.3) {Người xem công khai, hệ thống ngoài};
+  \draw[dfdluong] ([yshift=1.5mm]cda.east) -- node[dfdnhan, above, sloped, pos=0.45] {thông tin dự án, hồ sơ, yêu cầu cấp,\\ giao dịch nạp pool, chuyển lô} (ht.150);
+  \draw[dfdluong] (ht.163) -- node[dfdnhan, below, sloped, pos=0.55] {trạng thái yêu cầu,\\ lô tín chỉ, token PCC} ([yshift=-1.5mm]cda.east);
+  \draw[dfdluong] ([yshift=1.5mm]vvb.east) -- node[dfdnhan, above, sloped, pos=0.45] {kết quả thẩm định,\\ báo cáo thẩm định} (ht.197);
+  \draw[dfdluong] (ht.210) -- node[dfdnhan, below, sloped, pos=0.55] {yêu cầu chờ duyệt,\\ báo cáo giám sát} ([yshift=-1.5mm]vvb.east);
+  \draw[dfdluong] ([yshift=1.5mm]cq.west) -- node[dfdnhan, above, sloped, pos=0.45] {giao dịch phát hành đã ký,\\ vai trò, lệnh tạm dừng} (ht.30);
+  \draw[dfdluong] (ht.17) -- node[dfdnhan, below, sloped, pos=0.55] {yêu cầu đã duyệt,\\ tham số phát hành} ([yshift=-1.5mm]cq.west);
+  \draw[dfdluong] ([yshift=1.5mm]dn.west) -- node[dfdnhan, above, sloped, pos=0.45] {giao dịch chuyển, hủy tín chỉ,\\ khai báo phát thải} (ht.-17);
+  \draw[dfdluong] (ht.-30) -- node[dfdnhan, below, sloped, pos=0.55] {chứng nhận hủy,\\ bảng bù trừ} ([yshift=-1.5mm]dn.west);
+  \draw[dfdluong] ([xshift=-6mm]nx.north) -- node[dfdnhan, left] {số sê-ri,\\ mã dự án} ([xshift=-6mm]ht.south);
+  \draw[dfdluong] ([xshift=6mm]ht.south) -- node[dfdnhan, right] {kết quả tra cứu, chứng nhận,\\ dữ liệu CAD Trust} ([xshift=6mm]nx.north);
+\end{tikzpicture}
+\caption[Sơ đồ luồng dữ liệu mức ngữ cảnh]{Sơ đồ luồng dữ liệu mức ngữ cảnh \hinhtao[Claude]{15/12/2026}}
+\label{fig:dfd-ngucanh}
+\end{figure}}
+
+\newcommand{\HinhDFDMucDinh}{%
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\scriptsize]
+  % Hàng tác nhân trên
+  \node[dfdtn] (cda) at (1.3,0)  {Chủ dự án};
+  \node[dfdtn] (vvb) at (7.2,0)  {VVB};
+  \node[dfdtn] (cq)  at (11.0,0) {Cơ quan quản lý};
+  \khodl[1.5cm]{d5}{(14.4,0)}{D5}{Tài khoản}
+  % Hàng tiến trình trên
+  \node[dfdtt] (p1) at (1.3,-2.8)  {\textbf{1}\\Quản lý dự án\\và hồ sơ};
+  \node[dfdtt] (p2) at (7.2,-2.8)  {\textbf{2}\\Cấp tín chỉ};
+  \node[dfdtt] (p6) at (13.9,-2.8) {\textbf{6}\\Quản trị\\hệ thống};
+  % Hàng kho dữ liệu
+  \khodl[1.3cm]{d1}{(1.1,-5.5)}{D1}{Dự án}
+  \khodl[1.3cm]{d2}{(3.7,-5.5)}{D2}{Hồ sơ}
+  \khodl[1.85cm]{d4}{(6.5,-5.5)}{D4}{Đợt cấp, khối, chứng nhận}
+  \khodl[1.85cm]{d3}{(9.6,-5.5)}{D3}{Yêu cầu cấp, đợt thẩm định}
+  \khodl[1.5cm]{d7}{(12.9,-5.5)}{D7}{Sổ cái blockchain}
+  % Hàng tiến trình dưới
+  \node[dfdtt] (p5) at (2.6,-8.3)  {\textbf{5}\\Tra cứu\\và báo cáo};
+  \node[dfdtt] (p4) at (8.0,-8.3)  {\textbf{4}\\Đồng bộ dữ liệu\\on-chain};
+  \node[dfdtt] (p3) at (12.9,-8.3) {\textbf{3}\\Giao dịch và\\hủy tín chỉ};
+  % Hàng dưới
+  \khodl[1.5cm]{d6}{(-0.1,-11.0)}{D6}{Khai báo phát thải}
+  \node[dfdtn] (nx) at (3.6,-11.0) {Người xem công khai,\\hệ thống ngoài};
+  \node[dfdtn] (dn)  at (8.0,-11.0)  {Doanh nghiệp mua};
+  \node[dfdtn] (cda2) at (13.9,-11.0) {Chủ dự án};
+  % Tiến trình 1
+  \draw[dfdluong] (cda) -- node[dfdnhan, right] {thông tin dự án,\\ tệp hồ sơ} (p1);
+  \draw[dfdluong] (p1) -- node[dfdnhan, left] {dự án} (d1.north);
+  \draw[dfdluong] (p1) -- node[dfdnhan, sloped, above] {tệp, mã băm} (d2.north);
+  % Tiến trình 2
+  \draw[dfdluong] (cda.east) -- node[dfdnhan, sloped, above, pos=0.55] {yêu cầu cấp} (p2);
+  \draw[dfdluong] ([xshift=-3mm]vvb.south) -- node[dfdnhan, left] {kết quả\\ thẩm định} ([xshift=-3mm]p2.north);
+  \draw[dfdluong] ([xshift=3mm]p2.north) -- node[dfdnhan, right] {yêu cầu\\ chờ duyệt} ([xshift=3mm]vvb.south);
+  \draw[dfdluong] ([xshift=-6mm]cq.south) -- node[dfdnhan, sloped, above, pos=0.45] {giao dịch phát hành} (p2.north east);
+  \draw[dfdluong] (p2.east) -- node[dfdnhan, sloped, below, pos=0.6] {tham số phát hành} ([xshift=2mm]cq.south);
+  \draw[dfdluong, <->] (p2.south east) -- node[dfdnhan, sloped, above] {yêu cầu} (d3.north);
+  \draw[dfdluong] (d4.north) -- node[dfdnhan, sloped, above] {sê-ri đã cấp} (p2.south west);
+  \draw[dfdluong] (p2.east) -- node[dfdnhan, sloped, above, pos=0.7] {lô mới (mint)} (d7.north west);
+  % Tiến trình 6
+  \draw[dfdluong] (cq.south east) -- node[dfdnhan, sloped, above] {vai trò, tạm dừng} (p6.north west);
+  \draw[dfdluong, <->] (p6.north) -- node[dfdnhan, right] {tài khoản} ([xshift=-2mm]d5.south);
+  \draw[dfdluong] (p6.south) -- node[dfdnhan, right, align=left] {ISSUER\_ROLE,\\ pause} ([xshift=2mm]d7.north east);
+  % Tiến trình 3
+  \draw[dfdluong] (dn.east) -- node[dfdnhan, sloped, above] {giao dịch chuyển, hủy} (p3.south west);
+  \draw[dfdluong] (cda2.north) -- node[dfdnhan, right] {nạp pool} (p3.south east);
+  \draw[dfdluong, <->] (p3.north) -- node[dfdnhan, right, align=left] {lô, token,\\ chứng nhận} (d7.south);
+  % Tiến trình 4
+  \draw[dfdluong] (d7.south west) -- node[dfdnhan, sloped, above] {sự kiện} (p4.east);
+  \draw[dfdluong] (p4.north east) -- node[dfdnhan, sloped, below] {đã phát hành} (d3.south);
+  \draw[dfdluong] (p4.north west) -- node[dfdnhan, sloped, below] {đợt cấp, khối} (d4.south);
+  % Tiến trình 5
+  \draw[dfdluong] (d1.south) -- node[dfdnhan, left] {dự án} (p5.north west);
+  \draw[dfdluong] (d2.south) -- node[dfdnhan, right] {tệp} (p5.north);
+  \draw[dfdluong] (d4.south west) -- node[dfdnhan, sloped, above] {khối, chứng nhận} (p5.north east);
+  \draw[dfdluong, <->] (p5.south west) -- node[dfdnhan, sloped, above] {phát thải} (d6.north);
+  \draw[dfdluong] ([xshift=-5mm]nx.north) -- node[dfdnhan, left] {số sê-ri} ([xshift=-1mm]p5.south);
+  \draw[dfdluong] ([xshift=4mm]p5.south) -- node[dfdnhan, right] {kết quả} ([xshift=5mm]nx.north);
+  \draw[dfdluong] (dn.north west) -- node[dfdnhan, sloped, above] {khai báo phát thải} (p5.east);
+  \draw[dfdluong] (p5.south east) -- node[dfdnhan, sloped, below] {bảng bù trừ} (dn.west);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Sơ đồ luồng dữ liệu mức đỉnh]{Sơ đồ luồng dữ liệu mức đỉnh \hinhtao[Claude]{15/12/2026}}
+\label{fig:dfd-mucdinh}
+\end{figure}}
+
+% ---------- Sơ đồ thực thể liên kết ----------
+% Ký hiệu Chen: thực thể (hình chữ nhật, dòng dưới là thuộc tính khóa gạch chân), liên kết (hình thoi),
+% bản số ghi ở hai đầu liên kết.
+\tikzset{
+  erthe/.style={draw, thick, fill=gray!10, align=center, minimum width=2.6cm, minimum height=0.85cm,
+                inner sep=2pt, font=\scriptsize},
+  erlk/.style={draw, diamond, aspect=2.2, align=center, inner sep=0.5pt, font=\tiny, fill=white},
+  erso/.style={font=\scriptsize, fill=white, inner sep=0.5pt}
+}
+% \erthucthe{tên nút}{(x,y)}{TÊN}{khóa}
+\newcommand{\erthucthe}[4]{\node[erthe] (#1) at #2 {\textbf{#3}\\\underline{#4}};}
+% \erlienket{thực thể 1}{bản số 1}{(vị trí thoi)}{tên liên kết}{thực thể 2}{bản số 2}
+\newcommand{\erlienket}[6]{%
+  \node[erlk] (lk) at #3 {#4};
+  \draw (#1) -- node[erso, pos=0.5] {#2} (lk);
+  \draw (lk) -- node[erso, pos=0.5] {#6} (#5);}
+
+\newcommand{\HinhThucThe}{%
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\scriptsize]
+  \erthucthe{tk}{(0,3.4)}{TÀI KHOẢN}{địa chỉ ví}
+  \erthucthe{kb}{(-6.3,3.4)}{KHAI BÁO PHÁT THẢI}{địa chỉ ví, năm}
+  \erthucthe{da}{(0,0)}{DỰ ÁN}{mã dự án}
+  \erthucthe{vt}{(-6.3,1.6)}{VỊ TRÍ}{mã vị trí}
+  \erthucthe{bl}{(-6.3,0)}{BÊN LIÊN QUAN}{mã bên liên quan}
+  \erthucthe{tdtk}{(-6.3,-1.6)}{THẨM ĐỊNH THIẾT KẾ}{mã thẩm định}
+  \erthucthe{yc}{(6.0,0)}{YÊU CẦU CẤP}{mã yêu cầu}
+  \erthucthe{hs}{(6.0,3.4)}{HỒ SƠ}{mã băm tệp}
+  \erthucthe{dtd}{(0,-3.4)}{ĐỢT THẨM ĐỊNH}{mã băm báo cáo}
+  \erthucthe{dc}{(6.0,-3.4)}{ĐỢT CẤP (LÔ)}{mã NFT}
+  \erthucthe{kh}{(6.0,-6.2)}{KHỐI TÍN CHỈ}{mã khối}
+  \erthucthe{cn}{(0,-6.2)}{CHỨNG NHẬN HỦY}{mã chứng nhận}
+  \erlienket{tk}{1}{(0,1.7)}{sở hữu}{da}{n}
+  \erlienket{tk}{1}{(-3.0,3.4)}{khai báo}{kb}{n}
+  \erlienket{da}{1}{(-3.0,1.6)}{đặt tại}{vt}{n}
+  \erlienket{da}{1}{(-3.0,0)}{gồm}{bl}{n}
+  \erlienket{da}{1}{(-3.0,-1.6)}{được duyệt\\thiết kế}{tdtk}{n}
+  \erlienket{da}{1}{(3.0,0)}{xin cấp}{yc}{n}
+  \erlienket{yc}{1}{(6.0,1.7)}{đính kèm}{hs}{n}
+  \erlienket{da}{1}{(0,-1.7)}{được\\thẩm định}{dtd}{n}
+  \erlienket{dtd}{1}{(3.0,-3.4)}{là căn cứ}{dc}{0..1}
+  \erlienket{da}{1}{(3.0,-1.7)}{được cấp}{dc}{n}
+  \erlienket{dc}{1}{(6.0,-4.8)}{gồm}{kh}{n}
+  \erlienket{kh}{1}{(3.0,-6.2)}{được hủy\\theo}{cn}{0..1}
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Sơ đồ thực thể liên kết]{Sơ đồ thực thể liên kết \hinhtao[Claude]{15/12/2026}}
+\label{fig:thucthe}
+\end{figure}}
+
+% ---------- Sơ đồ dữ liệu quan hệ ----------
+% Chuyển từ figures_chap3.tex (\HinhERD, fig:erd) sang Chương 2 ngày 15/12/2026; sửa theo schema.sql:
+% documents có khóa chính id (sha3_hash là UNIQUE), projects.owner_address là khóa ngoại tới app_users.
+% Bảng ERD: tên bảng / danh sách cột (khóa chính in đậm, khóa ngoại in nghiêng)
+\newcommand{\bangERD}[2]{%
+  \begin{tabular}{@{}l@{}}
+    \multicolumn{1}{c}{\textbf{#1}}\\ \hline
+    \rule{0pt}{2.2ex}#2
+  \end{tabular}}
+
+\newcommand{\HinhQuanHe}{%
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\scriptsize,
+    bang/.style={draw, fill=white, inner sep=2pt, align=left},
+    cad/.style={bang, fill=gray!12},
+    lk/.style={draw, thick},
+    n/.style={font=\tiny, fill=white, inner sep=1pt}]
+  % Nhóm CAD Trust (nền xám)
+  \node[cad] (proj) at (0,0) {\bangERD{projects}{%
+     \textbf{id}\\ project\_id (unique)\\ program, project\_name\\ methodology, sector\\
+     project\_status\\ \textit{owner\_address}}};
+  \node[cad] (loc) at (-4.6,2.0) {\bangERD{project\_locations}{\textbf{id}, \textit{project\_id}\\ country\\ in\_country\_region}};
+  \node[cad] (sh)  at (-4.6,-0.4) {\bangERD{stakeholders}{\textbf{id}, \textit{project\_id}\\ organization\\ stakeholder\_role}};
+  \node[cad] (val) at (-4.6,-2.8) {\bangERD{validations}{\textbf{id}, \textit{project\_id}\\ validation\_body\\ document\_hash}};
+  \node[cad] (ver) at (0,-4.2) {\bangERD{verifications}{\textbf{id}, \textit{project\_id}\\ verification\_body\\ verifier\_address\\ document\_hash (unique)}};
+  \node[cad] (iss) at (4.8,-1.4) {\bangERD{issuances}{\textbf{id}, \textit{project\_id}\\ \textit{verification\_id}\\ token\_id (unique)\\ vintage\_year\\ unit\_block\_start/end\\ unit\_count, tx\_hash}};
+  \node[cad] (unit) at (9.6,-1.4) {\bangERD{units}{\textbf{id}, \textit{issuance\_id}\\ token\_id, unit\_owner\\ unit\_block\_start/end\\ unit\_count, vintage\_year\\ unit\_status (Held/Retired)\\ in\_pool\\ retirement\_beneficiary\\ certificate\_id}};
+  % Nhóm riêng của ứng dụng (nền trắng)
+  \node[bang] (user) at (0,3.8) {\bangERD{app\_users}{\textbf{wallet\_address}\\ role, organization\\ email}};
+  \node[bang] (req)  at (4.8,2.8) {\bangERD{issuance\_requests}{\textbf{id}, \textit{project\_id}\\ requested\_by, quantity\\ vintage\_year, status\\ monitoring\_doc\_hash\\ verification\_doc\_hash\\ serial\_from, token\_id}};
+  \node[bang] (doc)  at (9.6,3.4) {\bangERD{documents}{\textbf{id}\\ sha3\_hash (unique)\\ file\_name, storage\_path\\ uploaded\_by}};
+  \node[bang] (ret)  at (9.6,-5.4) {\bangERD{retirements}{\textbf{certificate\_id}\\ token\_id, retiree\_address\\ amount, serial\_from/to\\ beneficiary, tx\_hash}};
+  \node[bang] (emi)  at (4.8,5.6) {\bangERD{emission\_declarations}{\textbf{id}, \textit{wallet\_address}\\ year (unique theo ví)\\ emissions\_tco2e\\ allowance\_tco2e}};
+  \node[bang] (evt)  at (4.8,-5.4) {\bangERD{chain\_events}{\textbf{tx\_hash, log\_index}\\ block\_number\\ event\_name, payload}};
+  % Thêm ngày 25/11/2026: hai bảng còn thiếu so với schema.sql (đủ 15 bảng)
+  \node[bang] (non)  at (-4.6,4.0) {\bangERD{auth\_nonces}{\textbf{wallet\_address}\\ nonce, created\_at}};
+  \node[bang] (syn)  at (0.6,-6.3) {\bangERD{sync\_state}{\textbf{id}\\ last\_block}};
+  \draw[lk, dashed] (non) -- node[n, pos=0.2]{0..1} node[n, pos=0.8]{1} (user);
+
+  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (loc);
+  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (sh);
+  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (val);
+  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (ver);
+  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (iss);
+  \draw[lk] (ver) -- node[n, pos=0.2]{1} node[n, pos=0.8]{0..1} (iss);
+  \draw[lk] (iss) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (unit);
+  \draw[lk] (user) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (proj);
+  \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (req);
+  \draw[lk] (user) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (emi);
+  \draw[lk, dashed] (unit) -- node[n, pos=0.2]{0..1} node[n, pos=0.8]{1} (ret);
+  \draw[lk, dashed] (req) -- node[n]{mã băm} (doc);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Sơ đồ dữ liệu quan hệ của cơ sở dữ liệu off-chain]{Sơ đồ dữ liệu quan hệ của cơ sở dữ liệu off-chain (in đậm: khóa chính; in nghiêng: khóa ngoại; nền xám: bảng theo CAD Trust V2.0; nét đứt: liên kết qua giá trị, không khai báo khóa ngoại) \hinhtao[Claude]{21/10/2026; Updated: 15/12/2026}}
+\label{fig:dl-quanhe}
+\end{figure}}

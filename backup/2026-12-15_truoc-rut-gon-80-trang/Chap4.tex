@@ -1,0 +1,243 @@
+% ============================================================
+% CHƯƠNG 4 — CÔNG NGHỆ, XÂY DỰNG VÀ KIỂM THỬ HỆ THỐNG
+% Tạo ngày 17/11/2026 khi Chương 2 đổi thành "Phân tích hệ thống" và Chương 3 thành "Thiết kế hệ thống".
+% Chương này gom (i) chương "Công nghệ sử dụng" cũ và (ii) các mục Xây dựng ứng dụng, Kiểm thử, Triển khai
+% của Chương 3 cũ "Thiết kế, triển khai và đánh giá". Bản khung trước khi viết: backup/2026-11-30_truoc-chuong-4-6/.
+% Viết nháp ngày 30/11/2026 dựa trên mã nguồn và kết quả chạy lại cùng ngày (26/26 Hardhat, 18/18 API,
+% demo.js, luồng mẫu trên Sepolia). [BẢN NHÁP] Sinh viên đọc lại và sửa theo văn phong của mình.
+% Bảng API (\BangAPI) đã dùng ở Chương 3 (Thiết kế API), không đặt lại ở đây.
+%
+% Hướng dẫn của mẫu SoICT cho phần công nghệ: không quá 10 trang; chỉ giới thiệu công nghệ đồ án thực sự
+% dùng; với mỗi công nghệ nêu (i) yêu cầu nó phục vụ, (ii) phương án thay thế, (iii) lý do chọn.
+% Văn phong: xem ghi chú đầu Chap1.tex.
+% ============================================================
+
+\chapter{CÔNG NGHỆ, XÂY DỰNG VÀ KIỂM THỬ HỆ THỐNG}
+\chaptermark{CÔNG NGHỆ, XÂY DỰNG VÀ KIỂM THỬ}
+\label{chap:congnghe}
+\label{chap:cosolythuyet}
+\label{chap:xaydung}
+\label{chap:ketqua}
+\input{figures_chap4}
+\input{figures_chap5}
+
+Chương này trình bày các công nghệ mà đồ án dùng để hiện thực thiết kế ở Chương~\ref{chap:thietke}, rồi mô tả kết quả xây dựng, kiểm thử và triển khai hệ thống. Bốn mục đầu đi theo các lớp của kiến trúc: mục~\ref{sec:blockchain} giải thích vì sao đồ án chọn Ethereum và testnet Sepolia, mục~\ref{sec:smartcontract} trình bày ngôn ngữ Solidity cùng bộ công cụ phát triển smart contract, mục~\ref{sec:token-standards} so sánh các chuẩn token để chọn cách biểu diễn tín chỉ, còn mục~\ref{sec:dapp} trình bày các công nghệ của ứng dụng web và phần off-chain. Với mỗi công nghệ, chương nêu yêu cầu mà công nghệ đó phục vụ, các phương án thay thế và lý do lựa chọn. Ba mục cuối là kết quả xây dựng ứng dụng (mục~\ref{sec:xaydung}), kết quả kiểm thử ở ba mức (mục~\ref{sec:kiemthu}) và việc triển khai hai smart contract lên Sepolia (mục~\ref{sec:trienkhai}).
+
+% ============ PHẦN A — CÔNG NGHỆ SỬ DỤNG ============
+% ------------------------------------------------------------
+\section{Nền tảng blockchain Ethereum}
+\label{sec:blockchain}
+\label{sec:ethereum}
+
+\subsection*{Blockchain và cơ chế đồng thuận}
+\label{subsec:cautrucblock}
+\label{subsec:dongthuan}
+
+Blockchain là một sổ cái phân tán, trong đó dữ liệu được gom thành các khối và mỗi khối chứa mã băm của khối liền trước~\cite{nakamoto2008bitcoin,zheng2017overview}. \autoref{fig:chuoikhoi} minh họa cấu trúc này: phần đầu của khối N ghi mã băm của khối N-1, dấu thời gian và gốc Merkle, tức mã băm đại diện cho toàn bộ danh sách giao dịch trong khối. Nếu ai đó sửa một giao dịch trong khối N-1 thì gốc Merkle và mã băm của khối này thay đổi, liên kết từ khối N bị đứt, và kẻ sửa phải tính lại mọi khối phía sau. Vì mỗi nút trong mạng giữ một bản sao của sổ cái và tự kiểm tra các liên kết này, dữ liệu đã nằm trong một khối đủ sâu gần như không thể sửa. Đây là tính chất mà yêu cầu toàn vẹn ở mục~\ref{sec:phichucnang} và vấn đề VĐ-2 cần: bên mua tự kiểm tra được lịch sử của tín chỉ mà không phải tin vào một đơn vị vận hành.
+
+\HinhChuoiKhoi
+
+Các nút thống nhất khối nào được thêm vào chuỗi thông qua cơ chế đồng thuận. Ethereum ban đầu dùng Proof of Work như Bitcoin~\cite{nakamoto2008bitcoin}, rồi từ sự kiện The Merge ngày 15/9/2022 chuyển sang Proof of Stake, trong đó các nút xác thực đặt cọc ETH để được chọn đề xuất và chứng thực khối~\cite{ethereum2024pos}. Cơ chế đồng thuận không ảnh hưởng trực tiếp tới mã nguồn, nhưng quyết định thời gian chờ xác nhận (khoảng 12 giây mỗi khối) và khả năng vài khối gần nhất bị thay thế (reorg), vốn là giới hạn mà bộ đồng bộ sự kiện ở Chương~\ref{chap:thietke} đã ghi nhận.
+
+\subsection*{Lựa chọn nền tảng blockchain}
+\label{subsec:phanloai}
+
+Đồ án cân nhắc ba nền tảng đại diện cho ba hướng mà các hệ thống ở Chương~\ref{chap:khaosat} đã chọn (\autoref{tab:nentang}). Hyperledger Fabric là blockchain cấp phép, chỉ các tổ chức đã đăng ký mới tham gia mạng, và smart contract (chaincode) viết bằng Go, Java hoặc JavaScript~\cite{androulaki2018hyperledger}; nghiên cứu của Vaccargiu và cộng sự dùng nền tảng này~\cite{vaccargiu2026blockchain}. Chia là blockchain công khai mà CAD Trust dùng để ghi mã băm dữ liệu của các hệ thống đăng ký thành viên~\cite{cadtrust2025datamodel}. Ethereum là blockchain công khai có máy ảo EVM, ngôn ngữ Solidity và các chuẩn token ERC, và Toucan Protocol chạy trên các mạng tương thích EVM như Polygon và Celo~\cite{toucan2025docs}.
+
+\BangNenTang
+
+Hyperledger Fabric cho phép nhà nước kiểm soát thành viên của mạng, nhưng bên ngoài chỉ kiểm tra được dữ liệu khi được cấp quyền đọc, nên không giải quyết được VĐ-2 và NC-07; Chia công khai nhưng hệ sinh thái nhỏ, và CAD Trust chỉ dùng Chia để ghi mã băm chứ không ghi quyền sở hữu. Đồ án chọn Ethereum vì phiếu giao nhiệm vụ yêu cầu nền tảng này, vì Ethereum có sẵn các chuẩn ERC-721 và ERC-20 mà mọi ví đều hiểu, và vì testnet công khai cùng Etherscan cho phép bất kỳ ai tự kiểm tra giao dịch phát hành và hủy. Hai nhược điểm của Ethereum là phí gas và việc dữ liệu on-chain đều công khai, nên đồ án chỉ đưa lên chuỗi địa chỉ ví, dãy sê-ri và mã băm hồ sơ (mục~\ref{sec:phichucnang}) và đo chi phí gas ở mục~\ref{sec:kiemthu}.
+
+\subsection*{Tài khoản, giao dịch và phí gas}
+\label{subsec:taikhoan}
+\label{subsec:evm}
+
+Ethereum có hai loại tài khoản~\cite{buterin2014ethereum}. Tài khoản ngoài (externally owned account) do một khóa riêng điều khiển; mỗi cơ quan quản lý, VVB, chủ dự án hay doanh nghiệp trong hệ thống là một tài khoản loại này nằm trong ví MetaMask. Tài khoản hợp đồng (contract account) không có khóa riêng mà chứa mã thực thi, như hai hợp đồng CarbonCreditNFT và CarbonPool. Mọi thay đổi trạng thái đều bắt đầu từ một giao dịch do tài khoản ngoài ký, nên smart contract biết chắc ai là người gọi (msg.sender) và dựa vào đó để kiểm tra vai trò ISSUER\_ROLE khi phát hành.
+
+Máy ảo EVM thực thi mã của hợp đồng theo từng lệnh, và mỗi lệnh tiêu tốn một lượng gas cố định~\cite{wood2014yellow}; lệnh ghi vào một ô nhớ lưu trữ (storage) đang trống đắt hơn nhiều so với lệnh tính toán. Phí giao dịch bằng lượng gas đã dùng nhân với giá gas, trong đó theo EIP-1559 giá gas gồm phí cơ sở bị đốt và phí ưu tiên trả cho nút xác thực~\cite{eip1559}. Vì vậy hàm mintBatch tốn gas nhất trong kết quả đo ở mục~\ref{sec:kiemthu}: hàm này ghi cấu trúc CreditBatch, URI metadata và hai ánh xạ chống phát hành kép vào các ô nhớ mới, còn hàm transfer của token PCC chỉ cập nhật hai số dư.
+
+\subsection*{Testnet Sepolia và Etherscan}
+\label{subsec:sepolia}
+
+Ngoài mạng chính (mainnet), Ethereum có các mạng thử nghiệm (testnet) chạy cùng quy tắc nhưng ETH trên đó không có giá trị; Sepolia là testnet mà cộng đồng Ethereum khuyến nghị cho việc phát triển ứng dụng~\cite{ethereum2024networks}. Đồ án dùng Sepolia vì phạm vi ở mục~\ref{sec:muctieu} giới hạn hệ thống ở mức nguyên mẫu với dữ liệu mô phỏng. Trình duyệt khối Etherscan cho phép tra cứu mọi giao dịch, sự kiện và trạng thái của hợp đồng; khi mã nguồn đã được xác minh (verify), Etherscan hiển thị mã nguồn và cho phép gọi các hàm đọc ngay trên trang, nên bên thứ ba kiểm tra được chứng nhận hủy mà không cần tin vào backend của hệ thống.
+
+% ------------------------------------------------------------
+\section{Smart contract và công cụ phát triển}
+\label{sec:smartcontract}
+
+\subsection*{Smart contract và ngôn ngữ Solidity}
+\label{subsec:khainiemsc}
+\label{subsec:solidity}
+
+Szabo định nghĩa smart contract là một giao thức máy tính thực thi các điều khoản của hợp đồng~\cite{szabo1997formalizing}. Trên Ethereum, smart contract là chương trình nằm tại một địa chỉ trên chuỗi; sau khi triển khai, mã của chương trình không sửa được và mọi nút đều chạy lại mã đó để kiểm tra kết quả của từng giao dịch~\cite{buterin2014ethereum}. Tính chất này cho phép đồ án biến các ràng buộc nghiệp vụ của nhu cầu NC-03 và NC-06 (dãy sê-ri không chồng lấn, hồ sơ không dùng lại, tín chỉ đã hủy không hủy lại) thành ràng buộc kỹ thuật: một giao dịch vi phạm ràng buộc sẽ bị hủy toàn bộ (revert) và không để lại thay đổi nào.
+
+Solidity là ngôn ngữ lập trình hướng hợp đồng, có kiểu tĩnh và cú pháp gần với JavaScript~\cite{solidity2024docs}. Đồ án dùng trực tiếp ba đặc điểm của Solidity. Thứ nhất, sự kiện (event) được ghi vào nhật ký (log) của giao dịch với chi phí thấp hơn storage, và bộ đồng bộ của backend lọc ba sự kiện CreditMinted, Transfer, CreditRetired từ log này. Thứ hai, lỗi tùy chỉnh (custom error) như SerialOverlap hay ExceedsRemaining rẻ hơn chuỗi thông báo lỗi và mang theo tham số, nên giao diện hiển thị được nguyên nhân cụ thể. Thứ ba, từ phiên bản 0.8 trình biên dịch tự kiểm tra tràn số. Đồ án dùng Solidity 0.8.24 với trình tối ưu bật ở mức 200 lần chạy.
+
+\subsection*{Thư viện OpenZeppelin và Hardhat}
+\label{subsec:openzeppelin}
+
+OpenZeppelin Contracts là thư viện smart contract mã nguồn mở đã qua nhiều đợt kiểm toán bảo mật, cài đặt sẵn các chuẩn token và các thành phần kiểm soát truy cập~\cite{openzeppelin2024contracts}. Hai hợp đồng của đồ án kế thừa sáu thành phần của phiên bản 5.1: ERC721URIStorage cho NFT có URI metadata riêng, ERC20 cho token PCC, AccessControl cho các vai trò DEFAULT\_ADMIN\_ROLE, ISSUER\_ROLE và RETIREMENT\_AGENT\_ROLE, Pausable cho chức năng tạm dừng, ReentrancyGuard cho ba hàm của pool và EnumerableSet để liệt kê các lô đang khóa trong pool. Các thành phần này đáp ứng trực tiếp nhu cầu NC-09 và yêu cầu bảo mật ở mục~\ref{sec:phichucnang}. Phương án thay thế là tự viết các chuẩn này, nhưng cách đó vừa tốn công vừa dễ sai ở những chi tiết như kiểm tra bên nhận NFT, nên đồ án chỉ viết phần nghiệp vụ riêng và dựa vào thư viện cho phần chuẩn.
+
+Hardhat là môi trường phát triển smart contract viết bằng JavaScript, gồm trình biên dịch, mạng Ethereum cục bộ (Hardhat Network) và bộ chạy script, kiểm thử; gói hardhat-toolbox bổ sung ethers.js, Mocha, Chai, solidity-coverage, hardhat-gas-reporter và hardhat-verify~\cite{hardhat2024docs}. Hai phương án thay thế là Truffle, đã ngừng phát triển từ năm 2023, và Foundry, cho phép viết kiểm thử bằng Solidity. Đồ án chọn Hardhat vì cả backend và frontend đều viết bằng JavaScript và dùng ethers.js, nên kịch bản kiểm thử tích hợp e2e-indexer chạy được hợp đồng và bộ đồng bộ của backend trong cùng một tiến trình.
+
+\subsection*{Các lỗ hổng thường gặp và cách phòng tránh}
+\label{subsec:baomat}
+
+Atzei và cộng sự phân loại các lỗ hổng đã bị khai thác trên smart contract Ethereum~\cite{atzei2017survey}, và đồ án xử lý bốn lỗ hổng liên quan. Pool phòng reentrancy bằng ReentrancyGuard và thứ tự ``kiểm tra, cập nhật, rồi mới gọi ra ngoài (hàm retire đốt token PCC trước khi gọi retireFor); mọi hàm phát hành, cấp quyền và tạm dừng có modifier onlyRole của AccessControl; tràn số không còn xảy ra với Solidity từ 0.8; và hợp đồng chỉ dùng msg.sender chứ không dùng tx.origin để xác thực. Đồ án chưa chạy công cụ phân tích tĩnh như Slither, và đây là một việc trong hướng phát triển ở Chương~\ref{chap:ketluan}.
+% [VIẾT SAU] Nếu sinh viên chạy Slither (pip install slither-analyzer; slither contracts/) thì thêm kết quả vào đây và bỏ câu cuối.
+
+% ------------------------------------------------------------
+\section{Chuẩn token cho tín chỉ các-bon}
+\label{sec:token-standards}
+
+\subsection*{ERC-20 và ERC-721}
+\label{subsec:erc20}
+\label{subsec:erc721}
+
+ERC-20 là chuẩn cho token có thể thay thế (fungible token), trong đó mọi đơn vị token giống hệt nhau và chỉ cần theo dõi số dư của từng địa chỉ~\cite{eip20}. Chuẩn quy định các hàm totalSupply, balanceOf, transfer, cùng cặp approve và transferFrom để một địa chỉ ủy quyền cho địa chỉ khác chi tiêu thay. ERC-721 là chuẩn cho token không thể thay thế (NFT), trong đó mỗi token có một tokenId riêng và một chủ sở hữu, tra cứu bằng ownerOf~\cite{eip721}. Hàm safeTransferFrom của ERC-721 kiểm tra bên nhận: nếu bên nhận là hợp đồng thì hợp đồng đó phải cài đặt hàm onERC721Received, nếu không giao dịch bị hủy; đồ án dùng chính cơ chế này để pool nhận biết mỗi lần có lô được nạp vào. Ngoài hai chuẩn trên, ERC-1155 cho phép một hợp đồng quản lý nhiều loại token, mỗi loại có thể có nhiều bản giống nhau~\cite{eip1155}.
+
+\subsection*{Lựa chọn chuẩn token}
+\label{subsec:chontoken}
+
+Một lô tín chỉ cần giữ dữ liệu riêng gồm dự án, vintage, dãy sê-ri và mã băm hồ sơ (NC-03), trong khi doanh nghiệp lại cần mua bán từng phần nhỏ của lô (NC-05). \autoref{tab:chuantoken} so sánh ba chuẩn theo các yêu cầu này. ERC-20 thuận tiện cho giao dịch nhưng mọi token như nhau, nên nếu chỉ dùng ERC-20 thì thông tin riêng của từng lô bị mất. ERC-721 giữ được dữ liệu riêng của lô nhưng không chia nhỏ được. ERC-1155 có thể dùng một id cho mỗi lô và nhiều bản cho các tấn trong lô, nhưng các bản của cùng một id không phân biệt được với nhau, nên chuẩn này vẫn không chỉ ra được tấn nào đã bị hủy, và ví, trình duyệt khối hỗ trợ ERC-1155 ít hơn hai chuẩn còn lại.
+
+\BangChuanToken
+
+Đồ án vì vậy kết hợp hai chuẩn theo cách tổ chức của Toucan Protocol~\cite{toucan2025docs}: mỗi lô là một NFT ERC-721 giữ đầy đủ dữ liệu, còn pool ERC-20 nhận NFT và trả lại token PCC để giao dịch từng phần. Điểm khác với Toucan là token PCC có số chữ số thập phân bằng không, và khi người dùng hủy từ pool thì người dùng phải chỉ định lô, để chứng nhận hủy vẫn ghi được dãy sê-ri cụ thể. Chương~\ref{chap:giaiphap} phân tích chi tiết giải pháp này.
+
+% ------------------------------------------------------------
+\section{Ứng dụng web và phần off-chain}
+\label{sec:dapp}
+\label{sec:offchain-congnghe}
+\label{sec:onoffchain-lythuyet}
+
+\subsection*{Ví MetaMask, ethers.js và Next.js}
+\label{subsec:kientrucdapp}
+\label{subsec:metamask}
+\label{subsec:ethers}
+
+Một ứng dụng phi tập trung khác ứng dụng web thông thường ở chỗ giao dịch ghi dữ liệu không đi qua máy chủ của ứng dụng (\autoref{fig:luongdapp}). Giao diện web tạo giao dịch, chuyển cho ví MetaMask để người dùng xem và ký, rồi ví gửi giao dịch đã ký tới nút RPC của mạng Ethereum. Các thao tác chỉ đọc, chẳng hạn đọc phần còn lại của một lô, đi thẳng từ giao diện tới nút RPC mà không cần ký. Backend chỉ nhận dữ liệu on-chain gián tiếp, bằng cách đọc các sự kiện mà hợp đồng phát ra. Nhờ luồng này, khóa riêng không bao giờ rời khỏi ví của người dùng, đáp ứng yêu cầu bảo mật ở mục~\ref{sec:phichucnang}.
+
+\HinhLuongDApp
+
+MetaMask là ví dưới dạng tiện ích trình duyệt, cung cấp cho trang web đối tượng window.ethereum theo chuẩn EIP-1193~\cite{eip1193}. Thư viện ethers.js phiên bản 6 bọc đối tượng này thành Provider để đọc dữ liệu và Signer để ký, rồi tạo đối tượng Contract từ địa chỉ và ABI của hợp đồng~\cite{ethers2024docs}. Đồ án chọn ethers.js thay vì web3.js hay viem vì cùng một thư viện dùng được ở cả ba thành phần: kiểm thử trên Hardhat, đọc sự kiện và kiểm tra chữ ký đăng nhập ở backend, gửi giao dịch ở frontend. Giao diện viết bằng Next.js 14 với cơ chế App Router, trong đó mỗi thư mục con của app là một đường dẫn~\cite{nextjs2024docs}, nên chín màn hình ở \autoref{tab:manhinh} ứng với chín tệp page.js.
+
+\subsection*{Node.js, Express và PostgreSQL}
+
+Backend chạy trên Node.js 22 với framework Express, cung cấp 28 endpoint REST theo thiết kế ở \autoref{tab:api}. Đồ án chọn Node.js để dùng chung ngôn ngữ và thư viện ethers.js với hai thành phần còn lại, còn Express được chọn vì nhỏ gọn và đủ cho một API có tám nhóm endpoint. Việc đăng nhập theo tinh thần của chuẩn Sign-In with Ethereum (ERC-4361)~\cite{eip4361} nhưng ở dạng rút gọn: backend chỉ cần kiểm tra chữ ký trên một thông điệp chứa địa chỉ ví và chuỗi ngẫu nhiên, rồi cấp JWT ký bằng khóa bí mật của máy chủ. Thư viện multer xử lý việc tải tệp hồ sơ, và backend tính mã băm keccak256 của tệp ngay khi nhận để so với mã băm ghi on-chain.
+
+Cơ sở dữ liệu dùng PostgreSQL 16~\cite{postgresql2024docs} thay vì một cơ sở dữ liệu tài liệu như MongoDB, vì mô hình CAD Trust V2.0 là tập các thực thể có quan hệ rõ ràng~\cite{cadtrust2025datamodel} và hệ thống cần các ràng buộc UNIQUE, CHECK, khóa ngoại cùng giao dịch cơ sở dữ liệu để lặp lại ràng buộc chống phát hành kép ở phía off-chain và để bộ đồng bộ ghi mỗi sự kiện một cách nguyên tử; hệ thống của UNDP cũng dùng PostgreSQL~\cite{undp2024nationalregistry}. Khi kiểm thử, backend thay PostgreSQL bằng pg-mem, một cơ sở dữ liệu giả lập chạy trong bộ nhớ. Tệp hồ sơ hiện lưu trong thư mục uploads của backend; IPFS~\cite{benet2014ipfs} là hướng mở rộng vì kiến trúc phân lớp cho phép thay nơi lưu tệp mà không sửa smart contract.
+
+% ============ PHẦN B — XÂY DỰNG, KIỂM THỬ, TRIỂN KHAI ============
+% ------------------------------------------------------------
+\section{Xây dựng ứng dụng}
+\label{sec:xaydung}
+
+\subsection*{Thư viện và công cụ sử dụng}
+\label{sec:moitruong}
+
+\autoref{tab:congnghe} tổng hợp các công nghệ và phiên bản cụ thể mà hệ thống dùng, lấy từ tệp package.json và hardhat.config.js của ba thành phần. Lý do chọn từng công nghệ đã trình bày ở các mục trên, nên bảng chỉ ghi vai trò của mỗi công nghệ trong hệ thống. Ngoài các thư viện trong bảng, quá trình phát triển dùng Git để quản lý phiên bản, Docker để chạy PostgreSQL và trình soạn thảo Visual Studio Code.
+
+\BangCongNghe
+
+Mã nguồn được tổ chức thành ba thư mục tương ứng với ba thành phần frontend, backend và smart contract của thiết kế gói ở Chương~\ref{chap:thietke} (\autoref{fig:cautrucma}). Mỗi thư mục là một dự án npm độc lập có tệp package.json riêng, nên từng thành phần cài đặt, kiểm thử và chạy riêng được. Ba thành phần nối với nhau qua một tệp duy nhất: sau khi triển khai hợp đồng, script export-abi.js ghi địa chỉ hợp đồng, khối triển khai và ABI vào tệp contracts.json của backend và của frontend, nên đổi mạng từ Hardhat cục bộ sang Sepolia chỉ cần chạy lại script này với tên mạng tương ứng.
+
+\HinhCauTrucMa
+
+\subsection*{Kết quả đạt được}
+\label{subsec:ketquadatduoc}
+\label{sec:caidat-hopdong}
+\label{sec:caidat-backend}
+
+Kết quả xây dựng gồm ba sản phẩm. Sản phẩm thứ nhất là hai smart contract CarbonCreditNFT và CarbonPool cùng script triển khai deploy.js; script này triển khai hai hợp đồng, cấp RETIREMENT\_AGENT\_ROLE cho pool và cấp ISSUER\_ROLE cho ví của cơ quan quản lý, rồi ghi địa chỉ vào thư mục deployments. Sản phẩm thứ hai là backend gồm API REST, bộ đồng bộ sự kiện và lược đồ cơ sở dữ liệu mười lăm bảng; lược đồ tự tạo khi backend khởi động, và đặt biến DATABASE\_URL bằng memory thì backend chạy với pg-mem để trình diễn nhanh. Sản phẩm thứ ba là ứng dụng web Next.js gồm chín màn hình. \autoref{tab:thongkema} thống kê quy mô mã nguồn của từng thành phần, chỉ tính các tệp do đồ án viết và không tính thư viện cài từ npm.
+
+\BangThongKeMa
+
+So với thiết kế ở Chương~\ref{chap:thietke}, mã nguồn cài đặt đầy đủ các lớp, hàm, sự kiện và mã lỗi của hai hợp đồng, các bảng của lược đồ cơ sở dữ liệu và các endpoint của API. Trong quá trình cài đặt, đồ án có một lần sửa mã để khớp với thiết kế: phiên bản đầu để VVB giữ vai trò phát hành on-chain, sau đó hợp đồng đổi sang vai trò ISSUER\_ROLE của cơ quan quản lý, sự kiện CreditMinted ghi thêm ví đã phát hành, còn VVB chỉ phê duyệt off-chain; toàn bộ kiểm thử ở mục~\ref{sec:kiemthu} được chạy lại sau thay đổi này. Bộ đồng bộ sự kiện cài đặt đúng cơ chế chống ghi trùng theo cặp (tx\_hash, log\_index) nhưng chưa xử lý reorg, như thiết kế đã ghi nhận.
+
+\subsection*{Minh họa các chức năng chính}
+\label{subsec:minhhoa}
+\label{sec:caidat-frontend}
+Giao diện đã cài đặt đủ chín màn hình theo thiết kế ở \autoref{tab:manhinh}, với cùng nhãn nút như ba mockup ở Chương~\ref{chap:thietke}; mọi thao tác ghi on-chain đều mở hộp thoại ký của MetaMask và hiển thị mã giao dịch sau khi có xác nhận. Các ảnh chụp trong mục này được chụp trên mạng Hardhat cục bộ với dữ liệu mẫu lặp lại luồng đã chạy trên Sepolia (\autoref{tab:sepolia}): dự án VN-SOLAR-0007 có lô \#1 gồm 1.000 tCO\textsubscript{2}e với sê-ri 1--1000, Công ty B mua 500 PCC và hủy 300 tín chỉ (sê-ri 1--300), cùng dự án VN-REDD-0001, một yêu cầu đã duyệt chờ phát hành và một yêu cầu chờ VVB. Vì mạng cục bộ không có trình duyệt khối, mã giao dịch hiển thị dạng văn bản thay vì liên kết tới Etherscan.
+% [BẢN NHÁP] Ảnh chụp lại ngày 15/12/2026 sau khi thiết kế lại giao diện, bằng Edge headless (rộng 1280 px). Muốn thay bằng ảnh chụp trên Sepolia
+% (kèm hộp thoại MetaMask và trang giao dịch trên sepolia.etherscan.io) thì cần Docker cho CSDL carbon_sepolia.
+
+\autoref{fig:ui-verifier} là màn hình Thẩm định của VVB. Yêu cầu \#4 vừa được chủ dự án gửi nên hiện biểu mẫu nhập tên tổ chức thẩm định, tải lên báo cáo thẩm định và hai nút Phê duyệt, Từ chối; yêu cầu \#3 đã được phê duyệt nên chỉ còn dòng thông báo đang chờ cơ quan quản lý phát hành, và phần Đã xử lý liệt kê hai yêu cầu đã thành lô \#1, \#2. Màn hình này không có nút phát hành, đúng với phân quyền ở \autoref{tab:tacnhan}: VVB chỉ có vai trò off-chain và chỉ phê duyệt yêu cầu.
+
+\HinhUI{ui_verifier.png}{0.68}{Màn hình Thẩm định của VVB với một yêu cầu chờ duyệt và một yêu cầu đã duyệt}{fig:ui-verifier}
+
+Sau khi VVB phê duyệt, yêu cầu \#3 xuất hiện ở mục ``Yêu cầu đã phê duyệt, chờ phát hành trên màn hình Quản trị (\autoref{fig:ui-admin}) cùng các tham số của hàm mintBatch gồm ví nhận, mã dự án, vintage, dãy sê-ri đề xuất 1--800, số lượng, mã băm báo cáo thẩm định và URI metadata, để người phát hành kiểm tra trước khi bấm ``Phát hành lô (ký bằng MetaMask). Hai nút tạm dừng, tiếp tục hợp đồng nằm trong ô trạng thái hợp đồng ở đầu trang, còn phần dưới là bảng tài khoản để đổi vai trò (đổi sang hoặc khỏi ADMIN thì giao diện gọi grantRole, revokeRole cho ISSUER\_ROLE) và bảng trạng thái dự án, theo đúng thứ tự của mockup ở \autoref{fig:mock-phathanh}.
+
+\HinhUI{ui_admin.png}{0.68}{Màn hình Quản trị của cơ quan quản lý với yêu cầu \#3 đang chờ phát hành}{fig:ui-admin}
+
+\autoref{fig:ui-wallet} là màn hình Ví tín chỉ của Công ty B sau khi mua 500 PCC và hủy 300 tín chỉ. Ba ô số liệu ở đầu trang cho biết ví còn 200 PCC, không giữ lô NFT nào và đã hủy 300 tCO\textsubscript{2}e. Mục ``Các lô trong pool'' cho thấy lô \#1 còn 700 tCO\textsubscript{2}e với dãy sê-ri 301--1000, kèm biểu mẫu hủy tín chỉ (số lượng, người thụ hưởng, lý do), còn nút đổi lại cả lô bị khóa kèm dòng giải thích vì ví chỉ có 200 trong 700 PCC cần đốt; mục cuối liệt kê chứng nhận hủy \#0 với dãy sê-ri 1--300.
+
+\HinhUI{ui_wallet.png}{0.68}{Màn hình Ví tín chỉ của Công ty B sau khi hủy 300 tín chỉ}{fig:ui-wallet}
+
+Người xem công khai không cần kết nối ví vẫn kiểm tra được kết quả hủy. Trên màn hình Tra cứu (\autoref{fig:ui-lookup}), người xem nhập VN-SOLAR-0007, vintage 2025 và sê-ri 150, và hệ thống trả về khối sê-ri 1--300 của lô \#1 ở trạng thái đã hủy cho Công ty B kèm liên kết tới chứng nhận; trang chứng nhận hủy \#0 (\autoref{fig:ui-certificate}) hiển thị người thụ hưởng, số lượng, dãy sê-ri, dự án, lý do, ví thực hiện hủy, mã băm báo cáo thẩm định và mã giao dịch, kèm ghi chú đối chiếu bằng hàm getCertificate. Trang chi tiết dự án (\autoref{fig:ui-project}) cho thấy lô \#1 đã tách thành khối 1--300 ở trạng thái Retired và khối 301--1000 ở trạng thái Held trong pool, đúng với cơ chế tách khối ở Chương~\ref{chap:thietke}.
+
+\HinhUITraCuu
+
+\HinhUI{ui_project.png}{0.7}{Trang chi tiết dự án VN-SOLAR-0007 với các khối tín chỉ sau khi hủy một phần}{fig:ui-project}
+
+Cuối cùng, \autoref{fig:ui-dashboard} là Dashboard bù trừ phát thải của Công ty B. Doanh nghiệp khai báo lượng phát thải và hạn ngạch được phân bổ theo năm; hệ thống tính phần vượt hạn ngạch, cộng lượng tín chỉ doanh nghiệp đã hủy trong năm đó và báo tình trạng. Năm 2026, Công ty B vượt hạn ngạch 300 tCO\textsubscript{2}e và đã hủy đủ 300 tín chỉ nên được ghi ``Đã bù đủ'', còn năm 2025 vẫn thiếu 200 tCO\textsubscript{2}e.
+
+\HinhUI{ui_dashboard.png}{0.75}{Dashboard bù trừ phát thải của Công ty B theo năm}{fig:ui-dashboard}
+
+% ------------------------------------------------------------
+\section{Kiểm thử}
+\label{sec:kiemthu}
+\label{sec:pp-kiemthu}
+\label{sec:kq-chucnang}
+
+\subsection*{Phương pháp và môi trường kiểm thử}
+
+Đồ án kiểm thử hệ thống ở ba mức: kiểm thử đơn vị hai smart contract trên Hardhat Network bằng Mocha và Chai, với mỗi ca khôi phục trạng thái chuỗi bằng loadFixture nên các ca độc lập với nhau; kiểm thử API bằng supertest trên ứng dụng Express chạy với pg-mem, ký thông điệp đăng nhập bằng ví ethers.js tạo ngẫu nhiên và gọi trực tiếp applyEvent của bộ đồng bộ với các sự kiện dựng sẵn; và kiểm thử tích hợp bằng hai script e2e-indexer (bộ đồng bộ đọc sự kiện thật từ hợp đồng trên Hardhat Network) và smoke-api (đi qua toàn bộ quy trình trên hệ thống đang chạy).
+
+Các ca kiểm thử được thiết kế theo phương pháp hộp đen từ các đặc tả use case ở Chương~\ref{chap:phantich}: mỗi luồng chính có một ca kiểm tra kết quả đúng, và mỗi luồng ngoại lệ có một ca kiểm tra giao dịch bị hủy với đúng tên lỗi. Với các tham số số lượng, các ca kiểm thử dùng giá trị biên như số lượng bằng 0, sê-ri bằng 0, số lượng hủy bằng đúng và lớn hơn phần còn lại một đơn vị. Độ phủ mã của hợp đồng được đo bằng solidity-coverage để bổ sung góc nhìn hộp trắng. Toàn bộ kiểm thử chạy trên máy Windows 11 với Node.js 22.14, Hardhat 2.29 và Solidity 0.8.24; lần chạy cuối ngày 30/11/2026 cho kết quả 26/26 ca hợp đồng và 18/18 ca API đạt.
+
+\subsection*{Kiểm thử hợp đồng thông minh}
+
+Ba chức năng quan trọng nhất của hệ thống là phát hành, hủy tín chỉ (trực tiếp và qua pool) và tra cứu, nên phần lớn ca kiểm thử tập trung vào ba chức năng này (\autoref{tab:testhopdong}, cột Use case ghi use case tương ứng ở \autoref{tab:usecase}). Với chức năng phát hành, ca TC-01 kiểm tra luồng chính, ca TC-02 kiểm tra rằng ví VVB, ví chưa có quyền và ví đã bị thu hồi quyền đều không phát hành được, còn ba ca TC-03 đến TC-05 kiểm tra hai ràng buộc chống phát hành kép: lô có dãy sê-ri chồng lấn bị từ chối với lỗi SerialOverlap, lô kế tiếp không chồng lấn hoặc cùng dãy sê-ri nhưng khác vintage vẫn hợp lệ, và báo cáo thẩm định đã dùng bị từ chối với lỗi DocumentAlreadyUsed. Với chức năng hủy, các ca TC-08 đến TC-12 kiểm tra dãy sê-ri ghi trên chứng nhận, việc đốt NFT khi lô hủy hết và các giới hạn về số lượng, người thụ hưởng và quyền của người gọi; các ca TC-16 đến TC-26 kiểm tra pool, trong đó TC-21 kiểm tra bất biến tổng cung PCC bằng tổng phần còn lại của các lô trong pool sau một chuỗi thao tác nạp, hủy và đổi lại.
+
+\BangTestHopDong
+
+Bộ kiểm thử đạt độ phủ 100\% câu lệnh, hàm và dòng mã của cả hai hợp đồng, và 88,46\% nhánh (\autoref{tab:dophu}), vượt mục tiêu 80\% ở mục~\ref{sec:muctieu}. Các nhánh chưa phủ đều là nhánh phòng thủ. Ở CarbonCreditNFT, bộ kiểm thử chưa thử gọi retireFor khi hợp đồng đang tạm dừng và chưa thử để một ví không phải quản trị gọi unpause. Ở CarbonPool, ba nhánh chưa phủ là nhánh từ chối của ReentrancyGuard trong deposit, redeem và retire, vì muốn đi vào các nhánh này cần một hợp đồng tấn công gọi ngược lại pool; nhánh còn lại là lỗi EmptyBatch, gần như không thể xảy ra vì lô đã hủy hết thì NFT đã bị đốt và không chuyển vào pool được nữa, đúng như ca TC-26 cho thấy.
+
+\BangDoPhu
+
+\subsection*{Kiểm thử API và kiểm thử tích hợp}
+
+\autoref{tab:testapi} liệt kê 18 ca kiểm thử API và hai kịch bản tích hợp. API-01 đến API-04 kiểm tra đăng nhập bằng chữ ký ví và phân quyền (chữ ký sai hoặc nonce đã dùng bị từ chối, người dùng không tự nhận được vai trò VERIFIER), API-05 đến API-08 đi theo quy trình đăng ký dự án, gửi yêu cầu, thẩm định, trong đó API-08 kiểm tra rằng một báo cáo thẩm định đã dùng không phê duyệt được cho yêu cầu khác, còn API-09 đến API-14 kiểm tra bộ đồng bộ sự kiện gồm tạo đợt cấp, tách khối khi hủy một phần, bỏ qua sự kiện trùng và tra cứu theo số sê-ri. Hai kịch bản E2E-01 và E2E-02 đều đạt: bộ đồng bộ đọc đúng sự kiện thật và chạy lại không ghi trùng, còn trên hệ thống đang chạy, giao dịch phát hành ký bằng ví VVB bị hợp đồng từ chối trong khi giao dịch của cơ quan quản lý thành công.
+
+\BangTestAPI
+
+Ngoài các ca kiểm thử tự động, script demo.js chạy luồng phát hành, nạp pool, bán và hủy rồi thử bốn tình huống tính toán kép; cả bốn tình huống đều bị hợp đồng chặn với đúng tên lỗi. Chương~\ref{chap:giaiphap} trình bày kết quả này cùng cơ chế chặn tương ứng.
+
+\subsection*{Chi phí gas}
+
+\autoref{tab:gas} ghi lượng gas mà mỗi thao tác tiêu tốn khi chạy bộ kiểm thử trên Hardhat Network, đo bằng hardhat-gas-reporter. Hàm mintBatch tốn trung bình 288.127 gas và hàm retire của pool tốn 274.041 gas, nhiều hơn khoảng sáu lần so với chuyển token PCC (47.208 gas), vì hai hàm này ghi nhiều ô nhớ mới: mintBatch ghi dữ liệu lô, URI và hai ánh xạ chống phát hành kép, còn retire ghi một chứng nhận hủy có hai chuỗi ký tự là người thụ hưởng và lý do. Phí của một giao dịch bằng lượng gas nhân với giá gas; chẳng hạn với giá gas 1~gwei ($10^{-9}$~ETH), một lần phát hành tốn khoảng 0,00029~ETH. Vì mỗi lần phát hành ứng với cả một lô gồm hàng nghìn tCO$_2$e, chi phí gas tính trên mỗi tấn là nhỏ, và yêu cầu về chi phí ở mục~\ref{sec:phichucnang} được đáp ứng.
+% [VIẾT SAU] Nếu muốn quy đổi ra USD: ghi giá gas và giá ETH tại ngày đo, kèm nguồn (ví dụ Etherscan Gas Tracker).
+
+\BangGas
+
+% ------------------------------------------------------------
+\section{Triển khai}
+\label{sec:trienkhai}
+\label{sec:kq-sepolia}
+
+Ngày 30/11/2026, hai smart contract được triển khai lên testnet Sepolia (chainId 11155111) bằng script deploy.js và đã được xác minh mã nguồn trên Etherscan (\autoref{fig:trienkhai}). Hai hợp đồng được truy cập qua nút RPC công khai của publicnode.com, và ví triển khai đồng thời là ví của cơ quan quản lý, giữ DEFAULT\_ADMIN\_ROLE và ISSUER\_ROLE. Backend, frontend và PostgreSQL chạy trên máy của sinh viên; backend đọc sự kiện từ khối triển khai 12.242.540 vào một cơ sở dữ liệu riêng cho Sepolia với chu kỳ 12 giây bằng thời gian một khối.
+
+\HinhTrienKhai
+
+Sau khi triển khai, script sample-sepolia.js chạy một luồng mẫu qua toàn bộ vòng đời tín chỉ với ba ví riêng cho VVB, chủ dự án và Công ty B: dự án VN-SOLAR-0007 gửi yêu cầu \#1, VVB phê duyệt, cơ quan quản lý phát hành lô \#1 gồm 1.000~tCO$_2$e (sê-ri 1 đến 1.000), chủ dự án nạp lô vào pool rồi chuyển 300 PCC cho Công ty B, và Công ty B hủy 300~tCO$_2$e, nhận chứng nhận \#0 cho sê-ri 1 đến 300. \autoref{tab:sepolia} ghi địa chỉ hai hợp đồng và mã các giao dịch chính để bất kỳ ai cũng mở được trên Etherscan, và backend với PostgreSQL đồng bộ đúng luồng này (1 dự án, 1 lô, 1.000 tín chỉ đã phát hành, 300 đã hủy).
+
+\BangSepolia
+
+Lượng gas đo trên Sepolia cao hơn nhiều so với Hardhat Network: phát hành lô tốn 1.484.784 gas so với trung bình 288.127, và hủy từ pool tốn 1.164.597 gas so với 274.041. Hai mạng chạy cùng mã máy, nên chênh lệch đến từ bảng giá gas: trên Sepolia, chuyển ETH giữa hai tài khoản đã tồn tại chỉ tốn 15.000 gas (Hardhat 21.000) nhưng chuyển tới ví mới tốn 204.600 gas, cho thấy thao tác tạo trạng thái mới đắt hơn nhiều so với bảng giá cũ mà Hardhat 2.29 dùng, và phát hành, hủy là hai thao tác ghi nhiều ô nhớ mới. Giá gas trên Sepolia khi chạy chỉ khoảng 10~wei nên phí thực tế không đáng kể, nhưng chi phí trên mạng chính cần đo lại theo bảng giá tại thời điểm triển khai.
+% [VIẾT SAU] Bổ sung tên bản nâng cấp mạng và EIP thay đổi bảng giá gas mà Sepolia đang áp dụng (kiểm tra trên
+% blog.ethereum.org hoặc eips.ethereum.org), kèm trích dẫn. Số liệu 15.000 gas đo ngày 30/11/2026 trên khối 12.244.276.
+
+% ------------------------------------------------------------
+% Kết chương (Normal, không tiêu đề).
+Qua chương này, tác giả đã trình bày bộ công nghệ của hệ thống cùng lý do lựa chọn: Ethereum và testnet Sepolia để bên thứ ba tự kiểm tra được giao dịch, Solidity với OpenZeppelin và Hardhat để viết và kiểm thử smart contract, kết hợp ERC-721 cho lô tín chỉ với ERC-20 cho giao dịch từng phần, cùng Next.js, ethers.js, Node.js, Express và PostgreSQL cho phần giao diện và off-chain. Hệ thống đã được cài đặt đầy đủ theo thiết kế với khoảng 4.600 dòng mã. Kết quả kiểm thử cho thấy 26 ca kiểm thử hợp đồng, 18 ca kiểm thử API và hai kịch bản tích hợp đều đạt, độ phủ nhánh của hợp đồng đạt 88,46\%, và hai smart contract đã chạy trên Sepolia với một luồng mẫu đi qua toàn bộ vòng đời tín chỉ. Chương~\ref{chap:giaiphap} sẽ trình bày các giải pháp nổi bật của đồ án, gồm cơ chế chống tính toán kép, mô hình kết hợp NFT với pool, cách đồng bộ dữ liệu theo CAD Trust và cách phân quyền phát hành.
