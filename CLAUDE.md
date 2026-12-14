@@ -1,7 +1,7 @@
 # CLAUDE.md — Nhật ký và hướng dẫn làm việc cho ĐATN
 
 Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm trong repo, để mỗi phiên làm việc mới
-(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 1/12/2026.
+(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 14/12/2026.
 
 ## 1. Đề tài
 
@@ -206,6 +206,11 @@ trùng macro. Nội dung từng chương:
   Slide 15 (tiendo) đã được sửa trực tiếp trên trang artifact (dải "Xin ý kiến thầy"); giữ nguyên bản đó.
   Sau đó theo yêu cầu: bỏ dải "Xin ý kiến thầy" và dòng cảm ơn ở slide 15, thay bằng dải "Hạn nộp 18/1/2027,
   còn khoảng 7 tuần, ưu tiên Chương 4".
+- 14/12/2026: commit toàn bộ thay đổi 29/11–1/12 trên nhánh `bao-cao-chuong-2-3-2026-11-25` (commit 4701ed2,
+  không gồm `.claude/launch.json`; các tệp khóa đều bị gitignore) và hợp nhất fast-forward vào `main` (chưa push).
+  Kiểm tra tiến độ: cả 6 chương, phụ lục đã `\input`, PDF 126 trang (bản dựng 30/11); mọi chương vẫn `[BẢN NHÁP]`,
+  còn `[VIẾT SAU]` ở Chương 1 (phỏng vấn, số liệu Verra, ảnh CAD Trust Việt Nam), Chương 4 (Slither, quy đổi USD,
+  tên EIP Sepolia), phụ lục B (kho GitHub công khai), main.tex (scan nhận xét GVHD, phiếu tiến độ).
 
 ## 6. Việc còn mở
 
