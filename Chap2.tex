@@ -8,7 +8,7 @@
 % Nguồn đối chiếu khi viết: contracts/contracts/*.sol, backend/src/routes/*.js, backend/db/schema.sql,
 % frontend/app/*. Tên lỗi revert, tên trạng thái, đường dẫn API lấy đúng như trong mã nguồn.
 % Theo quyết định ngày 07/11/2026: VVB chỉ phê duyệt (off-chain), cơ quan quản lý phát hành (ISSUER_ROLE).
-% [CẦN SỬA MÃ] Mã nguồn hiện vẫn để mintBatch dưới VERIFIER_ROLE và nút mint ở trang /verifier.
+% Mã đã sửa theo thiết kế (29/11/2026): mintBatch dưới ISSUER_ROLE, nút phát hành ở trang /admin.
 %
 % Văn phong: đoạn văn liên kết, câu chủ động có chủ ngữ thật; "tác giả" chỉ ở Kết chương; mục con dùng
 % \subsection*; giữ thuật ngữ tiếng Anh (use case, smart contract, token, pool, revert...).
@@ -104,8 +104,8 @@ Hệ thống có năm tác nhân, tương ứng với các bên liên quan mà C
 \label{subsec:uc-duan}
 
 Use case UC05 mở đầu vòng đời của tín chỉ, và \autoref{fig:uc-duan} phân rã use case này thành bốn use case con của chủ dự án. Khi đăng ký dự án mới, chủ dự án nhập các trường của bảng Project trong CAD Trust V2.0 như mã dự án trên hệ thống đăng ký gốc, tên dự án, chương trình, phương pháp luận và lĩnh vực. Use case này bao gồm bước nhập vị trí và các bên liên quan, vì mô hình CAD Trust tách hai nhóm thông tin này thành hai bảng riêng, và backend ghi cả ba phần trong cùng một giao dịch cơ sở dữ liệu. Backend từ chối mã dự án đã tồn tại, vì mã dự án cùng với vintage tạo thành khóa mà smart contract dùng để chặn phát hành kép. Chủ dự án sửa được các trường mô tả của dự án nhưng không tự đổi được trạng thái dự án, vì trạng thái thuộc quyền của cơ quan quản lý ở UC03. Từ danh sách dự án của mình, chủ dự án có thể mở trang chi tiết của từng dự án, nên use case xem chi tiết là phần mở rộng (extend) của use case xem danh sách. Use case tải hồ sơ dùng chung cho UC05, UC06 và UC01: hệ thống tính mã băm keccak256 của nội dung tệp, và nếu một tệp có cùng mã băm đã nằm trong kho thì hệ thống trả lại bản ghi cũ thay vì lưu thêm một bản.
-% [CẦN SỬA MÃ] Backend đã có PATCH /api/projects/:id nhưng trang /owner chưa có biểu mẫu sửa dự án.
-% [CẦN SỬA MÃ] Hồ sơ PDD chưa gắn với dự án: chưa có route ghi bảng validations (validation_body, document_hash).
+% Mã đã có (29/11/2026): biểu mẫu sửa dự án ở /owner (PATCH /api/projects/:id); gắn PDD qua
+% POST /api/projects/:id/validations (ghi bảng validations, hiện ở trang chi tiết dự án và bản xuất CAD Trust).
 
 \HinhUCDuAn
 
@@ -143,7 +143,7 @@ Use case UC10 cho doanh nghiệp mua biết lượng tín chỉ đã hủy có �
 \label{subsec:uc-quantri}
 
 \autoref{fig:uc-quantri} phân rã use case UC03 thành bốn use case con của cơ quan quản lý. Cơ quan quản lý xem danh sách tài khoản và đổi vai trò off-chain của một địa chỉ ví giữa bốn giá trị ADMIN, VERIFIER, PROJECT\_OWNER và BUYER. Ngoài danh sách ví quản trị mà đơn vị vận hành cấu hình khi triển khai, đây là cách duy nhất để một ví nhận vai trò VVB hoặc cơ quan quản lý, vì ở UC12 người dùng chỉ được tự đăng ký vai trò chủ dự án hoặc doanh nghiệp mua. Khi cơ quan quản lý cấp hoặc thu hồi vai trò ADMIN của một ví, chẳng hạn khi thêm tài khoản phát hành cho một tỉnh theo NC-09, use case đổi vai trò mở rộng sang use case cấp hoặc thu hồi ISSUER\_ROLE trong hợp đồng NFT. Giao diện thực hiện bước on-chain trước và chỉ đổi vai trò off-chain khi giao dịch đã có xác nhận, để vai trò ở hai phía không lệch nhau khi người dùng từ chối ký. Cơ quan quản lý cũng đổi trạng thái dự án theo các giá trị của CAD Trust là Listed, Validated, Registered, Completed và Withdrawn, trong đó trạng thái Withdrawn chặn mọi yêu cầu cấp mới của dự án.
-% [CẦN SỬA MÃ] frontend/app/admin hiện cấp, thu hồi VERIFIER_ROLE khi đổi vai trò sang hoặc khỏi VERIFIER.
+% Mã đã khớp (29/11/2026): frontend/app/admin cấp, thu hồi ISSUER_ROLE khi đổi vai trò sang hoặc khỏi ADMIN.
 
 \HinhUCQuanTri
 

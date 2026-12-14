@@ -498,6 +498,7 @@ GET & /api/projects & Công khai & Danh sách dự án kèm tổng đã cấp, �
 GET & /api/projects/:id & Công khai & Chi tiết dự án, vị trí, các bên, thẩm định, đợt cấp\\ \hline
 POST & /api/projects & PROJECT\_\allowbreak OWNER & Đăng ký dự án\\ \hline
 PATCH & /api/projects/:id & Chủ dự án, ADMIN & Sửa thông tin; ADMIN đổi trạng thái\\ \hline
+POST & /api/projects/:id/validations & Chủ dự án & Gắn hồ sơ PDD đã thẩm định với dự án\\ \hline
 POST & /api/documents & Đã đăng nhập & Tải hồ sơ, trả mã băm keccak256\\ \hline
 GET & /api/documents/:hash & Công khai & Thông tin, tải hồ sơ để đối chiếu mã băm\\ \hline
 POST & /api/issuance-requests & PROJECT\_\allowbreak OWNER & Gửi yêu cầu cấp tín chỉ\\ \hline
@@ -556,7 +557,7 @@ GET & /api/cadtrust/projects/:id & Công khai & Xuất dữ liệu dự án theo
 % [BẢN NHÁP] Đây là thiết kế, không phải ảnh chụp sản phẩm; sinh viên có thể thay bằng mockup Figma.
 % Dữ liệu mẫu nhất quán giữa ba hình: lô #2 VN-SOLAR-0007 (vintage 2024, sê-ri 1–5.000, đã hủy 1–300 theo
 % chứng nhận #1 cho Công ty B), lô #3 VN-REDD-0001 (vintage 2025, sê-ri 1–1.000), yêu cầu #12 (sê-ri 1.001–2.000).
-% Màn hình Quản trị vẽ theo thiết kế ISSUER_ROLE. [CẦN SỬA MÃ] Mã hiện đặt nút mint ở /verifier.
+% Màn hình Quản trị vẽ theo thiết kế ISSUER_ROLE; frontend/app/admin/page.js đã khớp (29/11/2026).
 % ============================================================
 \tikzset{
   mkchu/.style={font=\tiny, anchor=west, inner sep=0pt},

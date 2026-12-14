@@ -1,6 +1,6 @@
 const express = require("express");
 const { ah, notFound, forbidden, conflict, badRequest } = require("../errors");
-const { requireFields } = require("../validate");
+const { requireFields, toHash } = require("../validate");
 const { requireRole } = require("../auth");
 
 const EDITABLE = [
@@ -55,13 +55,14 @@ module.exports = function projectRoutes({ db }) {
     ah(async (req, res) => {
       const p = await db.one("SELECT * FROM projects WHERE id = $1", [Number(req.params.id)]);
       if (!p) throw notFound("Không có dự án này");
-      const [locations, stakeholders, verifications, issuances] = await Promise.all([
+      const [locations, stakeholders, validations, verifications, issuances] = await Promise.all([
         db.many("SELECT * FROM project_locations WHERE project_id = $1", [p.id]),
         db.many("SELECT * FROM stakeholders WHERE project_id = $1", [p.id]),
+        db.many("SELECT * FROM validations WHERE project_id = $1 ORDER BY id", [p.id]),
         db.many("SELECT * FROM verifications WHERE project_id = $1 ORDER BY verification_date", [p.id]),
         db.many("SELECT * FROM issuances WHERE project_id = $1 ORDER BY token_id", [p.id]),
       ]);
-      res.json({ ...p, locations, stakeholders, verifications, issuances });
+      res.json({ ...p, locations, stakeholders, validations, verifications, issuances });
     })
   );
 
@@ -121,6 +122,32 @@ module.exports = function projectRoutes({ db }) {
         ...fields.map((c) => req.body[c]),
       ]);
       res.json(updated);
+    })
+  );
+
+  // Gắn hồ sơ thiết kế dự án (PDD) đã được VVB thẩm định với dự án: ghi một dòng bảng validations
+  // (CAD Trust: Validations). Tệp phải được tải lên trước qua POST /api/documents.
+  r.post(
+    "/:id/validations",
+    requireRole("PROJECT_OWNER"),
+    ah(async (req, res) => {
+      requireFields(req.body, ["document_hash", "validation_body"]);
+      const p = await db.one("SELECT * FROM projects WHERE id = $1", [Number(req.params.id)]);
+      if (!p) throw notFound("Không có dự án này");
+      if (p.owner_address !== req.user.address) throw forbidden("Chỉ chủ dự án được gắn hồ sơ");
+      const hash = toHash(req.body.document_hash, "document_hash");
+      if (!(await db.one("SELECT id FROM documents WHERE sha3_hash = $1", [hash])))
+        throw badRequest("Hồ sơ PDD chưa được tải lên");
+      if (await db.one("SELECT id FROM validations WHERE project_id = $1 AND document_hash = $2", [p.id, hash]))
+        throw conflict("Hồ sơ này đã được gắn với dự án");
+      const date = req.body.validation_date || null;
+      if (date && Number.isNaN(Date.parse(date))) throw badRequest("validation_date không hợp lệ");
+      const row = await db.one(
+        `INSERT INTO validations (project_id, validation_body, validation_date, document_hash)
+         VALUES ($1, $2, $3, $4) RETURNING *`,
+        [p.id, String(req.body.validation_body).trim(), date, hash]
+      );
+      res.status(201).json(row);
     })
   );
 

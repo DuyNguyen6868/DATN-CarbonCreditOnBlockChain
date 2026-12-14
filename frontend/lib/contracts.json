@@ -1,13 +1,13 @@
 {
-  "network": "localhost",
+  "network": "sepolia",
   "deployment": {
-    "network": "localhost",
-    "chainId": 31337,
-    "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    "verifier": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-    "CarbonCreditNFT": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-    "CarbonPool": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-    "deployedAtBlock": 1
+    "network": "sepolia",
+    "chainId": 11155111,
+    "deployer": "0x0AD34A1BDd421F316f6Db16aD87469AB47635Cd7",
+    "issuer": "0x0AD34A1BDd421F316f6Db16aD87469AB47635Cd7",
+    "CarbonCreditNFT": "0xe334873023AEd8E84E725Db27B0eEf1b928b617C",
+    "CarbonPool": "0x5867bcdb5f2593c529910C992636167A08162D70",
+    "deployedAtBlock": 12242540
   },
   "abi": {
     "CarbonCreditNFT": [
@@ -323,7 +323,7 @@
           {
             "indexed": true,
             "internalType": "address",
-            "name": "verifier",
+            "name": "issuer",
             "type": "address"
           },
           {
@@ -575,7 +575,7 @@
       },
       {
         "inputs": [],
-        "name": "RETIREMENT_AGENT_ROLE",
+        "name": "ISSUER_ROLE",
         "outputs": [
           {
             "internalType": "bytes32",
@@ -588,7 +588,7 @@
       },
       {
         "inputs": [],
-        "name": "VERIFIER_ROLE",
+        "name": "RETIREMENT_AGENT_ROLE",
         "outputs": [
           {
             "internalType": "bytes32",
@@ -718,7 +718,7 @@
               },
               {
                 "internalType": "address",
-                "name": "verifier",
+                "name": "issuer",
                 "type": "address"
               },
               {

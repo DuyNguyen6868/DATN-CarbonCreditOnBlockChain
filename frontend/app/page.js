@@ -2,8 +2,11 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useLoad, Status, fmt } from "@/components/ui";
+import { useWallet } from "@/components/WalletProvider";
+import RoleGuide from "@/components/RoleGuide";
 
 export default function Home() {
+  const { user, ready } = useWallet();
   const stats = useLoad(() => api("/stats"));
   const projects = useLoad(() => api("/projects"));
 
@@ -18,6 +21,8 @@ export default function Home() {
           <div className="stat"><b>{fmt(stats.data.retired_tco2e)}</b><span>tCO₂e đã hủy (bù trừ)</span></div>
         </div>
       )}
+
+      {ready && !user && <RoleGuide />}
 
       <h2>Dự án</h2>
       <Status {...projects} />

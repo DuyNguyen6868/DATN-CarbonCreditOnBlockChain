@@ -1,0 +1,209 @@
+% ============================================================
+% PHỤ LỤC — được \input ở cuối main.tex, sau \appendix (đánh số A, B).
+% Viết nháp ngày 30/11/2026. [BẢN NHÁP] Sinh viên đọc lại và sửa theo văn phong của mình.
+%   Phụ lục A: đặc tả năm use case chưa đặc tả ở Chương 2 (UC03, UC04, UC05, UC08, UC10), đối chiếu mã ngày 30/11/2026
+%              (backend/src/routes/users.js, cadtrust.js, projects.js, documents.js, dashboard.js;
+%              frontend/app/admin, owner, wallet, dashboard).
+%   Phụ lục B: mã nguồn, cách chạy và hai đoạn mã chính (chép từ contracts/contracts/*.sol, bỏ chú thích
+%              tiếng Việt vì listings với pdfLaTeX không nhận ký tự UTF-8 nhiều byte).
+% Mẫu SoICT: phụ lục không dày hơn phần chính.
+% ============================================================
+
+\chapter{Đặc tả các use case khác}
+\label{app:dacta}
+
+Chương~\ref{chap:phantich} đã đặc tả bảy use case chính. Phụ lục này đặc tả năm use case còn lại theo cùng cách trình bày: quản lý tài khoản và phân quyền (\autoref{tab:dt-uc03}), xuất dữ liệu theo CAD Trust V2.0 (\autoref{tab:dt-uc04}), đăng ký dự án và tải hồ sơ (\autoref{tab:dt-uc05}), mua bán và chuyển nhượng tín chỉ (\autoref{tab:dt-uc08}), theo dõi dashboard phát thải (\autoref{tab:dt-uc10}).
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Đặc tả use case ``Quản lý tài khoản, phân quyền, tạm dừng hợp đồng'' (UC03)}
+    \label{tab:dt-uc03}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}
+        \hline
+        Tác nhân & Cơ quan quản lý \\
+        \hline
+        Tiền điều kiện & Cơ quan quản lý đã đăng nhập (UC12) với vai trò ADMIN; ví đang kết nối giữ DEFAULT\_ADMIN\_ROLE trên hợp đồng NFT \\
+        \hline
+        Luồng sự kiện chính & (1) Cơ quan quản lý mở màn hình ``Quản trị'' và xem danh sách tài khoản kèm vai trò hiện tại.\newline
+        (2) Cơ quan quản lý chọn vai trò mới cho một địa chỉ ví.\newline
+        (3) Nếu vai trò mới là ADMIN, giao diện gửi giao dịch grantRole(ISSUER\_ROLE, địa chỉ) để cơ quan quản lý ký bằng MetaMask; nếu vai trò cũ là ADMIN, giao diện gửi revokeRole.\newline
+        (4) Hợp đồng kiểm tra người ký có DEFAULT\_ADMIN\_ROLE rồi cập nhật vai trò on-chain.\newline
+        (5) Giao diện gọi PATCH /api/users/:address/role; backend ghi vai trò mới vào bảng app\_users.\newline
+        (6) Khi cần, cơ quan quản lý bấm ``Tạm dừng'' hoặc ``Tiếp tục'' để gọi pause hoặc unpause trên hợp đồng NFT. \\
+        \hline
+        Luồng thay thế & (3a) Cơ quan quản lý từ chối ký: vai trò on-chain và off-chain đều giữ nguyên.\newline
+        (4a) Người ký không có DEFAULT\_ADMIN\_ROLE: hợp đồng revert với lỗi AccessControlUnauthorizedAccount.\newline
+        (5a) Vai trò không thuộc bốn giá trị hợp lệ hoặc địa chỉ chưa có tài khoản: backend trả lỗi 400 hoặc 404. \\
+        \hline
+        Hậu điều kiện & Vai trò off-chain và ISSUER\_ROLE on-chain của địa chỉ ví khớp nhau; khi hợp đồng tạm dừng, mọi thao tác phát hành, chuyển nhượng NFT và hủy đều bị từ chối \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Đặc tả use case ``Xuất dữ liệu theo CAD Trust V2.0'' (UC04)}
+    \label{tab:dt-uc04}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}
+        \hline
+        Tác nhân & Cơ quan quản lý, hệ thống ngoài \\
+        \hline
+        Tiền điều kiện & Dự án đã được đăng ký trong hệ thống; không cần đăng nhập \\
+        \hline
+        Luồng sự kiện chính & (1) Tác nhân gửi yêu cầu GET /api/cadtrust/projects/:id với mã nội bộ của dự án.\newline
+        (2) Backend đọc dự án cùng các bảng project\_locations, stakeholders, validations, verifications, issuances và units của dự án.\newline
+        (3) Backend đổi tên cột về tên trường dạng camelCase của CAD Trust (ví dụ unit\_block\_start thành unitBlockStart) và trả về một tài liệu JSON gồm dự án, vị trí, các bên liên quan, các đợt thẩm định, các đợt cấp và các khối tín chỉ. \\
+        \hline
+        Luồng thay thế & (2a) Không có dự án với mã đã cho: backend trả lỗi 404 ``Không có dự án này''. \\
+        \hline
+        Hậu điều kiện & Dữ liệu không thay đổi \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Đặc tả use case ``Đăng ký dự án, tải hồ sơ'' (UC05)}
+    \label{tab:dt-uc05}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}
+        \hline
+        Tác nhân & Chủ dự án \\
+        \hline
+        Tiền điều kiện & Chủ dự án đã đăng nhập (UC12) với vai trò PROJECT\_OWNER \\
+        \hline
+        Luồng sự kiện chính & (1) Chủ dự án mở màn hình ``Chủ dự án'' và nhập thông tin dự án: mã dự án, tên dự án, chương trình, phương pháp luận, lĩnh vực, vị trí và các bên liên quan.\newline
+        (2) Backend kiểm tra mã dự án chưa tồn tại, rồi ghi dự án, vị trí và các bên liên quan trong cùng một giao dịch cơ sở dữ liệu; dự án gắn với địa chỉ ví của chủ dự án.\newline
+        (3) Chủ dự án tải hồ sơ PDD lên; backend tính mã băm keccak256 của nội dung tệp, lưu tệp và ghi bảng documents.\newline
+        (4) Chủ dự án gắn hồ sơ PDD với dự án kèm tên tổ chức thẩm định và ngày thẩm định; backend ghi bảng validations.\newline
+        (5) Khi cần, chủ dự án sửa các trường mô tả của dự án. \\
+        \hline
+        Luồng thay thế & (2a) Thiếu mã hoặc tên dự án: backend trả lỗi 400.\newline
+        (2b) Mã dự án đã tồn tại: backend trả lỗi 409 ``Mã dự án đã tồn tại''.\newline
+        (3a) Tệp đã được tải lên trước đó (cùng mã băm): backend trả lại bản ghi cũ, không lưu tệp lần hai.\newline
+        (4a) Hồ sơ chưa được tải lên hoặc đã gắn với dự án: backend trả lỗi 400 hoặc 409.\newline
+        (5a) Người sửa không phải chủ dự án: backend trả lỗi 403; chỉ ADMIN mới đổi được trạng thái dự án. \\
+        \hline
+        Hậu điều kiện & Dự án và hồ sơ PDD được lưu off-chain, xuất hiện ở danh sách dự án công khai và sẵn sàng cho yêu cầu cấp tín chỉ (UC06) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Đặc tả use case ``Mua bán, chuyển nhượng tín chỉ'' (UC08)}
+    \label{tab:dt-uc08}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}
+        \hline
+        Tác nhân & Chủ dự án, doanh nghiệp mua \\
+        \hline
+        Tiền điều kiện & Người bán đã kết nối ví và đang giữ token PCC (sau UC07) hoặc một lô NFT; hai bên đã thỏa thuận giá và thanh toán bên ngoài hệ thống \\
+        \hline
+        Luồng sự kiện chính & (1) Người bán mở màn hình ``Ví tín chỉ'' và nhập địa chỉ ví nhận cùng số lượng PCC cần chuyển.\newline
+        (2) Giao diện kiểm tra địa chỉ hợp lệ và số lượng dương, rồi gửi giao dịch transfer của hợp đồng pool để người bán ký bằng MetaMask.\newline
+        (3) Hợp đồng pool chuyển token sang ví nhận và phát sự kiện Transfer.\newline
+        (4) Giao diện hiển thị mã giao dịch và số dư mới; người mua thấy số dư PCC tăng ở màn hình ``Ví tín chỉ'' của mình. \\
+        \hline
+        Luồng thay thế & (2a) Địa chỉ không hợp lệ hoặc số lượng không dương: nút ``Chuyển'' bị vô hiệu.\newline
+        (3a) Số dư không đủ: hợp đồng revert với lỗi ERC20InsufficientBalance.\newline
+        (1b) Chuyển nguyên lô: người giữ NFT gọi safeTransferFrom của hợp đồng NFT tới ví nhận; bộ đồng bộ cập nhật chủ sở hữu của khối tín chỉ khi đọc sự kiện Transfer. Giao diện hiện chưa có biểu mẫu cho thao tác này, nên người dùng thực hiện qua ví hoặc Etherscan.\newline
+        (1c) Hợp đồng đang tạm dừng: chuyển nguyên lô bị từ chối, còn chuyển PCC vẫn thực hiện được. \\
+        \hline
+        Hậu điều kiện & Token PCC hoặc lô NFT thuộc về ví nhận; lịch sử chuyển nhượng tra cứu được trên Etherscan \\
+        \hline
+    \end{tabularx}
+\end{table}
+% Ghi chú 30/11/2026: màn hình /wallet chỉ có biểu mẫu chuyển PCC; chuyển nguyên lô NFT tới ví khác chưa có
+% trên giao diện (hợp đồng hỗ trợ). Có thể bổ sung biểu mẫu nếu muốn khớp hoàn toàn với biểu đồ fig:uc-giaodich.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Đặc tả use case ``Theo dõi dashboard phát thải'' (UC10)}
+    \label{tab:dt-uc10}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.8cm}|Y|}
+        \hline
+        Tác nhân & Doanh nghiệp mua \\
+        \hline
+        Tiền điều kiện & Doanh nghiệp đã đăng nhập (UC12) \\
+        \hline
+        Luồng sự kiện chính & (1) Doanh nghiệp mở màn hình ``Dashboard'' và nhập năm, lượng phát thải, hạn ngạch được phân bổ (tCO$_2$e).\newline
+        (2) Backend kiểm tra số liệu không âm và ghi bảng emission\_declarations; nếu năm đó đã có số liệu thì số liệu mới thay thế số liệu cũ.\newline
+        (3) Backend tính theo từng năm phần phát thải vượt hạn ngạch, tổng lượng tín chỉ mà ví đã hủy trong năm theo thời điểm hủy và phần còn phải bù.\newline
+        (4) Giao diện hiển thị bảng bù trừ theo năm với tình trạng ``Đã bù đủ'' hoặc ``Chưa đủ'', cùng các lô tín chỉ ví đang giữ. \\
+        \hline
+        Luồng thay thế & (2a) Thiếu năm hoặc lượng phát thải, hoặc số liệu âm: backend trả lỗi 400.\newline
+        (3a) Năm chưa có khai báo nhưng ví đã hủy tín chỉ: bảng vẫn hiển thị năm đó với phát thải bằng 0. \\
+        \hline
+        Hậu điều kiện & Số liệu khai báo được lưu off-chain; số liệu hủy lấy từ chứng nhận on-chain đã đồng bộ; bất kỳ ai cũng xem được tình trạng bù trừ của một ví qua GET /api/dashboard/:address \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+\chapter{Mã nguồn và cách chạy hệ thống}
+\label{app:maguon}
+
+Toàn bộ mã nguồn của đồ án nằm trong kho \url{https://github.com/DuyNguyen6868/DATN-CarbonCreditOnBlockChain}, gồm ba thư mục contracts, backend và frontend như \autoref{fig:cautrucma} đã trình bày. Địa chỉ hai hợp đồng trên Sepolia và các giao dịch của luồng mẫu được liệt kê ở \autoref{tab:sepolia}; mã nguồn của hai hợp đồng đã được xác minh nên có thể đọc trực tiếp trên Etherscan.
+% [VIẾT SAU] Kiểm tra kho GitHub để chế độ công khai trước khi nộp; nếu đổi địa chỉ kho thì sửa cả LINKS.md.
+
+Để chạy hệ thống trên máy cục bộ, người dùng cần Node.js 22, PostgreSQL 16 (hoặc chạy backend với DATABASE\_URL=memory để dùng cơ sở dữ liệu trong bộ nhớ) và ví MetaMask. Trình tự gồm bốn bước: (i) trong thư mục contracts, chạy npm run node để khởi động Hardhat Network, rồi npm run deploy:local và npm run export để triển khai hai hợp đồng và chép ABI, địa chỉ sang backend và frontend; (ii) trong thư mục backend, tạo tệp .env theo tệp mẫu rồi chạy npm start, lược đồ cơ sở dữ liệu được tạo tự động khi khởi động; (iii) trong thư mục frontend, chạy npm run dev và mở địa chỉ http://localhost:3000; (iv) thêm mạng Hardhat (chainId 31337) vào MetaMask. Các bộ kiểm thử chạy bằng npm test trong thư mục contracts và backend, còn npm run coverage đo độ phủ mã của hợp đồng.
+
+\autoref{lst:mintbatch} là hàm mintBatch của hợp đồng CarbonCreditNFT, trong đó ba dòng đầu thân hàm chặn số lượng bằng không, hồ sơ đã dùng và dãy sê-ri chồng lấn, ứng với cơ chế chống phát hành kép ở Chương~\ref{chap:giaiphap}. \autoref{lst:poolretire} là hàm retire của hợp đồng CarbonPool: pool đốt token của người gọi trước, rồi gọi retireFor để hợp đồng NFT ghi chứng nhận với người hủy là người gọi.
+
+\begin{lstlisting}[language=Solidity, caption={Hàm mintBatch của hợp đồng CarbonCreditNFT}, label={lst:mintbatch}]
+function mintBatch(
+    address to,
+    string calldata projectId,
+    uint16 vintage,
+    uint256 serialFrom,
+    uint256 quantity,
+    bytes32 documentHash,
+    string calldata uri
+) external onlyRole(ISSUER_ROLE) whenNotPaused returns (uint256 tokenId) {
+    if (quantity == 0) revert InvalidQuantity();
+    if (documentUsed[documentHash]) revert DocumentAlreadyUsed(documentHash);
+
+    bytes32 key = seriesKey(projectId, vintage);
+    uint256 nextSerial = nextAvailableSerial[key];
+    if (serialFrom < nextSerial || serialFrom == 0) revert SerialOverlap(serialFrom, nextSerial);
+
+    documentUsed[documentHash] = true;
+    nextAvailableSerial[key] = serialFrom + quantity;
+
+    tokenId = _nextTokenId++;
+    _batches[tokenId] = CreditBatch({
+        projectId: projectId,
+        vintage: vintage,
+        serialFrom: serialFrom,
+        quantity: quantity,
+        retired: 0,
+        documentHash: documentHash,
+        issuer: msg.sender,
+        issuedAt: uint64(block.timestamp)
+    });
+
+    _safeMint(to, tokenId);
+    _setTokenURI(tokenId, uri);
+
+    _emitMinted(tokenId, to);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=Solidity, caption={Hàm retire của hợp đồng CarbonPool}, label={lst:poolretire}]
+function retire(uint256 tokenId, uint256 amount, string calldata beneficiary, string calldata reason)
+    external
+    nonReentrant
+    returns (uint256 certificateId)
+{
+    if (!_pooled.contains(tokenId)) revert NotInPool(tokenId);
+
+    _burn(msg.sender, amount);
+    if (amount == credits.remainingOf(tokenId)) _pooled.remove(tokenId);
+    certificateId = credits.retireFor(msg.sender, tokenId, amount, beneficiary, reason);
+    emit RetiredFromPool(msg.sender, tokenId, amount, certificateId);
+}
+\end{lstlisting}

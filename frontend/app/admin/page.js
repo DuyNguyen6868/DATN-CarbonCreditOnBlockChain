@@ -1,43 +1,137 @@
 "use client";
-import { api } from "@/lib/api";
-import { sendTx } from "@/lib/chain";
+import { useEffect, useState } from "react";
+import { api, documentUrl } from "@/lib/api";
+import { sendTx, getContracts, short } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
-import { useLoad, Status, ActionButton, date } from "@/components/ui";
+import { useLoad, Status, ActionButton, fmt, date } from "@/components/ui";
 
 const ROLES = ["ADMIN", "VERIFIER", "PROJECT_OWNER", "BUYER"];
 const STATUSES = ["Listed", "Validated", "Registered", "Completed", "Withdrawn"];
 
 /**
- * Cơ quan quản lý: phân quyền tài khoản (cấp VERIFIER thì đồng thời grantRole on-chain),
- * đổi trạng thái dự án, tạm dừng/tiếp tục hợp đồng.
+ * Cơ quan quản lý (ADMIN, ví có ISSUER_ROLE):
+ *  1. tạm dừng/tiếp tục hợp đồng;
+ *  2–3. phát hành (mintBatch) các yêu cầu VVB đã phê duyệt, ký bằng ví của chính cơ quan quản lý;
+ *  4. phân quyền tài khoản: cấp/thu hồi ADMIN thì đồng thời grantRole/revokeRole(ISSUER_ROLE) on-chain;
+ *  đổi trạng thái dự án.
  */
+function MintRow({ req, onChanged }) {
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api(`/issuance-requests/${req.id}`).then(setDetail).catch((e) => setError(e.message));
+  }, [req.id]);
+  const m = detail?.mint;
+
+  async function mint() {
+    if (!m) throw new Error("Chưa tải được tham số phát hành");
+    const out = await sendTx(
+      ({ nft }) => nft.mintBatch(m.to, m.projectId, m.vintage, m.serialFrom, m.quantity, m.documentHash, m.uri),
+      (receipt, { nft }) => {
+        const ev = receipt.logs.map((l) => { try { return nft.interface.parseLog(l); } catch { return null; } })
+          .find((e) => e?.name === "CreditMinted");
+        const lot = ev ? ` lô #${ev.args.tokenId}` : "";
+        return `Đã phát hành${lot}, sê-ri ${fmt(m.serialFrom)}–${fmt(m.serialFrom + m.quantity - 1)}.`;
+      }
+    );
+    setTimeout(onChanged, 6000); // chờ bộ đồng bộ sự kiện chuyển yêu cầu sang MINTED
+    return out;
+  }
+
+  return (
+    <div className="panel">
+      <p>
+        <b>Yêu cầu #{req.id}</b> · {req.registry_project_id} ({req.project_name}) · vintage {req.vintage_year} ·{" "}
+        <b>{fmt(req.quantity)} tCO₂e</b> <span className={`badge ${req.status}`}>{req.status}</span>
+      </p>
+      <p>
+        VVB: {req.verification_body || short(req.reviewer_address)}, phê duyệt ngày {date(req.updated_at)}; báo cáo thẩm định:{" "}
+        <a href={documentUrl(req.verification_doc_hash)}>tải về</a>
+      </p>
+      {error && <p className="error">{error}</p>}
+      {m && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ví nhận</th><th>Mã dự án</th><th>Vintage</th><th>Sê-ri</th><th>Số lượng</th><th>Mã băm báo cáo thẩm định</th><th>URI metadata</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>{short(m.to)}</code></td>
+                <td>{m.projectId}</td>
+                <td>{m.vintage}</td>
+                <td>{fmt(m.serialFrom)}–{fmt(m.serialFrom + m.quantity - 1)}</td>
+                <td>{fmt(m.quantity)}</td>
+                <td><code title={m.documentHash}>{m.documentHash.slice(0, 10)}…{m.documentHash.slice(-4)}</code></td>
+                <td><a href={m.uri} target="_blank" rel="noreferrer">…/requests/{req.id}</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="row">
+        <ActionButton label="Phát hành lô (ký bằng MetaMask)" run={mint} disabled={!m} />
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const { user } = useWallet();
-  const users = useLoad(() => (user?.role === "ADMIN" ? api("/users") : Promise.resolve([])), [user?.role]);
+  const isAdmin = user?.role === "ADMIN";
+  const users = useLoad(() => (isAdmin ? api("/users") : Promise.resolve([])), [isAdmin]);
+  const approved = useLoad(() => (isAdmin ? api("/issuance-requests?status=APPROVED") : Promise.resolve([])), [isAdmin]);
   const projects = useLoad(() => api("/projects"), []);
-  if (user?.role !== "ADMIN") return <p>Trang này dành cho cơ quan quản lý.</p>;
+  const [paused, setPaused] = useState(null);
+
+  async function readPaused() {
+    try {
+      const { nft } = await getContracts();
+      setPaused(await nft.paused());
+    } catch {
+      setPaused(null);
+    }
+  }
+  useEffect(() => {
+    if (isAdmin) readPaused();
+  }, [isAdmin]);
+
+  if (!isAdmin) return <p>Trang này dành cho cơ quan quản lý.</p>;
 
   async function setRole(address, role, current) {
-    // Thu hồi/cấp VERIFIER_ROLE on-chain trước, rồi mới đổi off-chain để hai phía khớp nhau.
-    if (role === "VERIFIER" && current !== "VERIFIER")
-      await sendTx(async ({ nft }) => nft.grantRole(await nft.VERIFIER_ROLE(), address));
-    if (current === "VERIFIER" && role !== "VERIFIER")
-      await sendTx(async ({ nft }) => nft.revokeRole(await nft.VERIFIER_ROLE(), address));
+    // Cấp/thu hồi ISSUER_ROLE on-chain trước, rồi mới đổi off-chain để hai phía khớp nhau
+    // (người dùng từ chối ký thì vai trò off-chain giữ nguyên).
+    if (role === "ADMIN" && current !== "ADMIN")
+      await sendTx(async ({ nft }) => nft.grantRole(await nft.ISSUER_ROLE(), address));
+    if (current === "ADMIN" && role !== "ADMIN")
+      await sendTx(async ({ nft }) => nft.revokeRole(await nft.ISSUER_ROLE(), address));
     await api(`/users/${address}/role`, { method: "PATCH", body: { role } });
     users.reload();
     return { text: `Đã đổi vai trò thành ${role}` };
   }
 
+  const pauseRun = (fn, text) => async () => {
+    const out = await sendTx(fn, text);
+    await readPaused();
+    return out;
+  };
+
   return (
     <>
       <h1>Quản trị</h1>
       <div className="row panel">
-        <b>Hợp đồng:</b>
-        <ActionButton label="Tạm dừng" className="ghost" run={() => sendTx(({ nft }) => nft.pause(), "Đã tạm dừng hợp đồng")} />
-        <ActionButton label="Tiếp tục" className="ghost" run={() => sendTx(({ nft }) => nft.unpause(), "Hợp đồng hoạt động lại")} />
+        <b>Hợp đồng CarbonCreditNFT:</b>
+        <span>{paused === null ? "—" : paused ? "đang tạm dừng" : "đang hoạt động"}</span>
+        <ActionButton label="Tạm dừng" className="ghost" run={pauseRun(({ nft }) => nft.pause(), "Đã tạm dừng hợp đồng")} />
+        <ActionButton label="Tiếp tục" className="ghost" run={pauseRun(({ nft }) => nft.unpause(), "Hợp đồng hoạt động lại")} />
       </div>
 
-      <h2>Tài khoản</h2>
+      <h2>Yêu cầu đã phê duyệt, chờ phát hành</h2>
+      <Status {...approved} />
+      {approved.data?.map((r) => <MintRow key={r.id} req={r} onChanged={approved.reload} />)}
+      {approved.data && !approved.data.length && <p className="muted">Không có yêu cầu chờ phát hành.</p>}
+
+      <h2>Tài khoản và vai trò</h2>
       <Status {...users} />
       <div className="table-wrap">
         <table>

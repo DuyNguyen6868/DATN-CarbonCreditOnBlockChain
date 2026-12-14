@@ -13,6 +13,8 @@ export const useWallet = () => useContext(WalletContext);
 export default function WalletProvider({ children }) {
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
+  // ready = đã kiểm tra xong phiên đăng nhập cũ (tránh nháy nội dung dành cho khách khi đang tải).
+  const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -23,11 +25,14 @@ export default function WalletProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    let hasToken = false;
     try {
-      if (localStorage.getItem(TOKEN_KEY)) refresh();
+      hasToken = Boolean(localStorage.getItem(TOKEN_KEY));
     } catch {
       /* localStorage không dùng được: coi như chưa đăng nhập */
     }
+    if (hasToken) refresh().finally(() => setReady(true));
+    else setReady(true);
     if (typeof window !== "undefined" && window.ethereum?.on) {
       const onChange = () => logout();
       window.ethereum.on("accountsChanged", onChange);
@@ -60,6 +65,6 @@ export default function WalletProvider({ children }) {
   }
 
   return (
-    <WalletContext.Provider value={{ user, error, login, logout, refresh }}>{children}</WalletContext.Provider>
+    <WalletContext.Provider value={{ user, ready, error, login, logout, refresh }}>{children}</WalletContext.Provider>
   );
 }

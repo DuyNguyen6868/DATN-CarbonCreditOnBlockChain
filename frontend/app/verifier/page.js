@@ -1,39 +1,27 @@
 "use client";
 import { useState } from "react";
 import { api, uploadFile, documentUrl } from "@/lib/api";
-import { sendTx } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
 import { useLoad, Status, ActionButton, fmt, date } from "@/components/ui";
 
 /**
- * Màn hình VVB: xem yêu cầu, tải báo cáo thẩm định, phê duyệt (off-chain) rồi ký mintBatch (on-chain)
- * bằng ví của chính VVB. Từ chối kèm ghi chú.
+ * Màn hình VVB: xem yêu cầu, tải báo cáo thẩm định, phê duyệt hoặc từ chối kèm ghi chú (off-chain).
+ * VVB không phát hành: sau khi phê duyệt, cơ quan quản lý (ISSUER_ROLE) ký mintBatch ở trang /admin.
  */
 function RequestRow({ req, onChanged }) {
   const [file, setFile] = useState(null);
   const [body, setBody] = useState("");
   const [note, setNote] = useState("");
-  const [detail, setDetail] = useState(null);
 
   async function approve() {
     if (!file || !body) throw new Error("Cần tệp báo cáo thẩm định và tên tổ chức VVB");
     const doc = await uploadFile(file);
-    const res = await api(`/issuance-requests/${req.id}/approve`, {
+    await api(`/issuance-requests/${req.id}/approve`, {
       method: "POST",
       body: { verification_doc_hash: doc.sha3_hash, verification_body: body, note },
     });
-    setDetail(res);
-    return { text: "Đã phê duyệt. Bước tiếp theo: ký giao dịch mint." };
-  }
-
-  async function mint() {
-    const d = detail || (await api(`/issuance-requests/${req.id}`));
-    const m = d.mint;
-    const out = await sendTx(({ nft }) =>
-      nft.mintBatch(m.to, m.projectId, m.vintage, m.serialFrom, m.quantity, m.documentHash, m.uri)
-    , `Đã mint lô ${fmt(m.quantity)} tCO₂e, sê-ri ${m.serialFrom}–${m.serialFrom + m.quantity - 1}`);
-    setTimeout(onChanged, 6000); // chờ bộ đồng bộ sự kiện cập nhật CSDL
-    return out;
+    setTimeout(onChanged, 1500);
+    return { text: "Đã phê duyệt. Yêu cầu chuyển sang cơ quan quản lý để phát hành." };
   }
 
   async function reject() {
@@ -63,10 +51,10 @@ function RequestRow({ req, onChanged }) {
           </div>
         </div>
       )}
-      {(req.status === "APPROVED" || detail) && (
-        <div className="row">
-          <ActionButton label="Ký giao dịch mint (MetaMask)" run={mint} />
-        </div>
+      {req.status === "APPROVED" && (
+        <p className="muted">
+          Đã phê duyệt{req.serial_from ? `, sê-ri đề xuất từ ${fmt(req.serial_from)}` : ""}. Đang chờ cơ quan quản lý phát hành.
+        </p>
       )}
     </div>
   );
@@ -81,7 +69,7 @@ export default function VerifierPage() {
   const done = list.data?.filter((r) => r.status === "MINTED" || r.status === "REJECTED") || [];
   return (
     <>
-      <h1>Thẩm định và phát hành</h1>
+      <h1>Thẩm định</h1>
       <Status {...list} />
       {open.map((r) => <RequestRow key={r.id} req={r} onChanged={list.reload} />)}
       {list.data && !open.length && <p className="muted">Không có yêu cầu đang chờ.</p>}

@@ -26,7 +26,7 @@ function createIndexer({ db, nft, poolAddress, startBlock = 0, chunkSize = 2000,
     const verification = await t.one("SELECT id FROM verifications WHERE document_hash = $1", [docHash]);
     const issuance = await t.one(
       `INSERT INTO issuances (project_id, verification_id, token_id, vintage_year, unit_block_start, unit_block_end,
-         unit_count, document_hash, verifier_address, tx_hash, issued_at)
+         unit_count, document_hash, issuer_address, tx_hash, issued_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
       [
         project.id,
@@ -37,7 +37,7 @@ function createIndexer({ db, nft, poolAddress, startBlock = 0, chunkSize = 2000,
         Number(a.serialTo),
         Number(a.quantity),
         docHash,
-        a.verifier.toLowerCase(),
+        a.issuer.toLowerCase(),
         meta.txHash,
         meta.timestamp,
       ]

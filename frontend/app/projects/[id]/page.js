@@ -24,6 +24,23 @@ export default function ProjectPage() {
         <p><a href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api"}/cadtrust/projects/${d.id}`} target="_blank" rel="noreferrer">Xuất dữ liệu theo CAD Trust (JSON)</a></p>
       </div>
 
+      <h2>Hồ sơ thiết kế dự án (PDD) đã thẩm định</h2>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>VVB</th><th>Ngày</th><th>Hồ sơ PDD</th></tr></thead>
+          <tbody>
+            {d.validations.map((v) => (
+              <tr key={v.id}>
+                <td>{v.validation_body}</td>
+                <td>{date(v.validation_date)}</td>
+                <td><a href={documentUrl(v.document_hash)}><code>{v.document_hash.slice(0, 18)}…</code></a></td>
+              </tr>
+            ))}
+            {!d.validations.length && <tr><td colSpan={3} className="muted">Chưa có.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
       <h2>Các đợt thẩm định</h2>
       <div className="table-wrap">
         <table>

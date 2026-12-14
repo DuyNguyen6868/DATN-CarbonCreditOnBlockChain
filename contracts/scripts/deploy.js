@@ -1,6 +1,7 @@
-// Triển khai CarbonCreditNFT + CarbonPool, cấp quyền cho pool và (tùy chọn) cho ví VVB.
+// Triển khai CarbonCreditNFT + CarbonPool, cấp quyền cho pool và cho ví phát hành của cơ quan quản lý.
 // Dùng: npx hardhat run scripts/deploy.js --network <localhost|sepolia>
-// Biến môi trường tùy chọn: VERIFIER_ADDRESS (ví VVB được cấp VERIFIER_ROLE).
+// Biến môi trường tùy chọn: ISSUER_ADDRESS (ví cơ quan quản lý được cấp ISSUER_ROLE; mặc định là ví deploy).
+// VVB không cần vai trò on-chain: VVB chỉ phê duyệt off-chain qua backend.
 const fs = require("fs");
 const path = require("path");
 const { ethers, network } = require("hardhat");
@@ -17,14 +18,14 @@ async function main() {
   await pool.waitForDeployment();
 
   await (await nft.grantRole(await nft.RETIREMENT_AGENT_ROLE(), await pool.getAddress())).wait();
-  const verifier = process.env.VERIFIER_ADDRESS || deployer.address;
-  await (await nft.grantRole(await nft.VERIFIER_ROLE(), verifier)).wait();
+  const issuer = process.env.ISSUER_ADDRESS || deployer.address;
+  await (await nft.grantRole(await nft.ISSUER_ROLE(), issuer)).wait();
 
   const out = {
     network: network.name,
     chainId: Number((await ethers.provider.getNetwork()).chainId),
     deployer: deployer.address,
-    verifier,
+    issuer,
     CarbonCreditNFT: await nft.getAddress(),
     CarbonPool: await pool.getAddress(),
     deployedAtBlock: startBlock,

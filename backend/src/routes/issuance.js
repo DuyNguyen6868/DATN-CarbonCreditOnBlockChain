@@ -5,17 +5,20 @@ const { requireAuth, requireRole } = require("../auth");
 
 /**
  * Quy trình yêu cầu cấp tín chỉ:
- *   SUBMITTED --(VVB approve)--> APPROVED --(VVB ký mintBatch, indexer thấy CreditMinted)--> MINTED
+ *   SUBMITTED --(VVB approve)--> APPROVED --(cơ quan quản lý ký mintBatch, indexer thấy CreditMinted)--> MINTED
  *   SUBMITTED --(VVB reject)--> REJECTED
- * Backend không giữ khóa riêng: giao dịch mint do VVB ký bằng MetaMask; API chỉ trả về tham số mint.
+ * VVB chỉ phê duyệt off-chain; ví cơ quan quản lý (ADMIN, có ISSUER_ROLE) ký giao dịch mint bằng MetaMask.
+ * Backend không giữ khóa riêng: API chỉ trả về tham số mint.
  */
 module.exports = function issuanceRoutes({ db }) {
   const r = express.Router();
 
   async function load(id) {
     const row = await db.one(
-      `SELECT r.*, p.project_id AS registry_project_id, p.project_name, p.owner_address
-       FROM issuance_requests r JOIN projects p ON p.id = r.project_id WHERE r.id = $1`,
+      `SELECT r.*, p.project_id AS registry_project_id, p.project_name, p.owner_address, v.verification_body
+       FROM issuance_requests r JOIN projects p ON p.id = r.project_id
+       LEFT JOIN verifications v ON v.document_hash = r.verification_doc_hash
+       WHERE r.id = $1`,
       [Number(id)]
     );
     if (!row) throw notFound("Không có yêu cầu này");
@@ -93,8 +96,10 @@ module.exports = function issuanceRoutes({ db }) {
       const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
       res.json(
         await db.many(
-          `SELECT r.*, p.project_id AS registry_project_id, p.project_name
-           FROM issuance_requests r JOIN projects p ON p.id = r.project_id ${where} ORDER BY r.id DESC`,
+          `SELECT r.*, p.project_id AS registry_project_id, p.project_name, v.verification_body
+           FROM issuance_requests r JOIN projects p ON p.id = r.project_id
+           LEFT JOIN verifications v ON v.document_hash = r.verification_doc_hash
+           ${where} ORDER BY r.id DESC`,
           params
         )
       );

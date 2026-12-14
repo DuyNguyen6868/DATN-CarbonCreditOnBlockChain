@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS stakeholders (
     stakeholder_role VARCHAR(100) NOT NULL                 -- Project Developer, VVB, Owner...
 );
 
+-- Thẩm định thiết kế dự án (validation): chủ dự án gắn hồ sơ PDD đã được VVB thẩm định với dự án.
 CREATE TABLE IF NOT EXISTS validations (
     id               SERIAL PRIMARY KEY,
     project_id       INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
@@ -99,7 +100,7 @@ CREATE TABLE IF NOT EXISTS issuances (
     unit_block_end          BIGINT NOT NULL,
     unit_count              BIGINT NOT NULL,
     document_hash           VARCHAR(66) NOT NULL UNIQUE,
-    verifier_address        VARCHAR(42) NOT NULL,
+    issuer_address          VARCHAR(42) NOT NULL,          -- ví cơ quan quản lý (ISSUER_ROLE) đã ký mintBatch
     tx_hash                 VARCHAR(66) NOT NULL,
     issued_at               TIMESTAMP NOT NULL DEFAULT NOW()
 );

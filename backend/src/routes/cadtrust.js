@@ -14,9 +14,10 @@ module.exports = function cadTrustRoutes({ db }) {
     ah(async (req, res) => {
       const p = await db.one("SELECT * FROM projects WHERE id = $1", [Number(req.params.id)]);
       if (!p) throw notFound("Không có dự án này");
-      const [locations, stakeholders, verifications, issuances, units] = await Promise.all([
+      const [locations, stakeholders, validations, verifications, issuances, units] = await Promise.all([
         db.many("SELECT * FROM project_locations WHERE project_id = $1", [p.id]),
         db.many("SELECT * FROM stakeholders WHERE project_id = $1", [p.id]),
+        db.many("SELECT * FROM validations WHERE project_id = $1 ORDER BY id", [p.id]),
         db.many("SELECT * FROM verifications WHERE project_id = $1", [p.id]),
         db.many("SELECT * FROM issuances WHERE project_id = $1", [p.id]),
         db.many(
@@ -48,6 +49,11 @@ module.exports = function cadTrustRoutes({ db }) {
           })),
         },
         stakeholders: stakeholders.map((s) => ({ organization: s.organization, role: s.stakeholder_role })),
+        validations: validations.map((v) => ({
+          validationBody: v.validation_body,
+          validationDate: v.validation_date,
+          documentHash: v.document_hash,
+        })),
         verifications: verifications.map((v) => ({
           verificationBody: v.verification_body,
           verificationDate: v.verification_date,

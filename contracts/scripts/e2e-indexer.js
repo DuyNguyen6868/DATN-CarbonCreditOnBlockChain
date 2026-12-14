@@ -11,11 +11,11 @@ const { createDb } = require(path.join(backend, "src", "db"));
 const { createIndexer } = require(path.join(backend, "src", "indexer"));
 
 async function main() {
-  const [admin, vvb, owner, buyer] = await ethers.getSigners();
+  const [admin, issuer, owner, buyer] = await ethers.getSigners();
   const startBlock = (await ethers.provider.getBlockNumber()) + 1;
   const nft = await ethers.deployContract("CarbonCreditNFT", [admin.address]);
   const pool = await ethers.deployContract("CarbonPool", [await nft.getAddress()]);
-  await nft.grantRole(await nft.VERIFIER_ROLE(), vvb.address);
+  await nft.grantRole(await nft.ISSUER_ROLE(), issuer.address);
   await nft.grantRole(await nft.RETIREMENT_AGENT_ROLE(), await pool.getAddress());
 
   // CSDL off-chain đã có dự án (chủ dự án đăng ký qua API trước khi xin cấp)
@@ -40,7 +40,7 @@ async function main() {
   });
 
   const doc = ethers.keccak256(ethers.toUtf8Bytes("report"));
-  await nft.connect(vvb).mintBatch(owner.address, "VN-REDD-0001", 2025, 1, 1000, doc, "ipfs://x");
+  await nft.connect(issuer).mintBatch(owner.address, "VN-REDD-0001", 2025, 1, 1000, doc, "ipfs://x");
   await nft.connect(owner)["safeTransferFrom(address,address,uint256)"](owner.address, await pool.getAddress(), 1);
   await pool.connect(owner).transfer(buyer.address, 400);
   await pool.connect(buyer).retire(1, 400, "Cong ty B", "Bu tru 2025");

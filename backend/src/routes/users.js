@@ -17,8 +17,9 @@ module.exports = function userRoutes({ db }) {
     })
   );
 
-  // Đổi vai trò ở đây chỉ có hiệu lực off-chain. Với VERIFIER, ADMIN còn phải gọi
-  // grantRole(VERIFIER_ROLE, address) trên hợp đồng (giao diện quản trị làm cả hai bước).
+  // Đổi vai trò ở đây chỉ có hiệu lực off-chain. Khi cấp hoặc thu hồi ADMIN, cơ quan quản lý còn phải gọi
+  // grantRole/revokeRole(ISSUER_ROLE, address) trên hợp đồng (giao diện quản trị làm bước on-chain trước).
+  // VERIFIER (VVB) chỉ có vai trò off-chain.
   r.patch(
     "/:address/role",
     requireRole("ADMIN"),

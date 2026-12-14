@@ -15,15 +15,15 @@ async function expectRevert(label, p) {
 }
 
 async function main() {
-  const [admin, vvb, projectOwner, buyer] = await ethers.getSigners();
+  const [admin, issuer, projectOwner, buyer] = await ethers.getSigners();
   const nft = await ethers.deployContract("CarbonCreditNFT", [admin.address]);
   const pool = await ethers.deployContract("CarbonPool", [await nft.getAddress()]);
-  await nft.grantRole(await nft.VERIFIER_ROLE(), vvb.address);
+  await nft.grantRole(await nft.ISSUER_ROLE(), issuer.address);
   await nft.grantRole(await nft.RETIREMENT_AGENT_ROLE(), await pool.getAddress());
 
   const doc = ethers.keccak256(ethers.toUtf8Bytes("bao-cao-tham-dinh-VN-REDD-0001-2025.pdf"));
-  console.log("== 1. VVB phát hành lô 1000 tCO2e (sê-ri 1..1000) cho chủ dự án");
-  let rc = await (await nft.connect(vvb).mintBatch(projectOwner.address, "VN-REDD-0001", 2025, 1, 1000, doc, "ipfs://demo")).wait();
+  console.log("== 1. Cơ quan quản lý phát hành lô 1000 tCO2e (sê-ri 1..1000) cho chủ dự án");
+  let rc = await (await nft.connect(issuer).mintBatch(projectOwner.address, "VN-REDD-0001", 2025, 1, 1000, doc, "ipfs://demo")).wait();
   log("mintBatch", rc);
 
   console.log("== 2. Chủ dự án nạp lô vào pool, nhận 1000 PCC");
@@ -42,9 +42,9 @@ async function main() {
 
   console.log("== 5. Các tình huống tính toán kép");
   await expectRevert("Phát hành kép (sê-ri chồng lấn)",
-    nft.connect(vvb).mintBatch(projectOwner.address, "VN-REDD-0001", 2025, 900, 100, ethers.ZeroHash, ""));
+    nft.connect(issuer).mintBatch(projectOwner.address, "VN-REDD-0001", 2025, 900, 100, ethers.ZeroHash, ""));
   await expectRevert("Phát hành kép (dùng lại báo cáo thẩm định)",
-    nft.connect(vvb).mintBatch(projectOwner.address, "VN-OTHER", 2025, 1, 100, doc, ""));
+    nft.connect(issuer).mintBatch(projectOwner.address, "VN-OTHER", 2025, 1, 100, doc, ""));
   await expectRevert("Sử dụng kép (hủy lại bằng token đã đốt)",
     pool.connect(buyer).retire(1, 1, "Cong ty TNHH B", ""));
   await expectRevert("Bán kép (chủ cũ bán NFT đang khóa trong pool)",

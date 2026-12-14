@@ -85,20 +85,24 @@
 % ================= 4. LỜI CẢM ƠN + TÓM TẮT (CÙNG 1 TRANG, SINH VIÊN KÝ) =================
 % Theo hướng dẫn của Khoa: "Lời cảm ơn" và "Tóm tắt đồ án" trình bày trong 1 trang, sinh viên ký
 % và ghi rõ họ tên. Nội dung tóm tắt theo mẫu SoICT (0_3_Tom_tat_noi_dung.tex).
-% [VIẾT SAU] Lời cảm ơn và tóm tắt đồ án chưa viết — bỏ dấu % ở các dòng dưới để khôi phục.
-% \clearpage
-% \begin{center}\vspace*{18pt}\textbf{LỜI CẢM ƠN}\end{center}
-% % Ngắn gọn, khoảng 100–150 từ, tránh từ sáo rỗng.
-% [Lời cảm ơn]
-%
-% \begin{center}\vspace{12pt}\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}\end{center}
-% % Tối đa khoảng 300 chữ, viết thành đoạn văn, không gạch đầu dòng. Theo thứ tự: (i) vấn đề cần
-% % giải quyết và hạn chế của các hướng tiếp cận hiện có; (ii) hướng tiếp cận của đồ án và lý do;
-% % (iii) tổng quan giải pháp, công cụ sử dụng; (iv) đóng góp chính, kết quả đạt được, tính thực tế,
-% % hướng phát triển; kiến thức và kỹ năng đạt được.
-% [Tóm tắt nội dung đồ án]
-%
-% \khoichuky{Sinh viên thực hiện}
+% [BẢN NHÁP] Viết nháp ngày 30/11/2026. Lời cảm ơn là phần riêng của sinh viên: sinh viên viết lại
+% theo ý mình (có thể xưng "em" ở phần này nếu GVHD cho phép), thêm người cần cảm ơn cụ thể.
+% Tóm tắt khoảng 270 chữ; nếu cả trang tràn sang trang sau thì rút gọn lời cảm ơn.
+\clearpage
+\begingroup\setstretch{1.25}% giãn dòng 1,25 riêng trang này để lời cảm ơn, tóm tắt và chữ ký nằm trong một trang
+\begin{center}\vspace*{6pt}\textbf{LỜI CẢM ƠN}\end{center}
+% Ngắn gọn, khoảng 100–150 từ, tránh từ sáo rỗng.
+Lời đầu tiên, xin gửi lời cảm ơn chân thành tới PGS.TS Lê Chí Ngọc, người đã định hướng đề tài và góp ý cho từng bản báo cáo. Xin cảm ơn các thầy cô Khoa Toán -- Tin, Đại học Bách khoa Hà Nội đã truyền đạt những kiến thức nền tảng mà đồ án đã vận dụng. Cuối cùng, xin cảm ơn gia đình và bạn bè đã luôn động viên, hỗ trợ trong suốt thời gian học tập và thực hiện đồ án.
+
+\begin{center}\vspace{6pt}\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}\end{center}
+% Tối đa khoảng 300 chữ, viết thành đoạn văn, không gạch đầu dòng. Theo thứ tự: (i) vấn đề cần
+% giải quyết và hạn chế của các hướng tiếp cận hiện có; (ii) hướng tiếp cận của đồ án và lý do;
+% (iii) tổng quan giải pháp, công cụ sử dụng; (iv) đóng góp chính, kết quả đạt được, tính thực tế,
+% hướng phát triển; kiến thức và kỹ năng đạt được.
+Thị trường các-bon chỉ vận hành được khi mỗi tín chỉ được cấp, giao dịch và hủy đúng một lần, nhưng các hệ thống đăng ký hiện nay lưu toàn bộ dữ liệu ở một đơn vị vận hành, nên bên mua và bên thứ ba khó tự kiểm tra nguồn gốc của tín chỉ và bằng chứng hủy, còn dữ liệu giữa các hệ thống bị phân mảnh. Các giao thức token hóa cho phép kiểm tra công khai nhưng làm mất dãy sê-ri khi gom tín chỉ vào pool. Đồ án xây dựng một hệ thống quản lý tín chỉ các-bon theo kiến trúc lai: ba thao tác phát hành, chuyển nhượng và hủy chạy bằng smart contract trên Ethereum, còn dữ liệu dự án và hồ sơ nằm trong cơ sở dữ liệu off-chain theo mô hình CAD Trust V2.0. Mỗi lô tín chỉ là một NFT ERC-721 do cơ quan quản lý phát hành sau khi bên thẩm định độc lập phê duyệt, và hợp đồng chặn dãy sê-ri trùng. Một pool ERC-20 cho phép giao dịch từng phần, và việc hủy từ pool vẫn ghi được người hủy và dãy sê-ri cụ thể. Hệ thống dùng Solidity, OpenZeppelin, Hardhat, Node.js, Express, PostgreSQL và Next.js. Cả 26 ca kiểm thử hợp đồng (độ phủ 100\% theo câu lệnh, 88,46\% theo nhánh), 18 ca kiểm thử API và hai kịch bản tích hợp đều đạt, và hai hợp đồng đã được triển khai, xác minh trên testnet Sepolia. Cơ chế chống tính toán kép mới có hiệu lực trong phạm vi hệ thống; hướng phát triển là liên thông với các hệ thống đăng ký khác, chữ ký số của bên thẩm định và kiểm toán bảo mật. Qua đồ án, sinh viên rèn luyện được kỹ năng phân tích nghiệp vụ, thiết kế hệ thống phân tán và lập trình smart contract.
+
+\khoichuky{Sinh viên thực hiện}
+\endgroup
 %
 % % ABSTRACT: không bắt buộc (mẫu SoICT). Nếu viết thì phải đủ nội dung như bản tiếng Việt.
 % % \clearpage
@@ -138,12 +142,14 @@
 A6.4ER & Article 6.4 Emission Reduction           & Đơn vị giảm phát thải theo Điều 6.4 Thỏa thuận Paris \\
 AEF    & Agreed Electronic Format                  & Định dạng điện tử thỏa thuận \\
 % AFOLU  & Agriculture, Forestry and Other Land Use  & Nông nghiệp, lâm nghiệp và sử dụng đất khác \\
+ABI    & Application Binary Interface              & Giao diện nhị phân của smart contract \\
 API    & Application Programming Interface         & Giao diện lập trình ứng dụng \\
 % CCC    & Climate Change Center (Korea)             & Trung tâm biến đổi khí hậu Hàn Quốc \\
 % CBAM   & Carbon Border Adjustment Mechanism        & Cơ chế điều chỉnh biên giới các-bon \\
 CDM    & Clean Development Mechanism               & Cơ chế phát triển sạch \\
 % CDOP   & Carbon Data Open Protocol                 & Giao thức mở dữ liệu các-bon \\
-% [VIẾT SAU] CBAM, dApp, DeFi, PoS, PoW chỉ dùng ở các chương đang để trong chú thích — bỏ dấu % khi khôi phục.
+% CBAM, dApp, DeFi, PoS, PoW: đã kiểm tra ngày 30/11/2026, sáu chương hiện không dùng các chữ viết tắt này
+% (Chương 4 viết đầy đủ Proof of Work, Proof of Stake), nên vẫn để trong chú thích.
 CSDL   & Database                                  & Cơ sở dữ liệu \\
 DAG    & Directed Acyclic Graph                    & Đồ thị có hướng không chu trình \\
 % dApp   & Decentralized Application                 & Ứng dụng phi tập trung \\
@@ -152,7 +158,7 @@ DAG    & Directed Acyclic Graph                    & Đồ thị có hướng kh
 ERC    & Ethereum Request for Comments             & Chuẩn kỹ thuật của Ethereum \\
 ERD    & Entity Relationship Diagram               & Biểu đồ thực thể liên kết \\
 ERPA   & Emission Reductions Payment Agreement     & Thỏa thuận chi trả giảm phát thải \\
-% EVM    & Ethereum Virtual Machine                  & Máy ảo Ethereum \\
+EVM    & Ethereum Virtual Machine                  & Máy ảo Ethereum \\
 % FCPF   & Forest Carbon Partnership Facility        & Quỹ đối tác các-bon lâm nghiệp \\
 GHG    & Greenhouse Gas                            & Khí nhà kính \\
 HNX    & Hanoi Stock Exchange                      & Sở Giao dịch Chứng khoán Hà Nội \\
@@ -176,6 +182,7 @@ REC    & Renewable Energy Certificate              & Chứng chỉ năng lượn
 RPC    & Remote Procedure Call                     & Lời gọi thủ tục từ xa \\
 tCO\textsubscript{2}e & Tonne of CO\textsubscript{2} equivalent & Tấn CO\textsubscript{2} tương đương \\
 UML    & Unified Modeling Language                 & Ngôn ngữ mô hình hóa thống nhất \\
+URI    & Uniform Resource Identifier               & Định danh tài nguyên thống nhất \\
 UNDP   & United Nations Development Programme      & Chương trình phát triển Liên hợp quốc \\
 VCS    & Verified Carbon Standard                  & Tiêu chuẩn các-bon được xác minh của Verra \\
 VCU    & Verified Carbon Unit                      & Đơn vị các-bon được xác minh \\
@@ -242,17 +249,17 @@ Vintage         & Năm xảy ra lượng giảm phát thải ghi trên tín ch�
 
 % Chương 4 "Công nghệ, xây dựng và kiểm thử" = mẫu SoICT chương 3 (công nghệ) + phần xây dựng, kiểm thử,
 % triển khai của mẫu SoICT chương 4.
-% [VIẾT SAU] Chưa viết nội dung — bỏ dấu % ở dòng dưới để khôi phục.
-% \input{Chap4}
+% Viết nháp 30/11/2026.
+\input{Chap4}
 
 % Chương 5 = mẫu SoICT chương 5 "Các giải pháp và đóng góp nổi bật" (tối thiểu 5 trang;
 % nếu ngắn hơn thì gộp vào chương kết luận).
-% [VIẾT SAU] Chưa viết nội dung — bỏ dấu % ở dòng dưới để khôi phục.
-% \input{Chap5}
+% Viết nháp 30/11/2026.
+\input{Chap5}
 
 % Chương 6 = mẫu SoICT chương 6 "Kết luận và hướng phát triển".
-% [VIẾT SAU] Chưa viết nội dung — bỏ dấu % ở dòng dưới để khôi phục.
-% \input{Chap6}
+% Viết nháp 30/11/2026.
+\input{Chap6}
 
 % ================= TÀI LIỆU THAM KHẢO (kiểu IEEE) =================
 % Mẫu SoICT: chỉ tài liệu được trích dẫn mới xuất hiện; không dùng bài giảng, Wikipedia, trang web
@@ -267,21 +274,16 @@ Vintage         & Năm xảy ra lượng giảm phát thải ghi trên tín ch�
 % Mẫu SoICT: trang bìa "PHỤ LỤC", sau đó các phụ lục đánh A, B, C ("A. TÊN PHỤ LỤC");
 % ví dụ đặc tả các use case phụ (Phu_luc_B.tex). Phụ lục không dày hơn phần chính.
 % Với mã nguồn, chỉ đưa các đoạn mã quan trọng, đường dẫn GitHub và địa chỉ contract trên Etherscan.
-% [VIẾT SAU] Phụ lục chưa có nội dung — bỏ dấu % ở các dòng dưới để khôi phục.
-% \clearpage
-% \chapter*{Phụ lục}
-% \addcontentsline{toc}{chapter}{PHỤ LỤC}
-% \appendix
-% \titleformat{\chapter}[block]{\centering\normalsize\bfseries}{\thechapter.}{0.5em}{\MakeUppercase}
-% \renewcommand{\chaptermark}[1]{\markboth{PHỤ LỤC \thechapter.\ #1}{}}
-% \addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{}}
-% \addtocontents{toc}{\protect\setlength{\protect\cftchapnumwidth}{1cm}}
-%
-% \chapter{Đặc tả các use case khác}
-% % Đặc tả các use case không đủ chỗ trong Chương 1.
-%
-% \chapter{Mã nguồn chương trình}
-% % Ví dụ chèn mã: \lstinputlisting[language=Solidity,caption={...}]{contracts/contracts/CarbonCreditNFT.sol}
+% Viết nháp 30/11/2026: nội dung trong PhuLuc.tex (A. Đặc tả các use case khác, B. Mã nguồn và cách chạy).
+\clearpage
+\chapter*{Phụ lục}
+\addcontentsline{toc}{chapter}{PHỤ LỤC}
+\appendix
+\titleformat{\chapter}[block]{\centering\normalsize\bfseries}{\thechapter.}{0.5em}{\MakeUppercase}
+\renewcommand{\chaptermark}[1]{\markboth{PHỤ LỤC \thechapter.\ #1}{}}
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{}}
+\addtocontents{toc}{\protect\setlength{\protect\cftchapnumwidth}{1cm}}
+\input{PhuLuc}
 
 % ================= CHỈ MỤC =================
 % Hướng dẫn của Khoa có mục "Chỉ mục"; mẫu SoICT không có. Giữ ở cuối quyển.

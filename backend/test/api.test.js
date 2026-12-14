@@ -62,7 +62,7 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
   const vvb = wallet();
   const buyer = wallet();
   const POOL = ethers.Wallet.createRandom().address;
-  let ownerToken, vvbToken, buyerToken, projectId, requestId, mint;
+  let ownerToken, vvbToken, buyerToken, adminToken, projectId, requestId, mint;
   let logIndex = 0;
   const meta = () => ({
     txHash: ethers.hexlify(ethers.randomBytes(32)),
@@ -77,7 +77,7 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
     ownerToken = await login(ctx.api, owner, { role: "PROJECT_OWNER" });
     buyerToken = await login(ctx.api, buyer, { role: "BUYER", organization: "Cong ty B" });
     await login(ctx.api, vvb, { role: "BUYER" });
-    const adminToken = await login(ctx.api, admin);
+    adminToken = await login(ctx.api, admin);
     await ctx.api
       .patch(`/api/users/${vvb.address}/role`)
       .set("Authorization", `Bearer ${adminToken}`)
@@ -138,6 +138,21 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
       { to: owner.address.toLowerCase(), projectId: "VN-REDD-0001", serialFrom: 1, quantity: 1000 }
     );
     assert.equal(mint.documentHash, vHash);
+    // Cơ quan quản lý (người ký mintBatch) đọc lại tham số mint và tên VVB từ yêu cầu đã duyệt
+    const forAdmin = await ctx.api
+      .get(`/api/issuance-requests/${requestId}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .expect(200);
+    const { uri: _u1, ...adminMint } = forAdmin.body.mint;
+    const { uri: _u2, ...vvbMint } = mint;
+    assert.deepEqual(adminMint, vvbMint);
+    assert.match(forAdmin.body.mint.uri, new RegExp(`/api/metadata/requests/${requestId}$`));
+    assert.equal(forAdmin.body.verification_body, "VVB A");
+    const approved = await ctx.api
+      .get("/api/issuance-requests?status=APPROVED")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .expect(200);
+    assert.equal(approved.body.length, 1);
     // Duyệt lần hai bị chặn
     await ctx.api
       .post(`/api/issuance-requests/${requestId}/approve`)
@@ -172,7 +187,7 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
       {
         tokenId: 1n,
         to: owner.address,
-        verifier: vvb.address,
+        issuer: admin.address,
         projectId: "VN-REDD-0001",
         vintage: 2025n,
         serialFrom: 1n,
@@ -291,5 +306,56 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
     const doc = await ctx.api.get(`/api/documents/${mint.documentHash}`).expect(200);
     assert.equal(doc.body.file_name, "verification-2025.pdf");
     assert.equal(ethers.keccak256(Buffer.from("bao cao tham dinh 2025")), mint.documentHash);
+  });
+
+  test("API-17: chủ dự án sửa thông tin dự án; người khác không sửa được, chủ dự án không tự đổi trạng thái", async () => {
+    const r = await ctx.api
+      .patch(`/api/projects/${projectId}`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ project_name: "Bảo vệ rừng Tây Nguyên (giai đoạn 2)", methodology: "VM0048" })
+      .expect(200);
+    assert.equal(r.body.project_name, "Bảo vệ rừng Tây Nguyên (giai đoạn 2)");
+    assert.equal(r.body.methodology, "VM0048");
+    assert.equal(r.body.project_id, "VN-REDD-0001");
+    await ctx.api
+      .patch(`/api/projects/${projectId}`)
+      .set("Authorization", `Bearer ${buyerToken}`)
+      .send({ project_name: "x" })
+      .expect(403);
+    await ctx.api
+      .patch(`/api/projects/${projectId}`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ project_status: "Registered" })
+      .expect(403);
+  });
+
+  test("API-18: chủ dự án gắn hồ sơ PDD với dự án, ghi bảng validations và xuất được theo CAD Trust", async () => {
+    await ctx.api
+      .post(`/api/projects/${projectId}/validations`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ document_hash: ethers.ZeroHash, validation_body: "VVB A" })
+      .expect(400);
+    const pdd = await upload(ctx.api, ownerToken, "pdd.pdf", "ho so thiet ke du an");
+    await ctx.api
+      .post(`/api/projects/${projectId}/validations`)
+      .set("Authorization", `Bearer ${buyerToken}`)
+      .send({ document_hash: pdd, validation_body: "VVB A" })
+      .expect(403);
+    const r = await ctx.api
+      .post(`/api/projects/${projectId}/validations`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ document_hash: pdd, validation_body: "VVB A", validation_date: "2025-03-15" })
+      .expect(201);
+    assert.equal(r.body.document_hash, pdd);
+    await ctx.api
+      .post(`/api/projects/${projectId}/validations`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ document_hash: pdd, validation_body: "VVB A" })
+      .expect(409);
+    const detail = await ctx.api.get(`/api/projects/${projectId}`).expect(200);
+    assert.equal(detail.body.validations.length, 1);
+    const cad = await ctx.api.get(`/api/cadtrust/projects/${projectId}`).expect(200);
+    assert.equal(cad.body.validations[0].validationBody, "VVB A");
+    assert.equal(cad.body.validations[0].documentHash, pdd);
   });
 });

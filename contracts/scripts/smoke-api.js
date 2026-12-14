@@ -1,6 +1,6 @@
 // Kiểm thử khói toàn hệ thống đang chạy: Hardhat node + backend (đã deploy và export).
 // Đóng vai 4 người dùng (dùng các tài khoản Hardhat), gọi API REST và ký giao dịch như frontend:
-// đăng nhập ví -> đăng ký dự án -> gửi yêu cầu -> VVB duyệt + mint -> nạp pool -> bán -> hủy
+// đăng nhập ví -> đăng ký dự án -> gửi yêu cầu -> VVB duyệt -> cơ quan quản lý mint -> nạp pool -> bán -> hủy
 // -> chờ bộ đồng bộ -> kiểm tra dữ liệu off-chain.
 // Dùng: npx hardhat run scripts/smoke-api.js --network localhost   (API_URL mặc định http://localhost:4000/api)
 const assert = require("assert/strict");
@@ -47,14 +47,12 @@ async function main() {
   const pool = await ethers.getContractAt("CarbonPool", deployment.CarbonPool);
   const projectCode = `VN-SMOKE-${Date.now() % 100000}`;
 
-  console.log("1. Đăng nhập bằng ví, ADMIN cấp vai trò VERIFIER (off-chain + on-chain)");
+  console.log("1. Đăng nhập bằng ví, ADMIN cấp vai trò VERIFIER (chỉ off-chain; VVB không có quyền on-chain)");
   const adminT = await login(admin);
   const ownerT = await login(owner, { role: "PROJECT_OWNER", organization: "Cong ty Rung Xanh" });
   const buyerT = await login(buyer, { role: "BUYER", organization: "Cong ty B" });
   await login(vvb, { role: "BUYER" });
   await call(`/users/${vvb.address}/role`, { token: adminT, method: "PATCH", body: { role: "VERIFIER" } });
-  if (!(await nft.hasRole(await nft.VERIFIER_ROLE(), vvb.address)))
-    await (await nft.connect(admin).grantRole(await nft.VERIFIER_ROLE(), vvb.address)).wait();
   const vvbT = await login(vvb);
 
   console.log("2. Chủ dự án đăng ký dự án và gửi yêu cầu cấp 1000 tCO2e");
@@ -70,15 +68,20 @@ async function main() {
     body: { project_id: project.id, vintage_year: 2025, quantity: 1000, monitoring_doc_hash: mr },
   });
 
-  console.log("3. VVB duyệt, nhận tham số mint và ký giao dịch mintBatch");
+  console.log("3. VVB duyệt; cơ quan quản lý (ISSUER_ROLE) lấy tham số mint và ký giao dịch mintBatch");
   const vr = await upload(vvbT, "verification.pdf", `tham dinh ${projectCode}`);
-  const { mint: m } = await call(`/issuance-requests/${req.id}/approve`, {
+  await call(`/issuance-requests/${req.id}/approve`, {
     token: vvbT,
     method: "POST",
     body: { verification_doc_hash: vr, verification_body: "VVB A" },
   });
+  const { mint: m } = await call(`/issuance-requests/${req.id}`, { token: adminT });
+  await assert.rejects(
+    nft.connect(vvb).mintBatch(m.to, m.projectId, m.vintage, m.serialFrom, m.quantity, m.documentHash, m.uri),
+    /AccessControlUnauthorizedAccount/
+  );
   const rc = await (
-    await nft.connect(vvb).mintBatch(m.to, m.projectId, m.vintage, m.serialFrom, m.quantity, m.documentHash, m.uri)
+    await nft.connect(admin).mintBatch(m.to, m.projectId, m.vintage, m.serialFrom, m.quantity, m.documentHash, m.uri)
   ).wait();
   const tokenId = nft.interface.parseLog(rc.logs.find((l) => l.fragment?.name === "CreditMinted") || rc.logs[1]).args.tokenId;
 
@@ -108,7 +111,7 @@ async function main() {
 
   console.log("5. Thử phát hành kép qua hợp đồng (dùng lại báo cáo thẩm định)");
   await assert.rejects(
-    nft.connect(vvb).mintBatch(owner.address, `${projectCode}-B`, 2025, 1, 10, m.documentHash, ""),
+    nft.connect(admin).mintBatch(owner.address, `${projectCode}-B`, 2025, 1, 10, m.documentHash, ""),
     /DocumentAlreadyUsed/
   );
 

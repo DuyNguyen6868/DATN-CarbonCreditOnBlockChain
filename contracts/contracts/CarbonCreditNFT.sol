@@ -8,7 +8,7 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 /**
  * @title CarbonCreditNFT
- * @notice Mỗi NFT (ERC-721) đại diện cho một lô tín chỉ carbon (Unit theo CAD Trust V2.0):
+ * @notice Mỗi NFT (ERC-721) đại diện cho một lô tín chỉ các-bon (Unit theo CAD Trust V2.0):
  *         một dãy số sê-ri liên tục của một dự án trong một năm giảm phát thải (vintage).
  *         1 sê-ri = 1 tCO2e.
  *
@@ -20,8 +20,9 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
  *      đã hủy và người thụ hưởng, ai cũng tra cứu được.
  */
 contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
-    /// @notice Tổ chức thẩm định độc lập (VVB): được phép phát hành (mint) lô tín chỉ.
-    bytes32 public constant VERIFIER_ROLE = keccak256("VERIFIER_ROLE");
+    /// @notice Cơ quan quản lý (mỗi tỉnh/đơn vị một ví): được phép phát hành (mint) lô tín chỉ.
+    ///         VVB chỉ thẩm định, phê duyệt off-chain nên không có vai trò on-chain.
+    bytes32 public constant ISSUER_ROLE = keccak256("ISSUER_ROLE");
     /// @notice Hợp đồng trung gian (pool) được hủy tín chỉ thay mặt người dùng.
     bytes32 public constant RETIREMENT_AGENT_ROLE = keccak256("RETIREMENT_AGENT_ROLE");
 
@@ -32,7 +33,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
         uint256 quantity; // tổng số tCO2e của lô khi cấp
         uint256 retired; // số tCO2e đã hủy (luôn hủy từ đầu dãy sê-ri còn lại)
         bytes32 documentHash; // keccak256 của báo cáo thẩm định lưu off-chain
-        address verifier; // VVB đã mint
+        address issuer; // ví cơ quan quản lý đã mint
         uint64 issuedAt;
     }
 
@@ -59,7 +60,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     event CreditMinted(
         uint256 indexed tokenId,
         address indexed to,
-        address indexed verifier,
+        address indexed issuer,
         string projectId,
         uint16 vintage,
         uint256 serialFrom,
@@ -96,7 +97,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     // ------------------------------------------------------------------
 
     /**
-     * @notice VVB phát hành một lô tín chỉ sau khi đã thẩm định hồ sơ off-chain.
+     * @notice Cơ quan quản lý phát hành một lô tín chỉ sau khi VVB đã thẩm định, phê duyệt hồ sơ off-chain.
      * @param to Ví của chủ dự án nhận lô tín chỉ.
      * @param serialFrom Sê-ri đầu của lô; dãy cấp ra là [serialFrom, serialFrom + quantity - 1].
      * @param uri URI tệp metadata JSON (IPFS hoặc HTTP).
@@ -109,7 +110,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
         uint256 quantity,
         bytes32 documentHash,
         string calldata uri
-    ) external onlyRole(VERIFIER_ROLE) whenNotPaused returns (uint256 tokenId) {
+    ) external onlyRole(ISSUER_ROLE) whenNotPaused returns (uint256 tokenId) {
         if (quantity == 0) revert InvalidQuantity();
         if (documentUsed[documentHash]) revert DocumentAlreadyUsed(documentHash);
 
@@ -128,7 +129,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
             quantity: quantity,
             retired: 0,
             documentHash: documentHash,
-            verifier: msg.sender,
+            issuer: msg.sender,
             issuedAt: uint64(block.timestamp)
         });
 
@@ -144,7 +145,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
         emit CreditMinted(
             tokenId,
             to,
-            b.verifier,
+            b.issuer,
             b.projectId,
             b.vintage,
             b.serialFrom,

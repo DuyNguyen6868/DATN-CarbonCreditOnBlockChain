@@ -9,34 +9,34 @@ const docHash = (s) => ethers.keccak256(ethers.toUtf8Bytes(s));
 const URI = "ipfs://bafy-demo/metadata.json";
 
 async function deployFixture() {
-  const [admin, verifier, owner, buyer, other] = await ethers.getSigners();
+  const [admin, issuer, owner, buyer, other] = await ethers.getSigners();
   const NFT = await ethers.getContractFactory("CarbonCreditNFT");
   const nft = await NFT.deploy(admin.address);
   const Pool = await ethers.getContractFactory("CarbonPool");
   const pool = await Pool.deploy(await nft.getAddress());
 
-  await nft.connect(admin).grantRole(await nft.VERIFIER_ROLE(), verifier.address);
+  await nft.connect(admin).grantRole(await nft.ISSUER_ROLE(), issuer.address);
   await nft.connect(admin).grantRole(await nft.RETIREMENT_AGENT_ROLE(), await pool.getAddress());
-  return { nft, pool, admin, verifier, owner, buyer, other };
+  return { nft, pool, admin, issuer, owner, buyer, other };
 }
 
 async function mintedFixture() {
   const ctx = await deployFixture();
   // Lô #1: sê-ri 1..1000 của dự án VN-REDD-0001, vintage 2025
   await ctx.nft
-    .connect(ctx.verifier)
+    .connect(ctx.issuer)
     .mintBatch(ctx.owner.address, PROJECT, VINTAGE, 1, 1000, docHash("report-1"), URI);
   return ctx;
 }
 
 describe("CarbonCreditNFT – phát hành (Minting)", function () {
-  it("TC-01: VVB mint lô tín chỉ, lưu đúng thông tin và phát sự kiện CreditMinted", async function () {
-    const { nft, verifier, owner } = await loadFixture(deployFixture);
+  it("TC-01: cơ quan quản lý (ISSUER_ROLE) mint lô tín chỉ, lưu đúng thông tin và phát sự kiện CreditMinted", async function () {
+    const { nft, issuer, owner } = await loadFixture(deployFixture);
     await expect(
-      nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 1, 1000, docHash("report-1"), URI)
+      nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 1, 1000, docHash("report-1"), URI)
     )
       .to.emit(nft, "CreditMinted")
-      .withArgs(1, owner.address, verifier.address, PROJECT, VINTAGE, 1, 1000, 1000, docHash("report-1"));
+      .withArgs(1, owner.address, issuer.address, PROJECT, VINTAGE, 1, 1000, 1000, docHash("report-1"));
 
     expect(await nft.ownerOf(1)).to.equal(owner.address);
     expect(await nft.tokenURI(1)).to.equal(URI);
@@ -48,44 +48,52 @@ describe("CarbonCreditNFT – phát hành (Minting)", function () {
     expect(await nft.totalBatches()).to.equal(1n);
   });
 
-  it("TC-02: tài khoản không có VERIFIER_ROLE không mint được", async function () {
-    const { nft, owner, other } = await loadFixture(deployFixture);
+  it("TC-02: tài khoản không có ISSUER_ROLE (kể cả ví VVB, ví bị thu hồi quyền) không mint được", async function () {
+    const { nft, admin, issuer, owner, other } = await loadFixture(deployFixture);
     await expect(
       nft.connect(other).mintBatch(owner.address, PROJECT, VINTAGE, 1, 10, docHash("x"), URI)
+    ).to.be.revertedWithCustomError(nft, "AccessControlUnauthorizedAccount");
+    // Chỉ DEFAULT_ADMIN_ROLE cấp được ISSUER_ROLE
+    await expect(
+      nft.connect(issuer).grantRole(await nft.ISSUER_ROLE(), other.address)
+    ).to.be.revertedWithCustomError(nft, "AccessControlUnauthorizedAccount");
+    await nft.connect(admin).revokeRole(await nft.ISSUER_ROLE(), issuer.address);
+    await expect(
+      nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 1, 10, docHash("x"), URI)
     ).to.be.revertedWithCustomError(nft, "AccessControlUnauthorizedAccount");
   });
 
   it("TC-03 (phát hành kép): chặn dãy sê-ri chồng lấn trong cùng dự án và vintage", async function () {
-    const { nft, verifier, owner } = await loadFixture(mintedFixture);
+    const { nft, issuer, owner } = await loadFixture(mintedFixture);
     await expect(
-      nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 500, 100, docHash("report-2"), URI)
+      nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 500, 100, docHash("report-2"), URI)
     )
       .to.be.revertedWithCustomError(nft, "SerialOverlap")
       .withArgs(500, 1001);
   });
 
   it("TC-04: cho phép lô kế tiếp không chồng lấn, và cùng dãy sê-ri ở vintage khác", async function () {
-    const { nft, verifier, owner } = await loadFixture(mintedFixture);
-    await nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 1001, 500, docHash("report-2"), URI);
-    await nft.connect(verifier).mintBatch(owner.address, PROJECT, 2026, 1, 500, docHash("report-3"), URI);
+    const { nft, issuer, owner } = await loadFixture(mintedFixture);
+    await nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 1001, 500, docHash("report-2"), URI);
+    await nft.connect(issuer).mintBatch(owner.address, PROJECT, 2026, 1, 500, docHash("report-3"), URI);
     expect(await nft.totalBatches()).to.equal(3n);
     expect(await nft.nextAvailableSerial(await nft.seriesKey(PROJECT, VINTAGE))).to.equal(1501n);
   });
 
   it("TC-05 (phát hành kép): chặn dùng lại cùng một báo cáo thẩm định", async function () {
-    const { nft, verifier, owner } = await loadFixture(mintedFixture);
+    const { nft, issuer, owner } = await loadFixture(mintedFixture);
     await expect(
-      nft.connect(verifier).mintBatch(owner.address, "VN-OTHER", VINTAGE, 1, 100, docHash("report-1"), URI)
+      nft.connect(issuer).mintBatch(owner.address, "VN-OTHER", VINTAGE, 1, 100, docHash("report-1"), URI)
     ).to.be.revertedWithCustomError(nft, "DocumentAlreadyUsed");
   });
 
   it("TC-06: từ chối số lượng 0 và sê-ri 0", async function () {
-    const { nft, verifier, owner } = await loadFixture(deployFixture);
+    const { nft, issuer, owner } = await loadFixture(deployFixture);
     await expect(
-      nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 1, 0, docHash("a"), URI)
+      nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 1, 0, docHash("a"), URI)
     ).to.be.revertedWithCustomError(nft, "InvalidQuantity");
     await expect(
-      nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 0, 10, docHash("b"), URI)
+      nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 0, 10, docHash("b"), URI)
     ).to.be.revertedWithCustomError(nft, "SerialOverlap");
   });
 });
@@ -166,14 +174,14 @@ describe("CarbonCreditNFT – chuyển nhượng và hủy (Retirement)", functi
   });
 
   it("TC-14: cơ quan quản lý tạm dừng thì chặn mint, chuyển nhượng và hủy", async function () {
-    const { nft, admin, verifier, owner, buyer, other } = await loadFixture(mintedFixture);
+    const { nft, admin, issuer, owner, buyer, other } = await loadFixture(mintedFixture);
     await expect(nft.connect(other).pause()).to.be.revertedWithCustomError(
       nft,
       "AccessControlUnauthorizedAccount"
     );
     await nft.connect(admin).pause();
     await expect(
-      nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 2000, 1, docHash("p"), URI)
+      nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 2000, 1, docHash("p"), URI)
     ).to.be.revertedWithCustomError(nft, "EnforcedPause");
     await expect(
       nft.connect(owner).transferFrom(owner.address, buyer.address, 1)
@@ -250,8 +258,8 @@ describe("CarbonPool – giao dịch từng phần (ERC-20)", function () {
   });
 
   it("TC-21: bất biến totalSupply = tổng phần còn lại của các lô trong pool", async function () {
-    const { nft, pool, verifier, owner, buyer } = await loadFixture(pooledFixture);
-    await nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 1001, 300, docHash("r2"), URI);
+    const { nft, pool, issuer, owner, buyer } = await loadFixture(pooledFixture);
+    await nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 1001, 300, docHash("r2"), URI);
     await nft.connect(owner).approve(await pool.getAddress(), 2);
     await pool.connect(owner).deposit(2);
     await pool.connect(owner).transfer(buyer.address, 500);
@@ -295,8 +303,8 @@ describe("CarbonPool – giao dịch từng phần (ERC-20)", function () {
   });
 
   it("TC-25: hủy từ pool quá phần còn lại của lô bị từ chối, số dư không đổi", async function () {
-    const { nft, pool, verifier, owner } = await loadFixture(pooledFixture);
-    await nft.connect(verifier).mintBatch(owner.address, PROJECT, VINTAGE, 1001, 50, docHash("r2"), URI);
+    const { nft, pool, issuer, owner } = await loadFixture(pooledFixture);
+    await nft.connect(issuer).mintBatch(owner.address, PROJECT, VINTAGE, 1001, 50, docHash("r2"), URI);
     await nft.connect(owner).approve(await pool.getAddress(), 2);
     await pool.connect(owner).deposit(2);
     await expect(pool.connect(owner).retire(2, 51, "A", "")).to.be.revertedWithCustomError(

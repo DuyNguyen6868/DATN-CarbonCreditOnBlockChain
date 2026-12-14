@@ -7,3 +7,6 @@ typechain-types/
 .env
 gas-report.txt
 deployments/localhost.json
+
+# Khóa ví thử nghiệm do scripts/sample-sepolia.js tạo
+deployments/sample-wallets.*.json
