@@ -8,7 +8,7 @@ Cập nhật: 1/12/2026. Trong VS Code, mở tệp này rồi nhấn `Ctrl+Shift
 |---|---|
 | Slide báo cáo tiến độ đến Chương 3 (16 trang, 1/12/2026) | https://claude.ai/artifact/HdYCh4o4nD1b5SWy5QxsdT |
 | Giải thích từng slide báo cáo tiến độ (lời nói, chỗ khó, câu hỏi thầy có thể hỏi) | [Giai_thich_slide_tien_do.md](Giai_thich_slide_tien_do.md) |
-| Báo cáo PDF mới nhất (126 trang, dựng 30/11/2026) | [main.pdf](main.pdf) · mở bằng trình đọc PDF: [file:///D:/52, ĐATN/…/main.pdf](<file:///D:/52, ĐATN/DATN-CarbonCreditOnBlockChain/main.pdf>) |
+| Báo cáo PDF mới nhất (102 trang, 4 chương = 80 trang, dựng 15/12/2026) | [main.pdf](main.pdf) · mở bằng trình đọc PDF: [file:///D:/52, ĐATN/…/main.pdf](<file:///D:/52, ĐATN/DATN-CarbonCreditOnBlockChain/main.pdf>) |
 | Ôn phản biện (câu hỏi, đáp án, bảng theo dõi) | [On_tap_phan_bien.md](On_tap_phan_bien.md) |
 | Hợp đồng trên Sepolia (Etherscan) | [CarbonCreditNFT](https://sepolia.etherscan.io/address/0xe334873023AEd8E84E725Db27B0eEf1b928b617C#code) · [CarbonPool](https://sepolia.etherscan.io/address/0x5867bcdb5f2593c529910C992636167A08162D70#code) |
 | Kho GitHub | https://github.com/DuyNguyen6868/DATN-CarbonCreditOnBlockChain |
