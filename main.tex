@@ -18,13 +18,6 @@
 % có trường urldongrieng = {yes} (xem format.url trong IEEEtran-hust.bst).
 \newcommand{\urldongrieng}[1]{\hfil\break{\def\UrlBreaks{\do\/}\def\UrlBigBreaks{}\parbox[t]{\linewidth}{\raggedright\url{#1}\strut}}}
 
-% [TẠM ẨN 15/12/2026] Chương 5, 6 đang để trong chú thích (xem chỗ \input{Chap5} bên dưới). Hai nhãn tạm sau giữ
-% cho các chỗ nhắc Chương 5, 6 ở Chương 1, 3, 4 và phụ lục in đúng số chương; xóa khi bật lại hai chương.
-\makeatletter
-\newlabel{chap:giaiphap}{{5}{}{Giải pháp và đóng góp}{Doc-Start}{}}
-\newlabel{chap:ketluan}{{6}{}{Kết luận và hướng phát triển}{Doc-Start}{}}
-\makeatother
-
 \begin{document}
 \bstctlcite{BSTcontrol}   % in đầy đủ tên tác giả lặp lại trong TLTK (không dùng "——"), xem References.bib
 
@@ -259,15 +252,12 @@ Vintage         & Năm xảy ra lượng giảm phát thải ghi trên tín ch�
 % Chương 5 = mẫu SoICT chương 5 "Các giải pháp và đóng góp nổi bật" (tối thiểu 5 trang;
 % nếu ngắn hơn thì gộp vào chương kết luận).
 % Viết nháp 30/11/2026.
-% [TẠM ẨN 15/12/2026] Báo cáo tiến độ đợt 2 chỉ cần đến Chương 4 nên Chương 5, 6 tạm để trong chú thích
-% (nội dung Chap5.tex, Chap6.tex giữ nguyên). Khi bật lại: bỏ dấu % ở hai dòng \input và xóa hai nhãn tạm
-% chap:giaiphap, chap:ketluan ở cuối phần khai báo (ngay trước \begin{document}). Hai nhãn tạm này giữ cho các chỗ nhắc "Chương 5", "Chương 6" ở Chương 1, 3, 4 và
-% phụ lục vẫn in đúng số chương dự kiến thay vì "??".
-% \input{Chap5}
+% Tạm ẩn 15/12/2026 cho báo cáo tiến độ đợt 2, bật lại 21/12/2026.
+\input{Chap5}
 
 % Chương 6 = mẫu SoICT chương 6 "Kết luận và hướng phát triển".
 % Viết nháp 30/11/2026.
-% \input{Chap6}
+\input{Chap6}
 
 % ================= TÀI LIỆU THAM KHẢO (kiểu IEEE) =================
 % Mẫu SoICT: chỉ tài liệu được trích dẫn mới xuất hiện; không dùng bài giảng, Wikipedia, trang web

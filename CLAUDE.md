@@ -37,8 +37,8 @@ Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm tron
 | 2. Phân tích hệ thống (`chap:phantich`) | `Chap2.tex` | `figures_chap2.tex` | Bản nháp 17/11, bổ sung 25/11 và 15/12/2026 (sơ đồ phân cấp chức năng, luồng dữ liệu, thực thể liên kết, dữ liệu quan hệ), đang `\input` |
 | 3. Thiết kế hệ thống (`chap:thietke`) | `Chap3.tex` | `figures_chap3.tex` | Bản nháp 17/11, bổ sung 25/11/2026, đang `\input` |
 | 4. Công nghệ, xây dựng và kiểm thử (`chap:congnghe`, `chap:xaydung`) | `Chap4.tex` | `figures_chap4.tex`, `figures_chap5.tex` | Bản nháp 30/11/2026, đang `\input`; có 7 ảnh chụp giao diện (mạng cục bộ) |
-| 5. Giải pháp và đóng góp (`chap:giaiphap`) | `Chap5.tex` | cuối `figures_chap5.tex` | Bản nháp 30/11/2026; TẠM ẨN từ 15/12 (báo cáo tiến độ đợt 2 chỉ đến Chương 4) |
-| 6. Kết luận và hướng phát triển (`chap:ketluan`) | `Chap6.tex` | bảng viết trực tiếp trong chương | Bản nháp 30/11/2026; TẠM ẨN từ 15/12 cùng Chương 5 |
+| 5. Giải pháp và đóng góp (`chap:giaiphap`) | `Chap5.tex` | cuối `figures_chap5.tex` | Bản nháp 30/11/2026; ẩn 15/12, bật lại 21/12 |
+| 6. Kết luận và hướng phát triển (`chap:ketluan`) | `Chap6.tex` | bảng viết trực tiếp trong chương | Bản nháp 30/11/2026; ẩn 15/12, bật lại 21/12 |
 | Lời cảm ơn, tóm tắt | `main.tex` | — | Đã bỏ 15/12/2026 theo yêu cầu (`[VIẾT SAU]`, sinh viên tự viết; bản nháp cũ ở `backup/2026-12-15_truoc-rut-gon/main.tex`) |
 | Phụ lục A, B | `PhuLuc.tex` | — | Bản nháp 30/11/2026 (đặc tả UC03, UC04, UC05, UC08, UC10; mã nguồn, cách chạy) |
 
@@ -300,6 +300,11 @@ trùng macro. Nội dung từng chương:
     (`fig:ui-vi-duan`), `fig:ui-lookup` + `fig:ui-certificate` (`fig:ui-tracuu`); dashboard thu còn 0,6. Rút gọn các đoạn
     tài khoản/gas, Sepolia, Solidity, OpenZeppelin, Hardhat, ERC-20/721 và đoạn so sánh mã với thiết kế.
   - Chương 2, 3 không đổi.
+- 21/12/2026: theo yêu cầu "hoàn tác tất cả các chương đã ẩn" (sinh viên bắt đầu đọc và viết lại bằng lời của mình).
+  `main.tex`: bỏ dấu % ở `\input{Chap5}`, `\input{Chap6}`, xóa hai nhãn tạm `chap:giaiphap`, `chap:ketluan`. `Chap6.tex`:
+  câu cuối đoạn kiểm thử không còn `\autoref{tab:ks-khathi}` (bảng đã bỏ), thêm `[VIẾT SAU]`. Lời cảm ơn và tóm tắt vẫn
+  để sinh viên tự viết (không khôi phục bản nháp). Bản dựng MiKTeX: 116 trang, 0 lỗi, không còn tham chiếu treo
+  (Chương 1: 1, 2: 21, 3: 42, 4: 61, 5: 81, 6: 91, tài liệu tham khảo 95, phụ lục 100, chỉ mục 106).
 
 - 26/12/2026: tài liệu [1] (`lseg2024yir`): link vẫn mở được (PDF 5 trang, số liệu 881 tỷ EUR, 12,5 tỷ tấn khớp), nhưng địa
   chỉ bị ngắt hai dòng trong PDF. Thêm trường `.bib` `urldongrieng = {yes}` (`IEEEtran-hust.bst`) và macro
@@ -320,8 +325,7 @@ trùng macro. Nội dung từng chương:
 - Chương 1 (14/12): tìm nguồn cho bước thanh toán ngoài Verra Registry và chính sách token hóa cuối cùng của Verra;
   Chương 6 thêm hạn chế quyền riêng tư địa chỉ ví và mất khóa riêng của người dùng.
 - Mã (tùy chọn): biểu mẫu chuyển nguyên lô NFT ở /wallet; hàm cứu NFT gửi vào pool bằng transferFrom.
-- Bật lại Chương 5, 6 sau báo cáo tiến độ đợt 2 (xem chú thích `[TẠM ẨN]` trong main.tex); khi đó cắt bớt khoảng
-  4–5 trang để giữ tổng khoảng 120 trang.
+- (Xong 21/12) Đã bật lại Chương 5, 6; tổng 116 trang nên chưa cần cắt thêm.
 - Sinh viên đọc lại các đoạn và bốn sơ đồ mới của Chương 2 (15/12).
 - (15/12) Đã commit 05e92e2 trên nhánh `bao-cao-tien-do-dot-2-2026-12-15` và push lên origin (không gồm `.claude/`).
   Sau đó hợp nhất (fast-forward) vào `main` và push `main` lên origin; nhánh cũ `bao-cao-chuong-2-3-2026-11-25` đã nằm

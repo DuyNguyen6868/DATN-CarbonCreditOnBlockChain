@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hardhat-node",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "contracts", "run", "node"],
+      "port": 8545
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "cwd": "backend",
+      "env": {
+        "DATABASE_URL": "memory",
+        "RPC_URL": "http://127.0.0.1:8545",
+        "INDEXER_INTERVAL_MS": "1000",
+        "ADMIN_ADDRESSES": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+      },
+      "port": 4000,
+      "autoPort": false
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "env": { "NEXT_PUBLIC_EXPLORER": "" },
+      "port": 3000
+    }
+  ]
+}
