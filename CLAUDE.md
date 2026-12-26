@@ -1,7 +1,7 @@
 # CLAUDE.md — Nhật ký và hướng dẫn làm việc cho ĐATN
 
 Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm trong repo, để mỗi phiên làm việc mới
-(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 15/12/2026.
+(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 26/12/2026.
 
 ## 1. Đề tài
 
@@ -300,6 +300,10 @@ trùng macro. Nội dung từng chương:
     (`fig:ui-vi-duan`), `fig:ui-lookup` + `fig:ui-certificate` (`fig:ui-tracuu`); dashboard thu còn 0,6. Rút gọn các đoạn
     tài khoản/gas, Sepolia, Solidity, OpenZeppelin, Hardhat, ERC-20/721 và đoạn so sánh mã với thiết kế.
   - Chương 2, 3 không đổi.
+
+- 26/12/2026: tài liệu [1] (`lseg2024yir`): link vẫn mở được (PDF 5 trang, số liệu 881 tỷ EUR, 12,5 tỷ tấn khớp), nhưng địa
+  chỉ bị ngắt hai dòng trong PDF. Thêm trường `.bib` `urlmotdong = {yes}` (`IEEEtran-hust.bst`) và macro `\urlmotdong`
+  (`main.tex`) để in URL trọn trên một dòng riêng, cỡ 9,5 pt. Dựng lại: 102 trang, 0 lỗi, số trang các chương không đổi.
 
 ## 6. Việc còn mở
 

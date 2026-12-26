@@ -14,6 +14,9 @@
 \usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}   % luôn nạp sau cùng
 % Cho phép ngắt dòng URL dài trong danh mục tài liệu tham khảo tại dấu gạch nối, dấu chấm
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-\do\.\do\/}
+% In một URL trọn trên một dòng riêng (cỡ 9,5 pt) để chép hoặc bấm không bị đứt; dùng cho mục .bib có
+% trường urlmotdong = {yes} (xem format.url trong IEEEtran-hust.bst). URL dài hơn khoảng 100 ký tự sẽ tràn lề.
+\newcommand{\urlmotdong}[1]{\hfil\break\mbox{\fontsize{9.5}{14}\selectfont\url{#1}}}
 
 % [TẠM ẨN 15/12/2026] Chương 5, 6 đang để trong chú thích (xem chỗ \input{Chap5} bên dưới). Hai nhãn tạm sau giữ
 % cho các chỗ nhắc Chương 5, 6 ở Chương 1, 3, 4 và phụ lục in đúng số chương; xóa khi bật lại hai chương.
