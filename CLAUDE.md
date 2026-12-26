@@ -311,6 +311,12 @@ trùng macro. Nội dung từng chương:
   `\urldongrieng` (`main.tex`) để URL bắt đầu ở đầu dòng riêng. Giữ cỡ chữ 12 pt theo yêu cầu của sinh viên (không thu
   nhỏ còn 9,5 pt), nên URL này vẫn ngắt một lần sau `reports/`; cả hai dòng đều bấm được tới link đầy đủ. Dựng lại:
   102 trang, 0 lỗi, số trang các chương không đổi.
+- 26/12/2026: đối chiếu trích dẫn ISO 14064-2, 14064-3 ở Chương 1 với bản xem trước và sửa theo yêu cầu của sinh viên.
+  `Chap1.tex`: phần 3 "quy định yêu cầu cho việc thẩm định, xác minh của bên thẩm định độc lập (VVB)" thay cho "đặt tiêu chí
+  cho VVB" (yêu cầu đối với tổ chức thẩm định thuộc ISO 14065, năng lực thuộc ISO 14066). `figures_chap1.tex`: bước 3 "Giám
+  sát" của `fig:mrv` ghi "theo ISO 14064-2" (mục 6.10). Dựng lại: 116 trang, 0 lỗi, số trang các chương như bản 21/12.
+  PDF tài liệu tham khảo lưu ở `D:\52, ĐATN\TLTK`, đánh số `[n]` theo danh mục trong `main.pdf`; còn thiếu [20], [43].
+  Mục [2] (`foresttrends2024sovcm`): sửa tác giả, tên báo cáo, đơn vị xuất bản theo hướng dẫn trích dẫn in trong báo cáo.
 
 ## 6. Việc còn mở
 
