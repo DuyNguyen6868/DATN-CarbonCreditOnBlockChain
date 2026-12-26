@@ -302,8 +302,10 @@ trùng macro. Nội dung từng chương:
   - Chương 2, 3 không đổi.
 
 - 26/12/2026: tài liệu [1] (`lseg2024yir`): link vẫn mở được (PDF 5 trang, số liệu 881 tỷ EUR, 12,5 tỷ tấn khớp), nhưng địa
-  chỉ bị ngắt hai dòng trong PDF. Thêm trường `.bib` `urlmotdong = {yes}` (`IEEEtran-hust.bst`) và macro `\urlmotdong`
-  (`main.tex`) để in URL trọn trên một dòng riêng, cỡ 9,5 pt. Dựng lại: 102 trang, 0 lỗi, số trang các chương không đổi.
+  chỉ bị ngắt hai dòng trong PDF. Thêm trường `.bib` `urldongrieng = {yes}` (`IEEEtran-hust.bst`) và macro
+  `\urldongrieng` (`main.tex`) để URL bắt đầu ở đầu dòng riêng. Giữ cỡ chữ 12 pt theo yêu cầu của sinh viên (không thu
+  nhỏ còn 9,5 pt), nên URL này vẫn ngắt một lần sau `reports/`; cả hai dòng đều bấm được tới link đầy đủ. Dựng lại:
+  102 trang, 0 lỗi, số trang các chương không đổi.
 
 ## 6. Việc còn mở
 

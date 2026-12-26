@@ -291,7 +291,7 @@ ENTRY
     type
     url
     urldate
-    urlmotdong
+    urldongrieng
     volume
     year
     yearfiled
@@ -1937,9 +1937,9 @@ FUNCTION {format.url}
           { name.url.prefix " " * }
           { format.urldate ". " * name.url.prefix * " " * }
         if$
-        urlmotdong empty$
+        urldongrieng empty$
           { "\url{" * }
-          { "\urlmotdong{" * }
+          { "\urldongrieng{" * }
         if$
         url * "}" *
         punct.no 'this.status.punct :=
