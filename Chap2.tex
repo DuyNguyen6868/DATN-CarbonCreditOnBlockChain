@@ -139,7 +139,7 @@ Nhóm use case phát hành gồm UC06, UC01 và UC02 (\autoref{fig:uc-phathanh})
 \subsection*{Biểu đồ use case phân rã ``Theo dõi dashboard phát thải''}
 \label{subsec:uc-dashboard}
 
-Use case UC10 cho doanh nghiệp mua biết lượng tín chỉ đã hủy có đủ bù phần phát thải vượt hạn ngạch hay chưa (\autoref{fig:uc-dashboard}). Doanh nghiệp khai báo phát thải và hạn ngạch theo năm, khai báo lại thì số liệu mới thay số liệu cũ; bảng bù trừ so phần vượt hạn ngạch với tổng tín chỉ mà ví đã hủy trong năm rồi ghi ``Đã bù đủ hoặc ``Chưa đủ. Số liệu phát thải do doanh nghiệp tự khai báo và mang tính mô phỏng, còn số tín chỉ đã hủy lấy từ chứng nhận hủy nên ai cũng đối chiếu được với dữ liệu on-chain.
+Use case UC10 cho doanh nghiệp mua biết lượng tín chỉ đã hủy có đủ bù phần phát thải vượt hạn ngạch hay chưa (\autoref{fig:uc-dashboard}). Doanh nghiệp khai báo phát thải và hạn ngạch theo năm, khai báo lại thì số liệu mới thay số liệu cũ; bảng bù trừ so phần vượt hạn ngạch với tổng tín chỉ mà ví đã hủy trong năm rồi ghi ``Đã bù đủ'' hoặc ``Chưa đủ''. Số liệu phát thải do doanh nghiệp tự khai báo và mang tính mô phỏng, còn số tín chỉ đã hủy lấy từ chứng nhận hủy nên ai cũng đối chiếu được với dữ liệu on-chain.
 
 \HinhUCDashboard
 
@@ -159,7 +159,7 @@ Use case UC10 cho doanh nghiệp mua biết lượng tín chỉ đã hủy có �
 
 \HinhUCQuanTri
 
-Use case tạm dừng và tiếp tục hợp đồng gọi hai hàm pause và unpause của CarbonCreditNFT; khi tạm dừng, mọi thao tác phát hành, chuyển NFT và hủy tín chỉ, kể cả qua pool, đều bị từ chối, riêng việc chuyển token PCC giữa các ví vẫn diễn ra vì hợp đồng pool không có cơ chế tạm dừng riêng. Hai use case còn lại không cần phân rã: UC04 chỉ gồm một lời gọi API xuất dữ liệu theo cấu trúc CAD Trust V2.0, còn UC12 được đặc tả ở \autoref{tab:dt-uc12}.
+Use case tạm dừng và tiếp tục hợp đồng gọi hai hàm pause và unpause của CarbonCreditNFT; khi tạm dừng, mọi thao tác phát hành, chuyển NFT, hủy tín chỉ và chuyển token PCC đều bị từ chối, vì hợp đồng pool kiểm tra trạng thái tạm dừng của hợp đồng NFT trước mỗi lần chuyển token. Hai use case còn lại không cần phân rã: UC04 chỉ gồm một lời gọi API xuất dữ liệu theo cấu trúc CAD Trust V2.0, còn UC12 được đặc tả ở \autoref{tab:dt-uc12}.
 
 \FloatBarrier
 \subsection*{Quy trình nghiệp vụ}
@@ -207,20 +207,20 @@ Use case UC12 (\autoref{tab:dt-uc12}) thay cho cơ chế tên đăng nhập và 
         \hline
         Luồng sự kiện chính & (1) Người dùng chọn vai trò muốn đăng ký (chủ dự án hoặc doanh nghiệp mua) rồi chọn ``Kết nối MetaMask''.\newline
         (2) MetaMask hỏi quyền kết nối; giao diện lấy địa chỉ ví và kiểm tra mã mạng.\newline
-        (3) Giao diện gửi địa chỉ ví tới backend; backend tạo nonce ngẫu nhiên, thay nonce cũ của ví nếu có, và trả về thông điệp đăng nhập chứa địa chỉ ví và nonce.\newline
+        (3) Giao diện gửi địa chỉ ví tới backend; backend tạo nonce ngẫu nhiên có hạn năm phút và trả về thông điệp đăng nhập chứa tên miền, địa chỉ ví, mã mạng, nonce và thời hạn.\newline
         (4) MetaMask hiển thị thông điệp, và người dùng ký thông điệp.\newline
-        (5) Giao diện gửi địa chỉ ví, chữ ký và vai trò đã chọn tới backend.\newline
-        (6) Backend khôi phục địa chỉ từ chữ ký, so với địa chỉ đã khai, rồi xóa nonce.\newline
+        (5) Giao diện gửi địa chỉ ví, nonce, chữ ký và vai trò đã chọn tới backend.\newline
+        (6) Backend xóa nonce, khôi phục địa chỉ từ chữ ký rồi so với địa chỉ đã khai.\newline
         (7) Nếu ví chưa có tài khoản, backend tạo tài khoản: ví thuộc danh sách quản trị cấu hình sẵn nhận vai trò ADMIN, các ví khác nhận vai trò đã chọn.\newline
-        (8) Backend cấp JWT có hiệu lực tám giờ; giao diện lưu JWT và hiển thị các mục điều hướng theo vai trò. \\
+        (8) Backend mở phiên có hiệu lực hai giờ bằng JWT đặt trong cookie HttpOnly; giao diện hiển thị các mục điều hướng theo vai trò. \\
         \hline
         Luồng thay thế & (2a) Trình duyệt chưa cài MetaMask: giao diện thông báo chưa cài MetaMask.\newline
         (2b) MetaMask ở sai mạng: giao diện yêu cầu người dùng chuyển sang đúng mạng.\newline
         (4a) Người dùng từ chối ký: use case kết thúc, người dùng chưa đăng nhập.\newline
-        (6a) Ví chưa lấy nonce hoặc nonce đã dùng: backend từ chối với mã HTTP 401.\newline
+        (6a) Ví chưa lấy nonce, nonce đã dùng hoặc đã hết hạn: backend từ chối với mã HTTP 401.\newline
         (6b) Chữ ký không khớp với địa chỉ đã khai: backend từ chối với mã HTTP 401.\newline
         (7a) Vai trò tự chọn không phải PROJECT\_OWNER hoặc BUYER: backend từ chối với mã HTTP 400.\newline
-        (8a) Người dùng đổi tài khoản trong MetaMask: giao diện xóa JWT và đăng xuất. \\
+        (8a) Người dùng đổi tài khoản trong MetaMask: giao diện gọi API đăng xuất và backend hủy phiên. \\
         \hline
         Hậu điều kiện & Người dùng có phiên đăng nhập gắn với đúng địa chỉ ví và vai trò; nonce đã bị xóa nên chữ ký vừa dùng không phát lại được \\
         \hline
@@ -447,7 +447,7 @@ Từ các kho dữ liệu ở sơ đồ luồng dữ liệu mức đỉnh, \auto
 \subsection*{Sơ đồ dữ liệu quan hệ}
 \label{subsec:dlquanhe}
 
-\autoref{fig:dl-quanhe} chuyển sơ đồ thực thể liên kết thành lược đồ quan hệ của cơ sở dữ liệu off-chain. Mỗi thực thể trở thành một quan hệ và mỗi liên kết một--nhiều trở thành khóa ngoại ở phía nhiều, chẳng hạn owner\_address của projects tham chiếu wallet\_address của app\_users, còn issuance\_id của units tham chiếu id của issuances; các khóa tự nhiên như mã dự án, mã băm và mã NFT được giữ bằng ràng buộc UNIQUE, còn khóa chính là cột id kiểu SERIAL. Bảy quan hệ nền xám theo các thực thể của CAD Trust V2.0 là projects, project\_locations, stakeholders, validations, verifications, issuances và units, với tên cột đặt theo tên trường của mô hình (unitBlockStart thành unit\_block\_start). Ngoài mười hai quan hệ ứng với mười hai thực thể, lược đồ có thêm ba quan hệ kỹ thuật: auth\_nonces giữ nonce đăng nhập theo địa chỉ ví ngay cả khi ví chưa có tài khoản, còn chain\_events và sync\_state ghi các sự kiện đã xử lý và số khối mà bộ đồng bộ đã đọc. Các liên kết vẽ nét đứt nối qua giá trị chứ không khai báo khóa ngoại, vì yêu cầu cấp trỏ tới hồ sơ bằng mã băm và khối tín chỉ đã hủy trỏ tới chứng nhận bằng certificate\_id do smart contract cấp.
+\autoref{fig:dl-quanhe} chuyển sơ đồ thực thể liên kết thành lược đồ quan hệ của cơ sở dữ liệu off-chain. Mỗi thực thể trở thành một quan hệ và mỗi liên kết một--nhiều trở thành khóa ngoại ở phía nhiều, chẳng hạn owner\_address của projects tham chiếu wallet\_address của app\_users, còn issuance\_id của units tham chiếu id của issuances; các khóa tự nhiên như mã dự án, mã băm và mã NFT được giữ bằng ràng buộc UNIQUE, còn khóa chính của phần lớn quan hệ là cột id kiểu SERIAL. Năm quan hệ không dùng khóa tự sinh này: app\_users lấy địa chỉ ví và auth\_nonces lấy chính nonce làm khóa chính, retirements lấy mã chứng nhận do smart contract cấp, chain\_events dùng khóa ghép (tx\_hash, log\_index), còn sync\_state chỉ có một dòng với id cố định. Bảy quan hệ nền xám theo các thực thể của CAD Trust V2.0 là projects, project\_locations, stakeholders, validations, verifications, issuances và units, với tên cột đặt theo tên trường của mô hình (unitBlockStart thành unit\_block\_start). Ngoài mười hai quan hệ ứng với mười hai thực thể, lược đồ có thêm bốn quan hệ kỹ thuật: auth\_nonces giữ các nonce đăng nhập chưa dùng của mỗi địa chỉ ví ngay cả khi ví chưa có tài khoản, audit\_logs ghi lại ai đã đăng nhập, đổi vai trò, duyệt, từ chối hoặc tải tệp, còn chain\_events và sync\_state ghi các sự kiện đã xử lý và số khối mà bộ đồng bộ đã đọc. Các liên kết vẽ nét đứt nối qua giá trị chứ không khai báo khóa ngoại, vì yêu cầu cấp trỏ tới hồ sơ bằng mã băm và khối tín chỉ đã hủy trỏ tới chứng nhận bằng certificate\_id do smart contract cấp.
 
 \HinhQuanHe
 
@@ -466,4 +466,4 @@ Về chi phí, hệ thống cần giữ chi phí gas của các thao tác chính
 
 % ------------------------------------------------------------
 % Kết chương (Normal, không tiêu đề).
-Qua chương này, tác giả đã chuyển mười nhu cầu chức năng ở Chương~\ref{chap:khaosat} thành mười hai use case của năm tác nhân, trong đó quyền của mỗi tác nhân chia thành vai trò off-chain trong backend và vai trò on-chain trong smart contract, còn đăng nhập bằng chữ ký ví gắn hai loại vai trò đó vào cùng một địa chỉ ví. Sơ đồ phân cấp chức năng chia hệ thống thành sáu nhóm chức năng, và sáu biểu đồ phân rã đã chia các use case mức cao thành những thao tác cụ thể mà mỗi tác nhân thực hiện trên giao diện. Sơ đồ luồng dữ liệu cho thấy mọi thay đổi về lô tín chỉ chỉ đi vào sổ cái blockchain qua giao dịch đã ký, còn sơ đồ thực thể liên kết và sơ đồ dữ liệu quan hệ xác định mười lăm bảng off-chain bám theo CAD Trust V2.0. Biểu đồ hoạt động cho thấy bước ký giao dịch phát hành là ranh giới giữa phần off-chain, nơi các bước chuẩn bị hồ sơ còn có thể quay lại, và phần on-chain, nơi dữ liệu lô tín chỉ và mọi thao tác chuyển nhượng, hủy không thể sửa. Bảy đặc tả use case đã chỉ ra cụ thể điều kiện nào backend kiểm tra để chặn sớm và điều kiện nào smart contract kiểm tra lại để bảo đảm ràng buộc chống tính toán kép, cùng với tên lỗi tương ứng khi giao dịch bị hủy. Chương~\ref{chap:thietke} sẽ dựa trên các use case và yêu cầu phi chức năng này để thiết kế kiến trúc, các lớp, cơ sở dữ liệu và giao diện của hệ thống.
+Qua chương này, tác giả đã chuyển mười nhu cầu chức năng ở Chương~\ref{chap:khaosat} thành mười hai use case của năm tác nhân, trong đó quyền của mỗi tác nhân chia thành vai trò off-chain trong backend và vai trò on-chain trong smart contract, còn đăng nhập bằng chữ ký ví gắn hai loại vai trò đó vào cùng một địa chỉ ví. Sơ đồ phân cấp chức năng chia hệ thống thành sáu nhóm chức năng, và sáu biểu đồ phân rã đã chia các use case mức cao thành những thao tác cụ thể mà mỗi tác nhân thực hiện trên giao diện. Sơ đồ luồng dữ liệu cho thấy mọi thay đổi về lô tín chỉ chỉ đi vào sổ cái blockchain qua giao dịch đã ký, còn sơ đồ thực thể liên kết và sơ đồ dữ liệu quan hệ xác định mười sáu bảng off-chain bám theo CAD Trust V2.0. Biểu đồ hoạt động cho thấy bước ký giao dịch phát hành là ranh giới giữa phần off-chain, nơi các bước chuẩn bị hồ sơ còn có thể quay lại, và phần on-chain, nơi dữ liệu lô tín chỉ và mọi thao tác chuyển nhượng, hủy không thể sửa. Bảy đặc tả use case đã chỉ ra cụ thể điều kiện nào backend kiểm tra để chặn sớm và điều kiện nào smart contract kiểm tra lại để bảo đảm ràng buộc chống tính toán kép, cùng với tên lỗi tương ứng khi giao dịch bị hủy. Chương~\ref{chap:thietke} sẽ dựa trên các use case và yêu cầu phi chức năng này để thiết kế kiến trúc, các lớp, cơ sở dữ liệu và giao diện của hệ thống.

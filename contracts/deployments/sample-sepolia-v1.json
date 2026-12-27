@@ -1,0 +1,53 @@
+{
+  "network": "sepolia",
+  "date": "2026-11-30T09:16:40.858Z",
+  "project": "VN-SOLAR-0007",
+  "requestId": 1,
+  "tokenId": 1,
+  "serials": "1-1000",
+  "retiredSerials": "1-300",
+  "wallets": {
+    "admin": "0x0AD34A1BDd421F316f6Db16aD87469AB47635Cd7",
+    "vvb": "0x9E8b3C6271Be70a361bED7EAa0Edf56DAec58502",
+    "owner": "0x3668cF7882172E5698a879Ef64b68eE7957D8289",
+    "buyer": "0xAf078b9da20B13e7Ce6Dc5DB8427EED31665e815"
+  },
+  "transactions": [
+    {
+      "label": "Nạp gas cho chủ dự án",
+      "hash": "0x7c820b34960eb1b28cf7836da974a81ada0f66c026bbebbad5330309458327e5",
+      "gasUsed": "204600",
+      "url": "https://sepolia.etherscan.io/tx/0x7c820b34960eb1b28cf7836da974a81ada0f66c026bbebbad5330309458327e5"
+    },
+    {
+      "label": "Nạp gas cho Công ty B",
+      "hash": "0xaea130e5305190aab7b45b34c72d41011936c415405f9846105b26da57d68637",
+      "gasUsed": "204600",
+      "url": "https://sepolia.etherscan.io/tx/0xaea130e5305190aab7b45b34c72d41011936c415405f9846105b26da57d68637"
+    },
+    {
+      "label": "Phát hành lô (mintBatch)",
+      "hash": "0x985f02e8125552a257daeb6f284acb250c576ffcf9725f198eda3135fe60891c",
+      "gasUsed": "1484784",
+      "url": "https://sepolia.etherscan.io/tx/0x985f02e8125552a257daeb6f284acb250c576ffcf9725f198eda3135fe60891c"
+    },
+    {
+      "label": "Nạp lô vào pool (safeTransferFrom)",
+      "hash": "0x3506823e7c1e310ece72f9ed8fb8e000284bc1534de8617f6b4582cf2d069415",
+      "gasUsed": "712187",
+      "url": "https://sepolia.etherscan.io/tx/0x3506823e7c1e310ece72f9ed8fb8e000284bc1534de8617f6b4582cf2d069415"
+    },
+    {
+      "label": "Chuyển 300 PCC cho Công ty B",
+      "hash": "0xd23539bf2e939626dc2f044c42c144320c76cfabc5bc4c7c3b2e6611e1b94ca0",
+      "gasUsed": "140815",
+      "url": "https://sepolia.etherscan.io/tx/0xd23539bf2e939626dc2f044c42c144320c76cfabc5bc4c7c3b2e6611e1b94ca0"
+    },
+    {
+      "label": "Hủy 300 tCO2e (retire)",
+      "hash": "0x4ecfd896d58e99c35a7ced216f29f207b9daed1fff3aeb2e9db765dfabfd2dc2",
+      "gasUsed": "1164597",
+      "url": "https://sepolia.etherscan.io/tx/0x4ecfd896d58e99c35a7ced216f29f207b9daed1fff3aeb2e9db765dfabfd2dc2"
+    }
+  ]
+}

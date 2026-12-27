@@ -67,6 +67,7 @@ $env:PORT="4000"
 $env:DATABASE_URL="memory"
 $env:RPC_URL="http://127.0.0.1:8545"
 $env:INDEXER_INTERVAL_MS="1000"
+$env:INDEXER_CONFIRMATIONS="0"
 $env:ADMIN_ADDRESSES="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 npm start
 ```
@@ -145,14 +146,10 @@ Muốn chụp lại các ảnh khác sau bước này thì phải chạy lại t
    ```
 
    Script này ghi tệp với kiểu xuống dòng LF, nên `git status` có thể vẫn báo hai tệp
-   `backend/src/contracts.json`, `frontend/lib/contracts.json` thay đổi dù nội dung đã đúng. Khi đó chạy
-   thêm (ở thư mục gốc repo):
+   `backend/src/contracts.json`, `frontend/lib/contracts.json` thay đổi dù nội dung đã đúng.
 
-   ```powershell
-   git checkout -- backend/src/contracts.json frontend/lib/contracts.json
-   ```
-
-   rồi kiểm tra lại: hai tệp không còn nằm trong danh sách thay đổi.
+   Không chạy `git checkout` với hai tệp này khi thay đổi ngày 26/12/2026 chưa commit: bản trong git còn trỏ tới
+   hợp đồng Sepolia cũ (v1).
 3. Biên dịch lại báo cáo (`latexmk -pdf main.tex`) và xem các trang của mục "Minh họa các chức năng chính".
 4. Những chỗ trong `Chap4.tex` cần khớp với ảnh mới (Claude đã sửa ngày 15/12/2026; nếu tự chụp lại thì đọc lại):
    - Dòng chú thích `% [BẢN NHÁP] Ảnh chụp ngày 30/11/2026 bằng Edge headless (rộng 1150 px)`: đổi ngày và

@@ -16,7 +16,7 @@ async function expectRevert(label, p) {
 
 async function main() {
   const [admin, issuer, projectOwner, buyer] = await ethers.getSigners();
-  const nft = await ethers.deployContract("CarbonCreditNFT", [admin.address]);
+  const nft = await ethers.deployContract("CarbonCreditNFT", [0, admin.address]);
   const pool = await ethers.deployContract("CarbonPool", [await nft.getAddress()]);
   await nft.grantRole(await nft.ISSUER_ROLE(), issuer.address);
   await nft.grantRole(await nft.RETIREMENT_AGENT_ROLE(), await pool.getAddress());
@@ -42,7 +42,7 @@ async function main() {
 
   console.log("== 5. Các tình huống tính toán kép");
   await expectRevert("Phát hành kép (sê-ri chồng lấn)",
-    nft.connect(issuer).mintBatch(projectOwner.address, "VN-REDD-0001", 2025, 900, 100, ethers.ZeroHash, ""));
+    nft.connect(issuer).mintBatch(projectOwner.address, "VN-REDD-0001", 2025, 900, 100, ethers.id("bao-cao-khac"), ""));
   await expectRevert("Phát hành kép (dùng lại báo cáo thẩm định)",
     nft.connect(issuer).mintBatch(projectOwner.address, "VN-OTHER", 2025, 1, 100, doc, ""));
   await expectRevert("Sử dụng kép (hủy lại bằng token đã đốt)",

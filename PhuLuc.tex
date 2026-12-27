@@ -33,10 +33,10 @@ Chương~\ref{chap:phantich} đã đặc tả bảy use case chính. Phụ lục
         (6) Khi cần, cơ quan quản lý bấm ``Tạm dừng'' hoặc ``Tiếp tục'' để gọi pause hoặc unpause trên hợp đồng NFT. \\
         \hline
         Luồng thay thế & (3a) Cơ quan quản lý từ chối ký: vai trò on-chain và off-chain đều giữ nguyên.\newline
-        (4a) Người ký không có DEFAULT\_ADMIN\_ROLE: hợp đồng revert với lỗi AccessControlUnauthorizedAccount.\newline
+        (4a) Người ký không có DEFAULT\_ADMIN\_ROLE (hoặc PAUSER\_ROLE khi tạm dừng): hợp đồng revert với lỗi AccessControlUnauthorizedAccount.\newline
         (5a) Vai trò không thuộc bốn giá trị hợp lệ hoặc địa chỉ chưa có tài khoản: backend trả lỗi 400 hoặc 404. \\
         \hline
-        Hậu điều kiện & Vai trò off-chain và ISSUER\_ROLE on-chain của địa chỉ ví khớp nhau; khi hợp đồng tạm dừng, mọi thao tác phát hành, chuyển nhượng NFT và hủy đều bị từ chối \\
+        Hậu điều kiện & Vai trò off-chain và ISSUER\_ROLE on-chain của địa chỉ ví khớp nhau; khi hợp đồng tạm dừng, mọi thao tác phát hành, chuyển nhượng NFT, chuyển PCC và hủy đều bị từ chối \\
         \hline
     \end{tabularx}
 \end{table}
@@ -110,7 +110,7 @@ Chương~\ref{chap:phantich} đã đặc tả bảy use case chính. Phụ lục
         Luồng thay thế & (2a) Địa chỉ không hợp lệ hoặc số lượng không dương: nút ``Chuyển'' bị vô hiệu.\newline
         (3a) Số dư không đủ: hợp đồng revert với lỗi ERC20InsufficientBalance.\newline
         (1b) Chuyển nguyên lô: người giữ NFT gọi safeTransferFrom của hợp đồng NFT tới ví nhận; bộ đồng bộ cập nhật chủ sở hữu của khối tín chỉ khi đọc sự kiện Transfer. Giao diện hiện chưa có biểu mẫu cho thao tác này, nên người dùng thực hiện qua ví hoặc Etherscan.\newline
-        (1c) Hợp đồng đang tạm dừng: chuyển nguyên lô bị từ chối, còn chuyển PCC vẫn thực hiện được. \\
+        (1c) Hợp đồng đang tạm dừng: chuyển nguyên lô và chuyển PCC đều bị từ chối. \\
         \hline
         Hậu điều kiện & Token PCC hoặc lô NFT thuộc về ví nhận; lịch sử chuyển nhượng tra cứu được trên Etherscan \\
         \hline

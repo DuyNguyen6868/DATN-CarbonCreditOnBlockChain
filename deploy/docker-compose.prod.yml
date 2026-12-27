@@ -1,0 +1,114 @@
+# Triển khai một máy chủ: chỉ Nginx mở cổng ra ngoài; backend, frontend, PostgreSQL nằm trong mạng nội bộ.
+# Chuẩn bị: cp .env.example .env rồi điền giá trị, đặt chứng chỉ vào certs/ (xem README.md trong thư mục này).
+# Chạy:     docker compose -f docker-compose.prod.yml up -d --build
+name: carbon-registry
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 200
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" } # nhật ký không lấp đầy ổ đĩa khi bị tấn công
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: carbon_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?thiếu DB_OWNER_PASSWORD}
+      POSTGRES_DB: carbon
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 200
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U carbon_owner -d carbon"]
+      interval: 5s
+      retries: 20
+
+  # Chạy một lần bằng tài khoản sở hữu: tạo bảng, tạo vai trò carbon_app với quyền tối thiểu
+  migrate:
+    <<: *hardened
+    build: ../backend
+    restart: "no"
+    command: ["node", "src/scripts/init-db.js"]
+    environment:
+      DATABASE_URL: postgres://carbon_owner:${DB_OWNER_PASSWORD}@db:5432/carbon
+      APP_DB_PASSWORD: ${DB_APP_PASSWORD:?thiếu DB_APP_PASSWORD}
+    networks: [data]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { disable: true }
+
+  backend:
+    <<: *hardened
+    build: ../backend
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://carbon_app:${DB_APP_PASSWORD}@db:5432/carbon
+      RUN_MIGRATIONS: "false"
+      JWT_SECRET: ${JWT_SECRET:?thiếu JWT_SECRET}
+      PUBLIC_BASE_URL: https://${DOMAIN:?thiếu DOMAIN}
+      TRUST_PROXY: 1
+      RPC_URL: ${RPC_URL:?thiếu RPC_URL}
+      ADMIN_ADDRESSES: ${ADMIN_ADDRESSES:?thiếu ADMIN_ADDRESSES}
+      INDEXER_INTERVAL_MS: 12000
+      INDEXER_CONFIRMATIONS: ${INDEXER_CONFIRMATIONS:-5}
+      UPLOAD_DIR: /data/uploads
+    volumes: ["uploads:/data/uploads"]
+    tmpfs: ["/tmp:size=16m"]
+    networks: [data, web, egress] # egress: gọi nút RPC của blockchain
+    mem_limit: 512m
+    cpus: 1.0
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  frontend:
+    <<: *hardened
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_API_URL: /api
+        NEXT_PUBLIC_EXPLORER: ${EXPLORER_URL:-}
+    tmpfs: ["/tmp:size=16m", "/app/.next/cache:size=64m,uid=1000"]
+    networks: [web]
+    mem_limit: 512m
+    cpus: 1.0
+
+  nginx:
+    <<: *hardened
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:8080"
+      - "${HTTPS_PORT:-443}:8443"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/cloudflare.conf:/etc/nginx/cloudflare.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    # uid 101 là người dùng nginx trong image; thân yêu cầu lớn được đệm ở /tmp trước khi chuyển cho backend
+    tmpfs: ["/tmp:size=256m,uid=101", "/etc/nginx/conf.d:size=1m,uid=101"]
+    networks: [edge, web]
+    healthcheck: # cổng 8080 chỉ chuyển hướng sang https nên chỉ kiểm tra tiến trình có nhận kết nối
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8443"]
+      interval: 10s
+      timeout: 3s
+    mem_limit: 256m
+    cpus: 1.0
+    depends_on: { backend: { condition: service_healthy }, frontend: { condition: service_started } }
+
+networks:
+  edge: {}
+  egress: {}
+  web: { internal: true }
+  data: { internal: true }
+
+volumes:
+  pgdata:
+  uploads:

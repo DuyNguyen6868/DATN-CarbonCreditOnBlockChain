@@ -30,6 +30,7 @@ contract CarbonPool is ERC20, IERC721Receiver, ReentrancyGuard {
     error UnsupportedNFT(address nft);
     error NotInPool(uint256 tokenId);
     error EmptyBatch(uint256 tokenId);
+    error CreditsPaused();
 
     constructor(CarbonCreditNFT credits_) ERC20("Pooled Carbon Credit", "PCC") {
         credits = credits_;
@@ -87,6 +88,13 @@ contract CarbonPool is ERC20, IERC721Receiver, ReentrancyGuard {
         if (amount == credits.remainingOf(tokenId)) _pooled.remove(tokenId);
         certificateId = credits.retireFor(msg.sender, tokenId, amount, beneficiary, reason);
         emit RetiredFromPool(msg.sender, tokenId, amount, certificateId);
+    }
+
+    /// @dev Khi cơ quan quản lý tạm dừng hợp đồng tín chỉ thì mọi thay đổi số dư PCC cũng dừng, để token bị đánh cắp
+    ///      không bị chuyển đi trong lúc xử lý sự cố.
+    function _update(address from, address to, uint256 value) internal override {
+        if (credits.paused()) revert CreditsPaused();
+        super._update(from, to, value);
     }
 
     function pooledTokenIds() external view returns (uint256[] memory) {

@@ -27,14 +27,14 @@ async function call(p, { token, method = "GET", body, form } = {}) {
 
 async function login(signer, extra = {}) {
   const address = await signer.getAddress();
-  const { message } = await call("/auth/nonce", { method: "POST", body: { address } });
+  const { nonce, message } = await call("/auth/nonce", { method: "POST", body: { address } });
   const signature = await signer.signMessage(message);
-  return (await call("/auth/login", { method: "POST", body: { address, signature, ...extra } })).token;
+  return (await call("/auth/login", { method: "POST", body: { address, nonce, signature, issue_token: true, ...extra } })).token;
 }
 
 async function upload(token, name, text) {
   const form = new FormData();
-  form.append("file", new Blob([text]), name);
+  form.append("file", new Blob([`%PDF-1.4\n${text}`]), name);
   return (await call("/documents", { token, method: "POST", form })).sha3_hash;
 }
 

@@ -3,7 +3,9 @@ pragma solidity ^0.8.24;
 
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {ERC721URIStorage} from "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
-import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
+import {
+    AccessControlDefaultAdminRules
+} from "@openzeppelin/contracts/access/extensions/AccessControlDefaultAdminRules.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 /**
@@ -18,13 +20,27 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
  *  (2) Sử dụng kép: phần đã hủy bị trừ khỏi lô; lô hủy hết thì NFT bị đốt, không chuyển được nữa.
  *  (3) Tuyên bố kép (trong phạm vi hệ thống): mỗi lần hủy sinh một chứng nhận ghi rõ dãy sê-ri
  *      đã hủy và người thụ hưởng, ai cũng tra cứu được.
+ *
+ * Giảm thiệt hại khi một khóa bị lộ:
+ *  - Quyền quản trị (DEFAULT_ADMIN_ROLE) chỉ có một ví giữ và chỉ chuyển được qua hai bước có thời gian chờ.
+ *  - Mỗi ví phát hành có hạn mức mint theo ngày (dailyMintLimit).
+ *  - Ví trực sự cố (PAUSER_ROLE) dừng được hợp đồng ngay, nhưng chỉ ví quản trị mới mở lại được.
  */
-contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
+contract CarbonCreditNFT is ERC721URIStorage, AccessControlDefaultAdminRules, Pausable {
     /// @notice Cơ quan quản lý (mỗi tỉnh/đơn vị một ví): được phép phát hành (mint) lô tín chỉ.
     ///         VVB chỉ thẩm định, phê duyệt off-chain nên không có vai trò on-chain.
     bytes32 public constant ISSUER_ROLE = keccak256("ISSUER_ROLE");
     /// @notice Hợp đồng trung gian (pool) được hủy tín chỉ thay mặt người dùng.
     bytes32 public constant RETIREMENT_AGENT_ROLE = keccak256("RETIREMENT_AGENT_ROLE");
+    /// @notice Ví trực sự cố: được tạm dừng hợp đồng, không được mở lại.
+    bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
+
+    /// @notice Độ dài tối đa (tính theo byte) của các chuỗi ghi lên chuỗi. Không giới hạn thì người dùng có thể
+    ///         nhét dữ liệu rất lớn vào sự kiện và làm hỏng các hệ thống đọc sự kiện.
+    uint256 public constant MAX_PROJECT_ID_LENGTH = 100;
+    uint256 public constant MAX_BENEFICIARY_LENGTH = 255;
+    uint256 public constant MAX_REASON_LENGTH = 500;
+    uint256 public constant MAX_URI_LENGTH = 500;
 
     struct CreditBatch {
         string projectId; // mã dự án trên hệ thống đăng ký gốc (CAD Trust: Project.projectId)
@@ -57,6 +73,11 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     /// documentHash => đã dùng để cấp hay chưa
     mapping(bytes32 => bool) public documentUsed;
 
+    /// @notice Số tCO2e tối đa mỗi ví phát hành được mint trong một ngày (UTC).
+    uint256 public dailyMintLimit = 1_000_000;
+    /// ví phát hành => ngày (block.timestamp / 1 days) => số tCO2e đã mint
+    mapping(address => mapping(uint256 => uint256)) private _mintedOnDay;
+
     event CreditMinted(
         uint256 indexed tokenId,
         address indexed to,
@@ -80,7 +101,12 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
         string reason
     );
 
+    event DailyMintLimitChanged(uint256 oldLimit, uint256 newLimit);
+
     error InvalidQuantity();
+    error InvalidDocumentHash();
+    error StringTooLong(uint256 length, uint256 maxLength);
+    error DailyMintLimitExceeded(uint256 requested, uint256 available);
     error SerialOverlap(uint256 serialFrom, uint256 nextAvailable);
     error DocumentAlreadyUsed(bytes32 documentHash);
     error EmptyBeneficiary();
@@ -88,8 +114,13 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     error ExceedsRemaining(uint256 requested, uint256 remaining);
     error NonexistentBatch(uint256 tokenId);
 
-    constructor(address admin) ERC721("Carbon Credit Batch", "CCB") {
-        _grantRole(DEFAULT_ADMIN_ROLE, admin);
+    /// @param adminDelay Thời gian chờ (giây) giữa hai bước chuyển quyền quản trị.
+    /// @param admin Ví quản trị ban đầu; đồng thời là ví trực sự cố đầu tiên.
+    constructor(uint48 adminDelay, address admin)
+        ERC721("Carbon Credit Batch", "CCB")
+        AccessControlDefaultAdminRules(adminDelay, admin)
+    {
+        _grantRole(PAUSER_ROLE, admin);
     }
 
     // ------------------------------------------------------------------
@@ -112,14 +143,14 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
         string calldata uri
     ) external onlyRole(ISSUER_ROLE) whenNotPaused returns (uint256 tokenId) {
         if (quantity == 0) revert InvalidQuantity();
+        if (documentHash == bytes32(0)) revert InvalidDocumentHash();
         if (documentUsed[documentHash]) revert DocumentAlreadyUsed(documentHash);
-
-        bytes32 key = seriesKey(projectId, vintage);
-        uint256 nextSerial = nextAvailableSerial[key];
-        if (serialFrom < nextSerial || serialFrom == 0) revert SerialOverlap(serialFrom, nextSerial);
+        _requireLength(projectId, MAX_PROJECT_ID_LENGTH);
+        _requireLength(uri, MAX_URI_LENGTH);
 
         documentUsed[documentHash] = true;
-        nextAvailableSerial[key] = serialFrom + quantity;
+        _reserveSerials(projectId, vintage, serialFrom, quantity);
+        _consumeDailyLimit(quantity);
 
         tokenId = _nextTokenId++;
         _batches[tokenId] = CreditBatch({
@@ -133,10 +164,30 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
             issuedAt: uint64(block.timestamp)
         });
 
-        _safeMint(to, tokenId);
+        // _safeMint gọi onERC721Received của ví nhận nếu ví đó là hợp đồng, nên phải đứng cuối cùng: ví nhận có thể
+        // chuyển hoặc hủy lô ngay trong lời gọi này, và CreditMinted phải có trước các sự kiện đó.
         _setTokenURI(tokenId, uri);
-
         _emitMinted(tokenId, to);
+        _safeMint(to, tokenId);
+    }
+
+    /// Giữ chỗ dãy sê-ri [serialFrom, serialFrom + quantity - 1] cho lô mới; từ chối nếu chồng lên lô đã cấp.
+    function _reserveSerials(string calldata projectId, uint16 vintage, uint256 serialFrom, uint256 quantity) private {
+        bytes32 key = seriesKey(projectId, vintage);
+        uint256 nextSerial = nextAvailableSerial[key];
+        if (serialFrom < nextSerial || serialFrom == 0) revert SerialOverlap(serialFrom, nextSerial);
+        nextAvailableSerial[key] = serialFrom + quantity;
+    }
+
+    /// Trừ vào hạn mức mint trong ngày của ví đang gọi.
+    function _consumeDailyLimit(uint256 quantity) private {
+        uint256 available = remainingDailyMint(msg.sender);
+        if (quantity > available) revert DailyMintLimitExceeded(quantity, available);
+        _mintedOnDay[msg.sender][block.timestamp / 1 days] += quantity;
+    }
+
+    function _requireLength(string calldata value, uint256 maxLength) private pure {
+        if (bytes(value).length > maxLength) revert StringTooLong(bytes(value).length, maxLength);
     }
 
     /// Tách riêng để tránh lỗi "stack too deep" khi phát sự kiện nhiều tham số.
@@ -165,8 +216,8 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
         whenNotPaused
         returns (uint256)
     {
-        address owner = _requireOwned(tokenId);
-        if (!_isAuthorized(owner, msg.sender, tokenId)) revert NotOwnerNorApproved(msg.sender, tokenId);
+        address holder = _requireOwned(tokenId);
+        if (!_isAuthorized(holder, msg.sender, tokenId)) revert NotOwnerNorApproved(msg.sender, tokenId);
         return _retire(tokenId, amount, msg.sender, beneficiary, reason);
     }
 
@@ -194,6 +245,8 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     ) private returns (uint256 certificateId) {
         if (amount == 0) revert InvalidQuantity();
         if (bytes(beneficiary).length == 0) revert EmptyBeneficiary();
+        _requireLength(beneficiary, MAX_BENEFICIARY_LENGTH);
+        _requireLength(reason, MAX_REASON_LENGTH);
 
         CreditBatch storage b = _batches[tokenId];
         uint256 remaining = b.quantity - b.retired;
@@ -227,18 +280,31 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     // Quản trị
     // ------------------------------------------------------------------
 
-    /// @notice Cơ quan quản lý tạm dừng phát hành, chuyển nhượng và hủy khi phát hiện sự cố.
-    function pause() external onlyRole(DEFAULT_ADMIN_ROLE) {
+    /// @notice Ví trực sự cố tạm dừng phát hành, chuyển nhượng (cả NFT lẫn PCC) và hủy khi phát hiện sự cố.
+    function pause() external onlyRole(PAUSER_ROLE) {
         _pause();
     }
 
+    /// @notice Chỉ ví quản trị mở lại hợp đồng, sau khi đã xử lý xong sự cố.
     function unpause() external onlyRole(DEFAULT_ADMIN_ROLE) {
         _unpause();
+    }
+
+    /// @notice Đổi hạn mức mint theo ngày của mỗi ví phát hành.
+    function setDailyMintLimit(uint256 newLimit) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        emit DailyMintLimitChanged(dailyMintLimit, newLimit);
+        dailyMintLimit = newLimit;
     }
 
     // ------------------------------------------------------------------
     // Tra cứu
     // ------------------------------------------------------------------
+
+    /// @notice Số tCO2e ví `issuer` còn được mint trong ngày hôm nay (UTC).
+    function remainingDailyMint(address issuer) public view returns (uint256) {
+        uint256 used = _mintedOnDay[issuer][block.timestamp / 1 days];
+        return used >= dailyMintLimit ? 0 : dailyMintLimit - used;
+    }
 
     function seriesKey(string calldata projectId, uint16 vintage) public pure returns (bytes32) {
         return keccak256(abi.encode(projectId, vintage));
@@ -280,7 +346,7 @@ contract CarbonCreditNFT is ERC721URIStorage, AccessControl, Pausable {
     function supportsInterface(bytes4 interfaceId)
         public
         view
-        override(ERC721URIStorage, AccessControl)
+        override(ERC721URIStorage, AccessControlDefaultAdminRules)
         returns (bool)
     {
         return super.supportsInterface(interfaceId);

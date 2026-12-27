@@ -1,7 +1,7 @@
 # CLAUDE.md — Nhật ký và hướng dẫn làm việc cho ĐATN
 
 Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm trong repo, để mỗi phiên làm việc mới
-(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 26/12/2026.
+(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 27/12/2026.
 
 ## 1. Đề tài
 
@@ -11,7 +11,7 @@ Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm tron
   CSDL off-chain theo CAD Trust V2.0, backend API, frontend Next.js.
   Ý tưởng dMRV bằng ảnh vệ tinh không nằm trong phiếu. Không sửa tệp phiếu giao nhiệm vụ (.xlsx).
 - Mã nguồn: `contracts/` (Hardhat, Solidity), `backend/` (Node.js, Express, PostgreSQL),
-  `frontend/` (Next.js 14).
+  `frontend/` (Next.js 16, React 19), `deploy/` (Docker Compose, Nginx, Cloudflare).
 
 ## 2. Quy tắc bắt buộc khi viết báo cáo
 
@@ -80,7 +80,9 @@ trùng macro. Nội dung từng chương:
 
 - MiKTeX, `latexmk -pdf main.tex`. Nên biên dịch trong một bản sao (thư mục tạm) rồi chép `main.pdf`
   về thư mục gốc repo.
-- Bản dựng mới nhất 15/12/2026 (sau khi thêm 4 sơ đồ Chương 2 và ẩn Chương 5, 6): 111 trang, 0 lỗi, không còn tham
+- Bản dựng mới nhất 27/12/2026 (sau khi cập nhật theo giao diện mới): 121 trang, 0 lỗi, không còn tham chiếu treo (Chương 1: 1,
+  2: 21, 3: 42, 4: 61, 5: 84, 6: 95, tài liệu tham khảo 99, phụ lục 105, chỉ mục 111).
+- Bản dựng 15/12/2026 (sau khi thêm 4 sơ đồ Chương 2 và ẩn Chương 5, 6): 111 trang, 0 lỗi, không còn tham
   chiếu treo (Chương 2 từ trang 27, 2.3 Phân tích dữ liệu 44, Chương 3: 48, Chương 4: 67, tài liệu tham khảo 90, phụ lục 95,
   chỉ mục 101). Khi bật lại Chương 5, 6 ước khoảng 125 trang (Chương 2 dài thêm khoảng 4 trang).
 - Bản dựng 15/12/2026 trước khi thêm sơ đồ: 121 trang, 0 lỗi (Chương 2 từ trang 27, 3: 44, 4: 63, 5: 86, 6: 96, tài liệu
@@ -318,6 +320,81 @@ trùng macro. Nội dung từng chương:
   PDF tài liệu tham khảo lưu ở `D:\52, ĐATN\TLTK`, đánh số `[n]` theo danh mục trong `main.pdf`; còn thiếu [20], [43].
   Mục [2] (`foresttrends2024sovcm`): sửa tác giả, tên báo cáo, đơn vị xuất bản theo hướng dẫn trích dẫn in trong báo cáo.
 
+- 26/12/2026: đối chiếu 15 bảng của `schema.sql` với báo cáo và sửa Chương 2. `fig:dl-quanhe`: bản số units (1) – retirements (0..1)
+  trước đây ghi ngược, auth_nonces – app_users thành 0..1 – 0..1 (nonce có thể có trước tài khoản), chú thích thêm "chỉ thể hiện
+  các cột chính". `Chap2.tex`: nêu năm bảng không dùng khóa chính id SERIAL. Dựng lại: 116 trang, 0 lỗi, số trang các chương không đổi.
+  Còn mở: 13/15 bảng chưa có mô tả từng cột (có thể đưa vào phụ lục); tên cột chưa đối chiếu với từ điển dữ liệu CAD Trust V2.0.
+
+- 26/12/2026: thêm `Prompt_Antigravity_giao_dien.md`: prompt để Antigravity thiết kế lại phần nhìn của `frontend/` (chỉ sửa
+  `frontend/app`, `frontend/components`; giữ nhãn, màu, phông đã ghi trong Chương 3, 4). Chưa sửa mã giao diện. Lệch đã phát hiện:
+  Chương 3 ghi cột nội dung 1100px, `globals.css` đang để 1180px (prompt yêu cầu sửa mã về 1100px). Sau khi giao diện đổi phải
+  chụp lại 7 ảnh `image/ui_*.png` và đọc lại đoạn mô tả ở Chương 4.
+
+- 26/12/2026: thêm `Prompt_Antigravity_trang_chu_chinh_sach.md`: prompt vòng 2 cho Antigravity theo bố cục verra.org (ảnh nền
+  chuyển động ở trang chủ, thanh điều hướng hai tầng, phông Be Vietnam Pro, cột 1200px, trang giới thiệu, quy trình, hỏi đáp và
+  bốn trang chính sách). Ảnh nền đặt ở `frontend/assets/hero/`. Khi làm xong phải sửa Chương 3 (phông hệ điều hành, cột 1100px,
+  "chín màn hình", `tab:manhinh`) và chụp lại ảnh Chương 4. Phát hiện: bản sửa giao diện lúc 22:56 ghi đè mất mã bảo mật ở
+  `/admin` (verifyDocument, safeHref, chặn tự hạ vai trò) và `/projects/[id]` (safeHref); mục 0 của prompt yêu cầu khôi phục.
+
+- 26/12/2026: đợt bảo mật (yêu cầu: kịch bản chống injection, DDoS và các tấn công khác, sẵn sàng triển khai thật). Bản trước của
+  báo cáo: `backup/2026-12-26_truoc-bao-mat/`. Tài liệu chính: `Kich_ban_bao_mat.md` (26 kịch bản KB-01..KB-26). Chưa commit.
+  - Hợp đồng: `AccessControlDefaultAdminRules` (constructor `(adminDelay, admin)`, Sepolia chờ 1 ngày), `PAUSER_ROLE`,
+    `dailyMintLimit` (1.000.000 tCO2e/ngày/ví), giới hạn độ dài chuỗi, phát `CreditMinted` trước `_safeMint`; `CarbonPool` chặn
+    chuyển PCC khi tạm dừng. Test mới `Security.test.js`, script `transfer-admin.js` (chỉ thử cục bộ).
+  - Backend: phiên bằng cookie HttpOnly 2 giờ + kiểm Origin, vai trò đọc từ CSDL mỗi yêu cầu, nonce theo EIP-4361 dùng một lần,
+    rate limit, kiểm magic byte tệp, cấm tự duyệt, bộ đồng bộ không kẹt vì sự kiện hỏng, bảng `audit_logs`, `db/hardening.sql`.
+    Lược đồ cũ không nâng cấp tại chỗ: phải dùng CSDL mới (Sepolia: `carbon_sepolia_v2`).
+  - Frontend: Next.js 16, React 19, CSP nonce (`proxy.js`), `lib/safety.js` (`safeHref`, `verifyDocument`): /admin băm lại báo cáo
+    thẩm định trước khi cho ký. JWT không còn ở localStorage nên cách chụp ảnh bằng `carbon.jwt` không dùng được nữa; phải ký đăng
+    nhập trong trình duyệt. Mã này từng bị bản sửa giao diện 22:56 ghi đè; đã khôi phục trên bố cục mới ở `/admin` và
+    `/projects/[id]` (mục 0 của prompt vòng 2 nay chỉ cần kiểm tra lại).
+  - Hạ tầng: `deploy/`, Dockerfile, `.github/workflows/security.yml` (chưa chạy trên GitHub), `dependabot.yml`, `.gitleaksignore`.
+  - Kiểm chứng: Hardhat 38/38; backend 45/45 trên pg-mem và trên PostgreSQL 16; độ phủ 100% câu lệnh, 96,88% nhánh; Slither
+    không có cảnh báo mức cao; `npm audit --omit=dev` 0; gitleaks không thấy khóa thật; tải thử 28 giây qua Nginx: 177.049/177.349 yêu
+    cầu nhận 429, người dùng ở IP khác vẫn truy cập được. Chưa thử với Cloudflare thật, chưa có kiểm toán độc lập.
+  - Báo cáo: mục 4.7 "Bảo mật hệ thống" (`sec:baomat`, `tab:baomat`, `[BẢN NHÁP]`), 10 tài liệu tham khảo mới, sửa các chỗ mô tả
+    khác mã ở Chương 2–6, phụ lục (16 bảng, 29 endpoint, 61 tệp 9.106 dòng). `tab:sepolia` ghi hợp đồng ngày 26/12/2026.
+  - Deploy lại Sepolia (sinh viên đồng ý, 26/12/2026): CarbonCreditNFT 0x28a4834F30D7D8aF69b8D2F9070F5f18164264c8, CarbonPool
+    0x33FdB90538A69cf21707a7A04A2B86c9fFdA82D4, khối 12.417.484, `adminDelay` 86400, cả hai đã verify. Luồng mẫu lặp lại lô #1 (1000 tCO2e,
+    hủy 1–300, chứng nhận #0) với CSDL `carbon_sepolia_v2`; gas: tạo NFT 21.879.740, tạo pool 8.307.916, mintBatch 1.598.177, nạp pool
+    712.987, chuyển PCC 146.513, retire 1.165.571; tổng phí của ví quản lý khoảng 0,0024 SepETH. `backend/.env` đổi sang CSDL mới và thêm
+    `INDEXER_CONFIRMATIONS=5`. Hồ sơ bản v1 giữ ở `contracts/deployments/*-v1.json`. Đã cập nhật mục 4.8, `tab:sepolia`, `fig:trienkhai`.
+  - `LINKS.md`, `README.md` cập nhật theo đợt này. Slide và ảnh giao diện chưa đổi.
+
+- 26/12/2026: thêm video nền trang chủ `frontend/assets/hero/hero.mp4` (12 giây, 1920×1080, 4,2 MB, Pexels, tác giả Sergey Guk),
+  ảnh chờ `hero-1.jpg`, nguồn ghi ở `NGUON_ANH.md` cùng thư mục. Mục 0 của `Prompt_Antigravity_trang_chu_chinh_sach.md` viết lại
+  thành quy tắc không làm mất mã bảo mật, kèm lệnh PowerShell kiểm tra 10 dấu hiệu (chạy lúc 23:15: đủ 10 `True`).
+
+- 27/12/2026: Antigravity xong bước 1, 2 của `Prompt_Antigravity_trang_chu_chinh_sach.md` (Be Vietnam Pro, thanh điều hướng hai tầng,
+  trang chủ có video, cột 1200px; tệp mới `HeroBackdrop.js`, `siteInfo.js`). Kiểm tra lại: đủ 10 `True`, 15 lượt chụp trang chủ/tra cứu và 14
+  lượt chụp bảy trang khác không tràn ngang, không lỗi JavaScript. Lỗi tìm thấy: thanh điều hướng chồng chữ khi đã đăng nhập, menu xổ
+  đóng khi bấm sau di chuột, vài lỗi ở 390px. Yêu cầu sửa và làm bước 3 nằm trong `Prompt_Antigravity_buoc_3.md`.
+  - Hai tệp `contracts.json` đang trỏ mạng cục bộ (31337) để làm giao diện. Xong thì chạy `node scripts/export-abi.js sepolia` trong
+    `contracts/`. `.claude/launch.json` thêm `INDEXER_CONFIRMATIONS=0` cho backend mẫu (`backend/.env` đặt 5 cho Sepolia).
+
+- 27/12/2026: Antigravity xong bước 3 (bảy trang thông tin và chính sách, `policyContent.js`, `not-found.js`, `error.js`, `icon.svg`,
+  `metadata` từng trang). Kiểm tra lại: đủ 10 `True`; thanh điều hướng không còn chồng chữ (15 tổ hợp vai trò và độ rộng); tương phản chữ
+  trên video thấp nhất 6,8:1; `next build` thành công, chạy được song song với `next dev`. Còn hai lỗi hiển thị (menu "Khu vực làm việc" tràn
+  mép phải, `/projects/[id]` ở 390px bị cắt) và một số câu ở trang chính sách chưa khớp backend: xem `Prompt_Antigravity_buoc_4.md`.
+  - Phát hiện: `GET /api/dashboard/:address` công khai số liệu phát thải tự khai (đúng bảng API và đặc tả UC10), nhưng `tab:onoffchain` ở
+    Chương 3 (`Chap3.tex`, dòng "Khai báo phát thải, hạn ngạch") ghi "Dữ liệu riêng của doanh nghiệp". Báo cáo chưa sửa.
+
+- 27/12/2026: Antigravity xong bước 4, giao diện vòng 2 hoàn tất. Kiểm tra lại 16 trang: 390px không trang nào tràn, nút từ 44px, chế độ tối
+  không có chữ dưới 4,5:1, chứng nhận in vừa một trang A4. Thử qua giao diện bằng ví giả lập (EIP-1193 nối node Hardhat, script ngoài
+  repo): đăng nhập, chuyển PCC, từ chối ký, hủy qua pool, VVB duyệt kèm tệp, phát hành, tạm dừng, mở lại đều đúng. Chưa thử MetaMask thật.
+  - Claude sửa: `frontend/lib/chain.js` giải mã custom error khi gửi giao dịch (trước đó chỉ hiện "unknown custom error"); nhãn "SHA-3"
+    thành "keccak256" ở `/verifier`, `/owner`; thêm câu về metadata công khai ở `/policies/privacy`.
+  - Đã trả hai tệp `contracts.json` về Sepolia, tắt môi trường mẫu, `next build` đạt.
+  - Ảnh mới cho Chương 4 (1280px, tỉ lệ 1,5) để ở `image/ui_moi_2026-12-27/`; `ui_home.png` có khung hình từ video Pexels.
+- 27/12/2026: cập nhật báo cáo theo giao diện mới (sinh viên đồng ý). Bản trước: `backup/2026-12-27_truoc-giao-dien-moi/`.
+  - Thay bảy ảnh `image/ui_*.png`; chú thích ghi `Updated: 27/12/2026`.
+  - Chương 3: cột 1200px, phông Be Vietnam Pro, bố cục 390px (chỉ giả lập, chưa ký trên điện thoại), chín màn hình chức năng và bảy trang
+    thông tin (`tab:manhinh` thêm một dòng), menu "Khu vực làm việc"; `tab:onoffchain` ghi khai báo phát thải đọc được công khai;
+    `fig:goi-frontend` chuyển VerifierPage sang nhóm off-chain (VVB không ký giao dịch từ 29/11), thêm MintRow.
+  - Chương 4: mười ba tệp page.js, `tab:thongkema` 78 tệp 12.475 dòng (frontend 38 tệp, 7.516 dòng), câu về băm lại báo cáo ở /admin, dải sê-ri
+    ở /lookup; rút câu cuối kết chương và đặt `\enlargethispage{2\baselineskip}` trước kết chương để không thừa một trang.
+  - Ba mockup giữ nguyên bản 25/11 (thanh điều hướng một hàng). Bản dựng: 121 trang, 0 lỗi, không còn tham chiếu treo, số trang các chương như 26/12.
+
 ## 6. Việc còn mở
 
 ### Trong báo cáo (`[VIẾT SAU]`)
@@ -336,6 +413,14 @@ trùng macro. Nội dung từng chương:
 - (15/12) Đã commit 05e92e2 trên nhánh `bao-cao-tien-do-dot-2-2026-12-15` và push lên origin (không gồm `.claude/`).
   Sau đó hợp nhất (fast-forward) vào `main` và push `main` lên origin; nhánh cũ `bao-cao-chuong-2-3-2026-11-25` đã nằm
   trong `main` từ trước. `origin/main` nay khớp `main` cục bộ.
+
+- (Xong 26/12) Deploy lại hợp đồng phiên bản mới lên Sepolia.
+- (26/12) Các cột `TIMESTAMP` (không múi giờ) dùng `DEFAULT NOW()` hiển thị lệch 7 giờ khi backend chạy trên máy giờ Việt Nam còn
+  PostgreSQL chạy giờ UTC (Docker); hạn mức tải tệp 24 giờ vì vậy chỉ tính 17 giờ gần nhất. Cách sửa: đổi sang `TIMESTAMPTZ`.
+  `audit_logs` và `auth_nonces` đã dùng `TIMESTAMPTZ` nên không bị.
+- (26/12) Sinh viên đọc và viết lại mục 4.7; slide bảo vệ còn ghi 26 + 18 ca kiểm thử và 28 endpoint.
+- (26/12) Hai tệp `contracts.json` (backend, frontend) đang trỏ hợp đồng Sepolia mới. Làm giao diện trên mạng cục bộ thì chạy
+  `npm run export` trong `contracts/`; xong thì `node scripts/export-abi.js sepolia`.
 
 ### Lệch giữa thiết kế và mã nguồn (`[CẦN SỬA MÃ]`)
 - Không còn (đã sửa 29/11/2026). Tài liệu giải thích slide (artifact FcVevjJyqZ9bk8AEq38mxK) đã cập

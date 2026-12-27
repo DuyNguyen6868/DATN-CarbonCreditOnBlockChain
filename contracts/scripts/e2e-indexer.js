@@ -13,7 +13,7 @@ const { createIndexer } = require(path.join(backend, "src", "indexer"));
 async function main() {
   const [admin, issuer, owner, buyer] = await ethers.getSigners();
   const startBlock = (await ethers.provider.getBlockNumber()) + 1;
-  const nft = await ethers.deployContract("CarbonCreditNFT", [admin.address]);
+  const nft = await ethers.deployContract("CarbonCreditNFT", [0, admin.address]);
   const pool = await ethers.deployContract("CarbonPool", [await nft.getAddress()]);
   await nft.grantRole(await nft.ISSUER_ROLE(), issuer.address);
   await nft.grantRole(await nft.RETIREMENT_AGENT_ROLE(), await pool.getAddress());

@@ -43,7 +43,7 @@
   % Tầng dịch vụ off-chain
   \node[goi=3.3cm] (routes) at (-4.6,-0.5) {auth, users, projects,\\ documents, issuance,\\ registry, dashboard, cadtrust};
   \node[thegoi] (troutes) at (routes.north west) {routes};
-  \node[goi=2.6cm] (core) at (-0.8,-0.5) {auth.js (JWT, chữ ký ví)\\ validate.js, errors.js};
+  \node[goi=2.6cm] (core) at (-0.8,-0.5) {auth.js (JWT, chữ ký ví)\\ validate.js, limits.js,\\ files.js, audit.js, errors.js};
   \node[thegoi] at (core.north west) {core};
   \node[goi=3.3cm] (db) at (-4.6,-2.9) {db.js (truy vấn)\\ schema.sql (PostgreSQL)};
   \node[thegoi] at (db.north west) {db};
@@ -100,8 +100,8 @@
   % Gói app
   \node[lp, anchor=north] (root) at (1.1,4.6) {RootLayout};
   \node[nhomlop] (pub) at (4.6,4.6)  {\textit{trang công khai}\\ HomePage\\ ProjectPage\\ LookupPage\\ CertificatePage};
-  \node[nhomlop] (off) at (7.9,4.6)  {\textit{trang nghiệp vụ}\\ \textit{off-chain}\\ OwnerPage\\ DashboardPage};
-  \node[nhomlop] (onc) at (11.2,4.6) {\textit{trang ghi on-chain}\\ VerifierPage, RequestRow\\ WalletPage, RetireForm\\ AdminPage};
+  \node[nhomlop] (off) at (7.9,4.6)  {\textit{trang nghiệp vụ}\\ \textit{off-chain}\\ OwnerPage\\ VerifierPage, RequestRow\\ DashboardPage};
+  \node[nhomlop] (onc) at (11.2,4.6) {\textit{trang ghi on-chain}\\ AdminPage, MintRow\\ WalletPage, RetireForm};
   \node[khunggoi, fit=(root)(pub)(off)(onc)] (gapp) {};
   \node[thegoi] at (gapp.north west) {app};
   % Gói components (điểm (-0.6,0.5) nới khung sang trái để thẻ tên gói không nằm trên đường hợp thành)
@@ -136,7 +136,7 @@
   \draw[phuthuoc] (chain) -- (abi);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Thiết kế chi tiết các gói của frontend]{Thiết kế chi tiết các gói của frontend \hinhtao[Claude]{25/11/2026}}
+\caption[Thiết kế chi tiết các gói của frontend]{Thiết kế chi tiết các gói của frontend \hinhtao[Claude]{25/11/2026, Updated: 27/12/2026}}
 \label{fig:goi-frontend}
 \end{figure}}
 
@@ -293,26 +293,30 @@
     dung/.style={->, dashed}]
   % Thư viện OpenZeppelin
   \node[oz] (erc721) at (0.2,4.8) {ERC721URIStorage};
-  \node[oz] (ac)     at (3.0,4.8) {AccessControl};
+  \node[oz, align=center] (ac) at (3.0,4.8) {AccessControl\\DefaultAdminRules};
   \node[oz] (pa)     at (5.4,4.8) {Pausable};
   \node[oz] (erc20)  at (9.8,4.8) {ERC20};
   \node[oz] (recv)   at (12.2,4.8) {IERC721Receiver};
   \node[oz] (rg)     at (15.0,4.8) {ReentrancyGuard};
 
   \node[lop, anchor=north] (nft) at (2.8,3.8) {\lopUML{CarbonCreditNFT}{%
-      + ISSUER\_ROLE, RETIREMENT\_AGENT\_ROLE : bytes32\\
+      + ISSUER\_ROLE, PAUSER\_ROLE,\\
+      \quad RETIREMENT\_AGENT\_ROLE : bytes32\\
       - \_batches : mapping(uint256 $\Rightarrow$ CreditBatch)\\
       - \_certificates : RetirementCertificate[]\\
       + nextAvailableSerial : mapping(bytes32 $\Rightarrow$ uint256)\\
-      + documentUsed : mapping(bytes32 $\Rightarrow$ bool)}{%
+      + documentUsed : mapping(bytes32 $\Rightarrow$ bool)\\
+      + dailyMintLimit : uint256}{%
       + mintBatch(to, projectId, vintage, serialFrom, quantity,\\
       \quad documentHash, uri) : uint256 \quad \textit{onlyRole(ISSUER)}\\
       + retire(tokenId, amount, beneficiary, reason) : uint256\\
       + retireFor(retiree, tokenId, amount, beneficiary, reason)\\
       \quad \textit{onlyRole(RETIREMENT\_AGENT)}\\
-      + pause(), unpause() \quad \textit{onlyRole(DEFAULT\_ADMIN)}\\
+      + pause() \quad \textit{onlyRole(PAUSER)}\\
+      + unpause(), setDailyMintLimit(newLimit)\\
+      \quad \textit{onlyRole(DEFAULT\_ADMIN)}\\
       + getBatch(tokenId), remainingOf(tokenId), getCertificate(id)\\
-      \textit{sự kiện:} CreditMinted, CreditRetired}};
+      \textit{sự kiện:} CreditMinted, CreditRetired, DailyMintLimitChanged}};
 
   \node[lop, anchor=north] (pool) at (12.4,3.8) {\lopUML{CarbonPool}{%
       + credits : CarbonCreditNFT \quad \textit{immutable}\\
@@ -323,15 +327,16 @@
       + redeem(tokenId) : đốt PCC, trả NFT\\
       + retire(tokenId, amount, beneficiary, reason)\\
       + pooledTokenIds(), isPooled(tokenId)\\
+      \# \_update(...) : chặn chuyển PCC khi tạm dừng\\
       \textit{sự kiện:} Deposited, Redeemed, RetiredFromPool}};
 
-  \node[lop, anchor=north] (batch) at (2.8,-2.6) {\lopUML{$\ll$struct$\gg$ CreditBatch}{%
+  \node[lop, anchor=north] (batch) at (2.8,-4.7) {\lopUML{$\ll$struct$\gg$ CreditBatch}{%
       projectId : string; vintage : uint16\\
       serialFrom, quantity, retired : uint256\\
       documentHash : bytes32; issuer : address\\
       issuedAt : uint64}{\textit{(dữ liệu của một lô)}}};
 
-  \node[lop, anchor=north] (cert) at (12.4,-1.4) {\lopUML{$\ll$struct$\gg$ RetirementCertificate}{%
+  \node[lop, anchor=north] (cert) at (12.4,-2.0) {\lopUML{$\ll$struct$\gg$ RetirementCertificate}{%
       tokenId, serialFrom, serialTo, amount : uint256\\
       retiree : address\\
       beneficiary, reason : string; retiredAt : uint64}{\textit{(một chứng nhận hủy)}}};
@@ -347,7 +352,7 @@
   \draw[-{Diamond[open]}] (cert.west) -- ++(-1.2,0) |- ([yshift=4mm]nft.south east);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Biểu đồ lớp của các hợp đồng thông minh]{Biểu đồ lớp của các hợp đồng thông minh \hinhtao[Claude]{21/10/2026; Updated: 07/11/2026}}
+\caption[Biểu đồ lớp của các hợp đồng thông minh]{Biểu đồ lớp của các hợp đồng thông minh \hinhtao[Claude]{21/10/2026; Updated: 26/12/2026}}
 \label{fig:lophopdong}
 \end{figure}}
 
@@ -437,7 +442,8 @@
 \textbf{HTTP} & \textbf{Đường dẫn} & \textbf{Quyền} & \textbf{Chức năng}\\ \hline
 \endhead
 POST & /api/auth/nonce & Công khai & Lấy thông điệp đăng nhập cần ký\\ \hline
-POST & /api/auth/login & Công khai & Xác minh chữ ký ví, cấp JWT; tạo tài khoản lần đầu\\ \hline
+POST & /api/auth/login & Công khai & Xác minh chữ ký ví, mở phiên; tạo tài khoản lần đầu\\ \hline
+POST & /api/auth/logout & Đã đăng nhập & Đăng xuất, hủy mọi phiên của ví\\ \hline
 GET & /api/auth/me & Đã đăng nhập & Thông tin tài khoản\\ \hline
 GET & /api/users & ADMIN & Danh sách tài khoản\\ \hline
 PATCH & /api/users/:address/role & ADMIN & Đổi vai trò\\ \hline
@@ -446,7 +452,7 @@ GET & /api/projects/:id & Công khai & Chi tiết dự án, vị trí, các bên
 POST & /api/projects & PROJECT\_\allowbreak OWNER & Đăng ký dự án\\ \hline
 PATCH & /api/projects/:id & Chủ dự án, ADMIN & Sửa thông tin; ADMIN đổi trạng thái\\ \hline
 POST & /api/projects/:id/validations & Chủ dự án & Gắn hồ sơ PDD đã thẩm định với dự án\\ \hline
-POST & /api/documents & Đã đăng nhập & Tải hồ sơ, trả mã băm keccak256\\ \hline
+POST & /api/documents & Chủ dự án, VVB, ADMIN & Tải hồ sơ, trả mã băm keccak256\\ \hline
 GET & /api/documents/:hash & Công khai & Thông tin, tải hồ sơ để đối chiếu mã băm\\ \hline
 POST & /api/issuance-requests & PROJECT\_\allowbreak OWNER & Gửi yêu cầu cấp tín chỉ\\ \hline
 GET & /api/issuance-requests[/:id] & Chủ dự án, VVB, ADMIN & Xem yêu cầu (kèm tham số mint nếu đã duyệt)\\ \hline
@@ -481,21 +487,21 @@ GET & /api/cadtrust/projects/:id & Công khai & Xuất dữ liệu dự án theo
   \tinnhan[<-]{3.6}{7.2}{-2.7}{địa chỉ ví}
   \node[draw, fill=white, font=\scriptsize, anchor=west] at (3.75,-3.15) {kiểm tra mã mạng (chainId)};
   \tinnhan{3.6}{10.8}{-4.15}{POST /api/auth/nonce \{address\}}
-  \tinnhan{10.8}{14.4}{-4.85}{DELETE, INSERT auth\_nonces}
-  \tinnhan[<-]{3.6}{10.8}{-5.55}{message (địa chỉ ví, nonce)}
+  \tinnhan{10.8}{14.4}{-4.85}{INSERT auth\_nonces}
+  \tinnhan[<-]{3.6}{10.8}{-5.55}{message (tên miền, địa chỉ ví, nonce, hạn)}
   \tinnhan{3.6}{7.2}{-6.25}{personal\_sign(message)}
   \tinnhan[<-]{0}{7.2}{-6.95}{hiển thị thông điệp cần ký}
   \tinnhan{0}{7.2}{-7.65}{đồng ý ký}
   \tinnhan[<-]{3.6}{7.2}{-8.35}{signature}
-  \tinnhan{3.6}{10.8}{-9.05}{POST /api/auth/login \{address, signature, role\}}
-  \tinnhan{10.8}{14.4}{-9.75}{SELECT nonce}
+  \tinnhan{3.6}{10.8}{-9.05}{POST /api/auth/login \{address, nonce, signature, role\}}
+  \tinnhan{10.8}{14.4}{-9.75}{DELETE nonce}
   \node[draw, fill=white, font=\scriptsize, align=left, anchor=west] at (10.95,-10.3) {verifyMessage(message,\\ signature) = address?};
-  \tinnhan{10.8}{14.4}{-11.55}{DELETE nonce; SELECT, INSERT app\_users}
-  \tinnhan[<-]{3.6}{10.8}{-12.25}{JWT (8 giờ), thông tin tài khoản}
-  \node[draw, fill=white, font=\scriptsize, anchor=west] at (3.75,-12.8) {lưu JWT; hiện menu theo vai trò};
+  \tinnhan{10.8}{14.4}{-11.75}{SELECT, INSERT\\ app\_users, audit\_logs}
+  \tinnhan[<-]{3.6}{10.8}{-12.25}{cookie HttpOnly (2 giờ), thông tin tài khoản}
+  \node[draw, fill=white, font=\scriptsize, anchor=west] at (3.75,-12.8) {hiện menu theo vai trò};
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Biểu đồ tuần tự đăng nhập bằng chữ ký ví]{Biểu đồ tuần tự đăng nhập bằng chữ ký ví \hinhtao[Claude]{25/11/2026}}
+\caption[Biểu đồ tuần tự đăng nhập bằng chữ ký ví]{Biểu đồ tuần tự đăng nhập bằng chữ ký ví \hinhtao[Claude]{25/11/2026; Updated: 26/12/2026}}
 \label{fig:tuantu-login}
 \end{figure}}
 

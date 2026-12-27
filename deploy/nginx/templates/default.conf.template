@@ -1,0 +1,88 @@
+# Nginx là lớp chặn thứ hai (sau Cloudflare, trước Express): loại bớt lưu lượng xấu bằng C thay vì để Node xử lý.
+
+# Lấy IP thật khi đứng sau Cloudflare. Tệp trống nghĩa là chưa dùng Cloudflare.
+include /etc/nginx/cloudflare.conf;
+
+limit_req_zone  $binary_remote_addr zone=pages:10m rate=30r/s;
+limit_req_zone  $binary_remote_addr zone=api:10m   rate=20r/s;
+limit_req_zone  $binary_remote_addr zone=auth:10m  rate=30r/m;
+limit_req_zone  $binary_remote_addr zone=upload:10m rate=6r/m;
+limit_conn_zone $binary_remote_addr zone=perip:10m;
+limit_req_status  429;
+limit_conn_status 429;
+
+server_tokens off;
+
+# Chống Slowloris: khách gửi nhỏ giọt bị ngắt sau vài giây thay vì chiếm kết nối.
+client_header_timeout 10s;
+client_body_timeout   10s;
+send_timeout          10s;
+reset_timedout_connection on;
+client_header_buffer_size   2k;
+large_client_header_buffers 4 8k;
+
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+ssl_session_cache shared:SSL:10m;
+ssl_session_timeout 1d;
+ssl_session_tickets off;
+
+upstream backend  { server backend:4000;  keepalive 16; }
+upstream frontend { server frontend:3000; keepalive 16; }
+
+# Yêu cầu gọi thẳng bằng IP hoặc tên miền lạ: đóng kết nối, không trả lời.
+server {
+    listen 8080 default_server;
+    return 444;
+}
+server {
+    listen 8443 ssl default_server;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 8080;
+    server_name ${DOMAIN};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 8443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    # Bật khi dùng Cloudflare Authenticated Origin Pulls (xem CLOUDFLARE.md):
+    # ssl_client_certificate /etc/nginx/certs/cloudflare-origin-pull-ca.pem;
+    # ssl_verify_client on;
+
+    keepalive_timeout 30s;
+    limit_conn perip 40;
+    client_max_body_size 100k;
+
+    proxy_hide_header Strict-Transport-Security; # tránh trùng với header của Express
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    # Ghi đè chứ không nối thêm: giá trị X-Forwarded-For do khách tự gửi bị bỏ, backend đặt TRUST_PROXY=1.
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+
+    location = /api/auth/nonce { limit_req zone=auth burst=10 nodelay; proxy_pass http://backend; }
+    location = /api/auth/login { limit_req zone=auth burst=10 nodelay; proxy_pass http://backend; }
+
+    location = /api/documents {
+        limit_req zone=upload burst=5 nodelay;
+        client_max_body_size 21m;
+        proxy_pass http://backend; # Nginx nhận đủ tệp rồi mới chuyển, khách mạng chậm không giữ RAM của Node
+    }
+
+    location /api/ { limit_req zone=api burst=40 nodelay; proxy_pass http://backend; }
+
+    location / { limit_req zone=pages burst=60 nodelay; proxy_pass http://frontend; }
+}

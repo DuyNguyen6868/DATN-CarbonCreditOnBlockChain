@@ -588,13 +588,14 @@
   \node[bang] (user) at (0,3.8) {\bangERD{app\_users}{\textbf{wallet\_address}\\ role, organization\\ email}};
   \node[bang] (req)  at (4.8,2.8) {\bangERD{issuance\_requests}{\textbf{id}, \textit{project\_id}\\ requested\_by, quantity\\ vintage\_year, status\\ monitoring\_doc\_hash\\ verification\_doc\_hash\\ serial\_from, token\_id}};
   \node[bang] (doc)  at (9.6,3.4) {\bangERD{documents}{\textbf{id}\\ sha3\_hash (unique)\\ file\_name, storage\_path\\ uploaded\_by}};
-  \node[bang] (ret)  at (9.6,-5.4) {\bangERD{retirements}{\textbf{certificate\_id}\\ token\_id, retiree\_address\\ amount, serial\_from/to\\ beneficiary, tx\_hash}};
+  \node[bang] (ret)  at (9.6,-5.9) {\bangERD{retirements}{\textbf{certificate\_id}\\ token\_id, retiree\_address\\ amount, serial\_from/to\\ beneficiary, tx\_hash}};
   \node[bang] (emi)  at (4.8,5.6) {\bangERD{emission\_declarations}{\textbf{id}, \textit{wallet\_address}\\ year (unique theo ví)\\ emissions\_tco2e\\ allowance\_tco2e}};
   \node[bang] (evt)  at (4.8,-5.4) {\bangERD{chain\_events}{\textbf{tx\_hash, log\_index}\\ block\_number\\ event\_name, payload}};
-  % Thêm ngày 25/11/2026: hai bảng còn thiếu so với schema.sql (đủ 15 bảng)
-  \node[bang] (non)  at (-4.6,4.0) {\bangERD{auth\_nonces}{\textbf{wallet\_address}\\ nonce, created\_at}};
+  % Thêm ngày 25/11/2026: hai bảng còn thiếu so với schema.sql (khi đó đủ 15 bảng); audit_logs thêm ngày 26/12/2026 (đủ 16 bảng)
+  \node[bang] (non)  at (-4.6,4.0) {\bangERD{auth\_nonces}{\textbf{nonce}\\ wallet\_address\\ message, expires\_at}};
+  \node[bang] (aud)  at (-4.6,-5.6) {\bangERD{audit\_logs}{\textbf{id}\\ actor, action\\ target, detail, ip}};
   \node[bang] (syn)  at (0.6,-6.3) {\bangERD{sync\_state}{\textbf{id}\\ last\_block}};
-  \draw[lk, dashed] (non) -- node[n, pos=0.2]{0..1} node[n, pos=0.8]{1} (user);
+  \draw[lk, dashed] (non) -- node[n, pos=0.2]{0..n} node[n, pos=0.8]{0..1} (user);
 
   \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (loc);
   \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (sh);
@@ -606,10 +607,10 @@
   \draw[lk] (user) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (proj);
   \draw[lk] (proj) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (req);
   \draw[lk] (user) -- node[n, pos=0.2]{1} node[n, pos=0.8]{n} (emi);
-  \draw[lk, dashed] (unit) -- node[n, pos=0.2]{0..1} node[n, pos=0.8]{1} (ret);
+  \draw[lk, dashed] (unit) -- node[n, pos=0.2, right=1pt]{1} node[n, pos=0.8, right=1pt]{0..1} (ret);
   \draw[lk, dashed] (req) -- node[n]{mã băm} (doc);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Sơ đồ dữ liệu quan hệ của cơ sở dữ liệu off-chain]{Sơ đồ dữ liệu quan hệ của cơ sở dữ liệu off-chain (in đậm: khóa chính; in nghiêng: khóa ngoại; nền xám: bảng theo CAD Trust V2.0; nét đứt: liên kết qua giá trị, không khai báo khóa ngoại) \hinhtao[Claude]{21/10/2026; Updated: 15/12/2026}}
+\caption[Sơ đồ dữ liệu quan hệ của cơ sở dữ liệu off-chain]{Sơ đồ dữ liệu quan hệ của cơ sở dữ liệu off-chain (chỉ thể hiện các cột chính; in đậm: khóa chính; in nghiêng: khóa ngoại; nền xám: bảng theo CAD Trust V2.0; nét đứt: liên kết qua giá trị, không khai báo khóa ngoại) \hinhtao[Claude]{21/10/2026; Updated: 26/12/2026}}
 \label{fig:dl-quanhe}
 \end{figure}}

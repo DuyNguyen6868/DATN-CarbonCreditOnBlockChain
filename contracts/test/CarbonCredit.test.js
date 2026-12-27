@@ -11,7 +11,7 @@ const URI = "ipfs://bafy-demo/metadata.json";
 async function deployFixture() {
   const [admin, issuer, owner, buyer, other] = await ethers.getSigners();
   const NFT = await ethers.getContractFactory("CarbonCreditNFT");
-  const nft = await NFT.deploy(admin.address);
+  const nft = await NFT.deploy(0, admin.address);
   const Pool = await ethers.getContractFactory("CarbonPool");
   const pool = await Pool.deploy(await nft.getAddress());
 

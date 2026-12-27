@@ -329,7 +329,7 @@ Sê-ri đầu = sê-ri đầu của lô + số đã hủy; sê-ri cuối = sê-r
 5. So với `documentHash` ở bước 2. Khớp: tệp đúng từng byte là tệp có mã băm đã neo. Không khớp: tệp đã bị thay
    hoặc không phải báo cáo của lô này. Không tải được tệp: không kiểm tra được nội dung, vì chuỗi chỉ giữ mã băm.
 
-Khớp không có nghĩa là nội dung báo cáo đúng thực tế. Lô #1 trên Sepolia neo mã băm bắt đầu bằng `0xd290c157`.
+Khớp không có nghĩa là nội dung báo cáo đúng thực tế. Lô #1 trên Sepolia (hợp đồng triển khai 26/12/2026) neo mã băm bắt đầu bằng `0x6a28ab7d`.
 
 ### Câu 17
 

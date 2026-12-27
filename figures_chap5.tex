@@ -6,6 +6,8 @@
 %   \BangDoPhu       : độ phủ mã hợp đồng                  (tab:dophu)
 %   \BangGas         : chi phí gas các thao tác chính      (tab:gas)
 %   \BangTinhToanKep : kịch bản chống tính toán kép        (tab:tinhtoankep)
+%   \BangBaoMat      : các kiểu tấn công và cơ chế chặn    (tab:baomat, mục Bảo mật, 26/12/2026)
+% Độ phủ, gas đo lại 26/12/2026 (38/38 Hardhat, 45/45 backend).
 % CHẠY LẠI và cập nhật số liệu nếu sửa hợp đồng. Cột "Use case" điền ngày 30/11/2026 theo Bảng tab:usecase
 % (chạy lại 30/11/2026: 26/26 Hardhat, 18/18 API, demo.js chặn đủ 4 tình huống).
 % ============================================================
@@ -36,7 +38,7 @@ TC-10 & Không hủy quá số còn lại, không hủy 0, bắt buộc có ngư
 TC-11 & Người không sở hữu không hủy được; người được approve thì hủy được & UC09 & Đạt\\ \hline
 TC-12 & retireFor chỉ dành cho RETIREMENT\_AGENT\_ROLE đang giữ NFT & UC09 & Đạt\\ \hline
 TC-13 & getBatch của lô không tồn tại bị từ chối & UC11 & Đạt\\ \hline
-TC-14 & Cơ quan quản lý tạm dừng thì chặn mint, chuyển nhượng và hủy & UC03 & Đạt\\ \hline
+TC-14 & Cơ quan quản lý tạm dừng thì chặn mint, chuyển nhượng (cả PCC) và hủy & UC03 & Đạt\\ \hline
 TC-15 & Hỗ trợ các interface ERC-721 và AccessControl & -- & Đạt\\ \hline
 \multicolumn{4}{|l|}{\textit{Pool ERC-20 (giao dịch từng phần)}}\\ \hline
 TC-16 & Nạp NFT vào pool nhận đúng số token, NFT bị khóa trong pool & UC07 & Đạt\\ \hline
@@ -87,6 +89,40 @@ E2E-02 & Kiểm thử toàn hệ thống đang chạy: đăng nhập ví, đăng
 \end{longtable}
 \endgroup}
 
+\newcommand{\BangBaoMat}{%
+\begin{table}[!htbp]
+\centering
+\caption{Các kiểu tấn công chính và cơ chế chặn}
+\label{tab:baomat}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|L{2.6cm}|}
+\hline
+\HD{Kiểu tấn công} & \HD{Cơ chế chặn} & \HD{Kiểm thử} \\
+\hline
+SQL injection, dữ liệu sai kiểu & Truy vấn tham số; kiểm tra kiểu và độ dài mọi đầu vào; tài khoản CSDL có quyền tối thiểu & SEC-01, SEC-02 \\
+\hline
+XSS & Chỉ nhận liên kết http, https; CSP có nonce cho mỗi trang; phiên trong cookie HttpOnly & SEC-03, SEC-10 \\
+\hline
+CSRF, giả hoặc dùng lại phiên & Cookie SameSite, kiểm tra Origin; nonce dùng một lần, có hạn; khóa JWT yếu thì máy chủ không khởi động & SEC-04 đến SEC-11 \\
+\hline
+DoS, DDoS, Slowloris & Giới hạn tần suất ở Nginx và Express, ngắt kết nối chậm; Cloudflare cho tấn công phân tán & SEC-12 đến SEC-15, SEC-18, thử tải \\
+\hline
+Tệp độc hại, path traversal & Kiểm tra định dạng theo nội dung tệp; lưu theo mã băm; tải về dạng đính kèm & SEC-16, SEC-17 \\
+\hline
+Vượt quyền, tự duyệt hồ sơ & Kiểm tra chủ sở hữu ở mỗi endpoint; cấm tự duyệt; nhật ký kiểm toán chỉ thêm & SEC-06, SEC-19 đến SEC-23 \\
+\hline
+Dữ liệu on-chain độc hại, reorg & Hợp đồng giới hạn độ dài chuỗi; bộ đồng bộ ghi nhận sự kiện lỗi rồi đi tiếp, chờ đủ số xác nhận & SC-10, SEC-25 đến SEC-27 \\
+\hline
+Reentrancy & ReentrancyGuard; phát sự kiện trước khi gọi ra ngoài & SC-01 đến SC-03, SC-12 \\
+\hline
+Lộ khóa phát hành hoặc khóa quản trị & Hạn mức phát hành theo ngày; vai trò tạm dừng riêng; chuyển quyền quản trị hai bước có thời gian chờ & SC-04 đến SC-09 \\
+\hline
+Thư viện có lỗ hổng, lộ bí mật & Cập nhật thư viện, quét tự động bằng npm audit, Slither và gitleaks & CI \\
+\hline
+\end{tabularx}
+\end{table}}
+
 \newcommand{\BangDoPhu}{%
 \begin{table}[htbp]
 \centering
@@ -95,9 +131,9 @@ E2E-02 & Kiểm thử toàn hệ thống đang chạy: đăng nhập ví, đăng
 \begin{tabular}{|l|r|r|r|r|}
 \hline
 \textbf{Tệp} & \textbf{Câu lệnh} & \textbf{Nhánh} & \textbf{Hàm} & \textbf{Dòng}\\ \hline
-CarbonCreditNFT.sol & 100\% & 94,44\% & 100\% & 100\%\\ \hline
-CarbonPool.sol & 100\% & 75,00\% & 100\% & 100\%\\ \hline
-\textbf{Tổng} & \textbf{100\%} & \textbf{88,46\%} & \textbf{100\%} & \textbf{100\%}\\ \hline
+CarbonCreditNFT.sol & 100\% & 100\% & 100\% & 100\%\\ \hline
+CarbonPool.sol & 100\% & 88,89\% & 100\% & 100\%\\ \hline
+\textbf{Tổng} & \textbf{100\%} & \textbf{96,88\%} & \textbf{100\%} & \textbf{100\%}\\ \hline
 \end{tabular}
 \end{table}}
 
@@ -110,16 +146,16 @@ CarbonPool.sol & 100\% & 75,00\% & 100\% & 100\%\\ \hline
 \begin{tabular}{|l|l|r|r|r|}
 \hline
 \textbf{Hợp đồng} & \textbf{Thao tác} & \textbf{Nhỏ nhất} & \textbf{Lớn nhất} & \textbf{Trung bình}\\ \hline
-CarbonCreditNFT & Triển khai & -- & -- & 2.431.505\\ \hline
-CarbonPool & Triển khai & -- & -- & 1.167.793\\ \hline
-CarbonCreditNFT & mintBatch & 260.505 & 294.705 & 288.127\\ \hline
-CarbonCreditNFT & retire (trực tiếp) & 206.215 & 261.001 & 243.049\\ \hline
-CarbonCreditNFT & transferFrom & -- & -- & 57.310\\ \hline
-CarbonCreditNFT & safeTransferFrom vào pool & -- & -- & 182.071\\ \hline
-CarbonPool & deposit & 116.482 & 184.882 & 157.522\\ \hline
-CarbonPool & transfer (PCC) & 29.683 & 51.595 & 47.208\\ \hline
-CarbonPool & retire (từ pool) & 262.346 & 282.681 & 274.041\\ \hline
-CarbonPool & redeem & -- & -- & 84.162\\ \hline
+CarbonCreditNFT & Triển khai & -- & -- & 3.138.358\\ \hline
+CarbonPool & Triển khai & -- & -- & 1.211.809\\ \hline
+CarbonCreditNFT & mintBatch & 268.766 & 320.090 & 275.660\\ \hline
+CarbonCreditNFT & retire (trực tiếp) & 206.345 & 261.131 & 243.179\\ \hline
+CarbonCreditNFT & transferFrom & -- & -- & 57.288\\ \hline
+CarbonCreditNFT & safeTransferFrom & 114.471 & 182.871 & 169.189\\ \hline
+CarbonPool & deposit & 117.282 & 185.682 & 158.322\\ \hline
+CarbonPool & transfer (PCC) & 34.981 & 56.893 & 52.388\\ \hline
+CarbonPool & retire (từ pool) & 263.320 & 838.615 & 355.529\\ \hline
+CarbonPool & redeem & 71.122 & 84.802 & 80.242\\ \hline
 \end{tabular}
 \end{table}}
 
@@ -235,7 +271,7 @@ Mọi sự kiện & Ghi vào chain\_events theo khóa (tx\_hash, log\_index); l�
 \hline
 \HD{Tác nhân} & \HD{Vai trò off-chain} & \HD{Vai trò on-chain} & \HD{Thao tác chính} \\
 \hline
-Cơ quan quản lý & ADMIN & DEFAULT\_\allowbreak{}ADMIN\_\allowbreak{}ROLE (ví gốc), ISSUER\_\allowbreak{}ROLE (mỗi ví ADMIN) & Phát hành lô, cấp và thu hồi vai trò, tạm dừng hợp đồng \\
+Cơ quan quản lý & ADMIN & DEFAULT\_\allowbreak{}ADMIN\_\allowbreak{}ROLE và PAUSER\_\allowbreak{}ROLE (ví gốc), ISSUER\_\allowbreak{}ROLE (mỗi ví ADMIN) & Phát hành lô, cấp và thu hồi vai trò, tạm dừng hợp đồng \\
 \hline
 VVB & VERIFIER & Không có & Phê duyệt hoặc từ chối yêu cầu cấp, tải báo cáo thẩm định \\
 \hline

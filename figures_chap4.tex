@@ -135,14 +135,15 @@ Vai trò trong đồ án & Token PCC của pool & NFT đại diện cho lô tín
 \begin{tabularx}{\textwidth}{|p{3.2cm}|p{4.4cm}|X|}
 \hline
 \textbf{Thành phần} & \textbf{Công nghệ (phiên bản)} & \textbf{Vai trò}\\ \hline
-Hợp đồng thông minh & Solidity 0.8.24, OpenZeppelin Contracts 5.1.0 & ERC-721, ERC-20, AccessControl, Pausable, ReentrancyGuard\\ \hline
+Hợp đồng thông minh & Solidity 0.8.24, OpenZeppelin Contracts 5.1.0 & ERC-721, ERC-20, phân quyền, Pausable, ReentrancyGuard\\ \hline
 Môi trường phát triển & Hardhat 2.29, hardhat-toolbox 5 (ethers 6, Mocha/Chai, solidity-coverage, gas reporter) & Biên dịch, kiểm thử, đo độ phủ và gas, triển khai, verify mã trên Etherscan\\ \hline
 Mạng blockchain & Hardhat Network (cục bộ), Ethereum Sepolia & Kiểm thử và triển khai thử nghiệm\\ \hline
-Backend & Node.js 22.14, Express 4.21, jsonwebtoken 9, multer 1.4 & API REST, xác thực bằng chữ ký ví, tải hồ sơ\\ \hline
-Cơ sở dữ liệu & PostgreSQL 16 (Docker, thư viện pg 8.13); pg-mem 3 khi kiểm thử & Lưu dữ liệu off-chain theo mô hình CAD Trust\\ \hline
-Đồng bộ sự kiện & ethers 6.13 (JsonRpcProvider, queryFilter) & Đọc sự kiện on-chain vào CSDL\\ \hline
+Backend & Node.js 22.14, Express 4.22, jsonwebtoken 9, multer 2.5, helmet 8, express-rate-limit 8 & API REST, xác thực bằng chữ ký ví, tải hồ sơ, giới hạn tần suất\\ \hline
+Cơ sở dữ liệu & PostgreSQL 16 (Docker, thư viện pg 8.23); pg-mem 3 khi kiểm thử & Lưu dữ liệu off-chain theo mô hình CAD Trust\\ \hline
+Đồng bộ sự kiện & ethers 6.18 (JsonRpcProvider, queryFilter) & Đọc sự kiện on-chain vào CSDL\\ \hline
 Kiểm thử API & node:test (Node.js 22), supertest 7 & Gọi API trên CSDL trong bộ nhớ\\ \hline
-Frontend & Next.js 14.2 (App Router), React 18.3, ethers 6.13 & Giao diện web, kết nối MetaMask\\ \hline
+Frontend & Next.js 16.5 (App Router), React 19.3, ethers 6.18 & Giao diện web, kết nối MetaMask\\ \hline
+Triển khai & Docker Compose, Nginx & Đóng gói, TLS, giới hạn tần suất\\ \hline
 Ví & MetaMask (tiện ích trình duyệt) & Ký đăng nhập và ký giao dịch\\ \hline
 \end{tabularx}
 \end{table}}
@@ -158,6 +159,7 @@ Ví & MetaMask (tiện ích trình duyệt) & Ký đăng nhập và ký giao d�
 \texttt{\quad\quad contracts/CarbonCreditNFT.sol} & lô tín chỉ ERC-721: mint, retire\\
 \texttt{\quad\quad contracts/CarbonPool.sol} & pool ERC-20: deposit, redeem, retire\\
 \texttt{\quad\quad test/CarbonCredit.test.js} & 26 ca kiểm thử TC-01 đến TC-26\\
+\texttt{\quad\quad test/Security.test.js} & 12 ca bảo mật SC-01 đến SC-12\\
 \texttt{\quad\quad scripts/deploy.js} & triển khai, cấp quyền\\
 \texttt{\quad\quad scripts/demo.js} & kịch bản demo tính toán kép, đo gas\\
 \texttt{\quad\quad scripts/e2e-indexer.js} & kiểm thử on-chain $\rightarrow$ CSDL\\
@@ -169,16 +171,18 @@ Ví & MetaMask (tiện ích trình duyệt) & Ký đăng nhập và ký giao d�
 \texttt{\quad\quad src/routes/*.js} & tám nhóm endpoint API\\
 \texttt{\quad\quad src/indexer.js} & đồng bộ sự kiện on-chain\\
 \texttt{\quad\quad test/api.test.js} & 18 ca kiểm thử API-01 đến API-18\\
+\texttt{\quad\quad test/security.test.js} & 27 ca bảo mật SEC-01 đến SEC-27\\
 \texttt{\quad frontend/} & \textit{Next.js}\\
-\texttt{\quad\quad app/} & chín màn hình giao diện\\
+\texttt{\quad\quad app/} & chín màn hình chức năng, bảy trang thông tin\\
 \texttt{\quad\quad components/WalletProvider.js} & đăng nhập bằng ví\\
 \texttt{\quad\quad lib/chain.js, lib/api.js} & gọi hợp đồng và API\\
+\texttt{\quad deploy/} & \textit{Docker Compose, Nginx, Cloudflare}\\
 \end{tabular}
-\caption[Cấu trúc thư mục mã nguồn]{Cấu trúc thư mục mã nguồn \hinhtao[Claude]{21/10/2026, Updated: 30/11/2026}}
+\caption[Cấu trúc thư mục mã nguồn]{Cấu trúc thư mục mã nguồn \hinhtao[Claude]{21/10/2026, Updated: 27/12/2026}}
 \label{fig:cautrucma}
 \end{figure}}
 
-% ---------- Thống kê mã nguồn (đếm ngày 30/11/2026, chỉ tệp .sol, .js, .sql, .css do sinh viên viết) ----------
+% ---------- Thống kê mã nguồn (đếm ngày 27/12/2026, chỉ tệp .sol, .js, .sql, .css do sinh viên viết) ----------
 \newcommand{\BangThongKeMa}{%
 \begin{table}[!htbp]
 \centering
@@ -189,17 +193,17 @@ Ví & MetaMask (tiện ích trình duyệt) & Ký đăng nhập và ký giao d�
 \hline
 \HD{Thành phần} & \HD{Số tệp} & \HD{Số dòng} & \HD{Nội dung chính} \\
 \hline
-Smart contract & 2 & 387 & 2 hợp đồng, 5 sự kiện riêng, 10 lỗi tùy chỉnh \\
+Smart contract & 2 & 461 & 2 hợp đồng, 6 sự kiện riêng, 14 lỗi tùy chỉnh \\
 \hline
-Kiểm thử và script hợp đồng & 7 & 829 & 26 ca kiểm thử đơn vị, 6 script triển khai, demo, kiểm thử tích hợp \\
+Kiểm thử và script hợp đồng & 11 & 1.290 & 38 ca kiểm thử đơn vị, 1 hợp đồng tấn công mẫu, 8 script triển khai, demo, kiểm thử tích hợp \\
 \hline
-Backend & 17 & 1.506 & 8 router, 28 endpoint, bộ đồng bộ sự kiện, lược đồ 15 bảng \\
+Backend & 24 & 2.267 & 8 router, 29 endpoint, bộ đồng bộ sự kiện, lược đồ 16 bảng \\
 \hline
-Kiểm thử backend & 2 & 408 & 18 ca kiểm thử API \\
+Kiểm thử backend & 3 & 941 & 45 ca kiểm thử API và bảo mật \\
 \hline
-Frontend & 17 & 1.479 & 9 màn hình, 4 thành phần dùng chung, 2 tệp thư viện \\
+Frontend & 38 & 7.516 & 9 màn hình chức năng, 7 trang thông tin, 8 tệp thành phần dùng chung, 3 tệp thư viện \\
 \hline
-\textbf{Tổng} & \textbf{45} & \textbf{4.609} & \\
+\textbf{Tổng} & \textbf{78} & \textbf{12.475} & \\
 \hline
 \end{tabularx}
 \end{table}}
@@ -217,13 +221,13 @@ Frontend & 17 & 1.479 & 9 màn hình, 4 thành phần dùng chung, 2 tệp thư 
   \node[hop] (br)  at (0,0)    {\textbf{Trình duyệt}\\ giao diện Next.js\\ + MetaMask};
   \node[hop] (fe)  at (0,-3.2) {\textbf{Frontend}\\ Next.js, cổng 3000};
   \node[hop] (be)  at (5.2,0)  {\textbf{Backend}\\ Express, cổng 4000\\ + bộ đồng bộ sự kiện};
-  \node[hop] (db)  at (10.4,0) {\textbf{PostgreSQL 16}\\ (Docker)\\ CSDL\\ carbon\_sepolia};
+  \node[hop] (db)  at (10.4,0) {\textbf{PostgreSQL 16}\\ (Docker)\\ CSDL\\ carbon\_sepolia\_v2};
   \node[hop] (fs)  at (10.4,-3.2) {\textbf{Kho tệp}\\ thư mục uploads/};
   \node[hop] (rpc) at (5.2,-3.2) {\textbf{Nút RPC công khai}\\ publicnode.com};
   \node[hop, fill=gray!10] (eth) at (5.2,-6.0) {\textbf{Ethereum Sepolia}\\ CarbonCreditNFT, CarbonPool};
   \node[hop] (scan) at (10.4,-6.0) {\textbf{Etherscan}\\ tra cứu giao dịch,\\ mã nguồn đã verify};
   \draw[->] (fe) -- node[nhan, left] {tải trang\\ (HTTP)} (br);
-  \draw[<->] (br) -- node[nhan, above] {REST/JSON\\ + JWT} (be);
+  \draw[<->] (br) -- node[nhan, above] {REST/JSON\\ + cookie} (be);
   \draw[<->] (be) -- node[nhan, above] {SQL} (db);
   \draw[->] (be) -- node[nhan, right] {lưu tệp} (fs);
   \draw[->] (be) -- node[nhan, right] {đọc sự kiện} (rpc);
@@ -233,7 +237,7 @@ Frontend & 17 & 1.479 & 9 màn hình, 4 thành phần dùng chung, 2 tệp thư 
   \draw[->] (eth) -- node[nhan, above] {đọc khối} (scan);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Sơ đồ triển khai hệ thống]{Sơ đồ triển khai hệ thống \hinhtao[Claude]{21/10/2026, Updated: 30/11/2026}}
+\caption[Sơ đồ triển khai hệ thống]{Sơ đồ triển khai hệ thống \hinhtao[Claude]{21/10/2026, Updated: 26/12/2026}}
 \label{fig:trienkhai}
 \end{figure}}
 
@@ -241,7 +245,7 @@ Frontend & 17 & 1.479 & 9 màn hình, 4 thành phần dùng chung, 2 tệp thư 
 \newcommand{\BangSepolia}{%
 \begin{table}[!htbp]
 \centering
-\caption{Hợp đồng và giao dịch mẫu trên testnet Sepolia}
+\caption{Hợp đồng và giao dịch mẫu trên testnet Sepolia (phiên bản ngày 26/12/2026)}
 \label{tab:sepolia}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
@@ -251,29 +255,29 @@ Frontend & 17 & 1.479 & 9 màn hình, 4 thành phần dùng chung, 2 tệp thư 
 \hline
 Ví cơ quan quản lý & \texttt{0x0AD34A1BDd421F316f6Db16aD87469AB47635Cd7} & -- \\
 \hline
-Hợp đồng CarbonCreditNFT & \texttt{0xe334873023AEd8E84E725Db27B0eEf1b928b617C} & -- \\
+Hợp đồng CarbonCreditNFT & \texttt{0x28a4834F30D7D8aF69b8D2F9070F5f18164264c8} & 21.879.740 \\
 \hline
-Hợp đồng CarbonPool & \texttt{0x5867bcdb5f2593c529910C992636167A08162D70} & -- \\
+Hợp đồng CarbonPool & \texttt{0x33FdB90538A69cf21707a7A04A2B86c9fFdA82D4} & 8.307.916 \\
 \hline
-Phát hành lô \#1, sê-ri 1--1000 & \texttt{0x985f02e8125552a257daeb6f284acb25}\newline\texttt{0c576ffcf9725f198eda3135fe60891c} & 1.484.784 \\
+Phát hành lô \#1, sê-ri 1--1000 & \texttt{0x9235110c7cdadd678558d136a5d22e12}\newline\texttt{9044574b87fcad8c20575ab5d46457b7} & 1.598.177 \\
 \hline
-Nạp lô \#1 vào pool & \texttt{0x3506823e7c1e310ece72f9ed8fb8e000}\newline\texttt{284bc1534de8617f6b4582cf2d069415} & 712.187 \\
+Nạp lô \#1 vào pool & \texttt{0xb316f52aa2f5c908f469a0b3ca8b124f}\newline\texttt{47c708edc065d67fa34bf61f3697fef7} & 712.987 \\
 \hline
-Chuyển 300 PCC cho Công ty B & \texttt{0xd23539bf2e939626dc2f044c42c14432}\newline\texttt{0c76cfabc5bc4c7c3b2e6611e1b94ca0} & 140.815 \\
+Chuyển 300 PCC cho Công ty B & \texttt{0x8c6bf80ff95f351a0a4429581dcab589}\newline\texttt{fa6a847293993a67a6a17ca88507fca3} & 146.513 \\
 \hline
-Công ty B hủy sê-ri 1--300 & \texttt{0x4ecfd896d58e99c35a7ced216f29f207}\newline\texttt{b9daed1fff3aeb2e9db765dfabfd2dc2} & 1.164.597 \\
+Công ty B hủy sê-ri 1--300 & \texttt{0xcbd7cffdc5f17a98b64ab7ab89a1ec34}\newline\texttt{667ad4ae269611f080759f885fe4b999} & 1.165.571 \\
 \hline
 \end{tabularx}
 \end{table}}
 
 % ---------- Ảnh chụp màn hình giao diện (30/11/2026) ----------
-% Chụp bằng Edge headless (rộng 1150 px, tỉ lệ 1,5) trên mạng Hardhat cục bộ với dữ liệu mẫu giống luồng Sepolia;
+% Chụp bằng Edge headless (rộng 1280 px, tỉ lệ 1,5; chụp lại 27/12/2026) trên mạng Hardhat cục bộ với dữ liệu mẫu giống luồng Sepolia;
 % đăng nhập bằng chữ ký từ tài khoản Hardhat (#0 cơ quan quản lý, #1 VVB, #3 Công ty B).
 \newcommand{\HinhUI}[4]{%
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=#2\textwidth]{image/#1}
-\caption[#3]{#3 \hinhtao[Claude]{30/11/2026; Updated: 15/12/2026}}
+\caption[#3]{#3 \hinhtao[Claude]{30/11/2026; Updated: 27/12/2026}}
 \label{#4}
 \end{figure}}
 
@@ -294,7 +298,7 @@ Công ty B hủy sê-ri 1--300 & \texttt{0x4ecfd896d58e99c35a7ced216f29f207}\new
 \caption{#5}
 \label{#6}
 \end{subfigure}
-\caption[#7]{#7 \hinhtao[Claude]{30/11/2026; Updated: 15/12/2026}}
+\caption[#7]{#7 \hinhtao[Claude]{30/11/2026; Updated: 27/12/2026}}
 \label{#8}
 \end{figure}}
 
