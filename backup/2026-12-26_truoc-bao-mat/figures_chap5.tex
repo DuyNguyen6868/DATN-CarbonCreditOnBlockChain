@@ -1,0 +1,249 @@
+% ============================================================
+% BẢNG CHƯƠNG 5 — số liệu lấy trực tiếp từ kết quả chạy ngày 21/10/2026; chạy lại 29/11/2026 sau khi đổi sang ISSUER_ROLE
+%   (npx hardhat test / coverage / REPORT_GAS, npm test trong backend)
+%   \BangTestHopDong : 26 test case hợp đồng               (tab:testhopdong)
+%   \BangTestAPI     : 18 test case API + 2 kịch bản E2E   (tab:testapi)
+%   \BangDoPhu       : độ phủ mã hợp đồng                  (tab:dophu)
+%   \BangGas         : chi phí gas các thao tác chính      (tab:gas)
+%   \BangTinhToanKep : kịch bản chống tính toán kép        (tab:tinhtoankep)
+% CHẠY LẠI và cập nhật số liệu nếu sửa hợp đồng. Cột "Use case" điền ngày 30/11/2026 theo Bảng tab:usecase
+% (chạy lại 30/11/2026: 26/26 Hardhat, 18/18 API, demo.js chặn đủ 4 tình huống).
+% ============================================================
+
+\newcommand{\BangTestHopDong}{%
+\begingroup\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|p{1.25cm}|p{8.35cm}|p{2.0cm}|p{1.55cm}|}
+\caption{Kết quả kiểm thử đơn vị hợp đồng thông minh}\label{tab:testhopdong}\\
+\hline
+\textbf{Mã} & \textbf{Kịch bản kiểm thử} & \textbf{Use case} & \textbf{Kết quả}\\ \hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Kịch bản kiểm thử} & \textbf{Use case} & \textbf{Kết quả}\\ \hline
+\endhead
+\multicolumn{4}{|l|}{\textit{Phát hành (Minting)}}\\ \hline
+TC-01 & Cơ quan quản lý (ISSUER\_ROLE) mint lô tín chỉ, lưu đúng thông tin và phát sự kiện CreditMinted & UC02 & Đạt\\ \hline
+TC-02 & Tài khoản không có ISSUER\_ROLE (kể cả ví VVB, ví đã bị thu hồi quyền) không mint được; chỉ DEFAULT\_ADMIN\_ROLE cấp được ISSUER\_ROLE & UC02, UC03 & Đạt\\ \hline
+TC-03 & Chặn dãy sê-ri chồng lấn trong cùng dự án và vintage (phát hành kép) & UC02 & Đạt\\ \hline
+TC-04 & Cho phép lô kế tiếp không chồng lấn, và cùng dãy sê-ri ở vintage khác & UC02 & Đạt\\ \hline
+TC-05 & Chặn dùng lại cùng một báo cáo thẩm định (phát hành kép) & UC02 & Đạt\\ \hline
+TC-06 & Từ chối số lượng 0 và sê-ri 0 & UC02 & Đạt\\ \hline
+\multicolumn{4}{|l|}{\textit{Chuyển nhượng và hủy (Retirement)}}\\ \hline
+TC-07 & Chủ sở hữu chuyển nhượng NFT lô tín chỉ & UC08 & Đạt\\ \hline
+TC-08 & Hủy một phần lô, cấp chứng nhận với dãy sê-ri đúng & UC09 & Đạt\\ \hline
+TC-09 & Hủy hết lô thì NFT bị đốt, không chuyển nhượng hay hủy lại được (sử dụng kép) & UC09 & Đạt\\ \hline
+TC-10 & Không hủy quá số còn lại, không hủy 0, bắt buộc có người thụ hưởng & UC09 & Đạt\\ \hline
+TC-11 & Người không sở hữu không hủy được; người được approve thì hủy được & UC09 & Đạt\\ \hline
+TC-12 & retireFor chỉ dành cho RETIREMENT\_AGENT\_ROLE đang giữ NFT & UC09 & Đạt\\ \hline
+TC-13 & getBatch của lô không tồn tại bị từ chối & UC11 & Đạt\\ \hline
+TC-14 & Cơ quan quản lý tạm dừng thì chặn mint, chuyển nhượng và hủy & UC03 & Đạt\\ \hline
+TC-15 & Hỗ trợ các interface ERC-721 và AccessControl & -- & Đạt\\ \hline
+\multicolumn{4}{|l|}{\textit{Pool ERC-20 (giao dịch từng phần)}}\\ \hline
+TC-16 & Nạp NFT vào pool nhận đúng số token, NFT bị khóa trong pool & UC07 & Đạt\\ \hline
+TC-17 & Nạp bằng safeTransferFrom trực tiếp; lô đã hủy một phần chỉ nhận phần còn lại & UC07 & Đạt\\ \hline
+TC-18 & Pool từ chối NFT không phải của hợp đồng tín chỉ & UC07 & Đạt\\ \hline
+TC-19 & Chuyển token ERC-20 từng phần cho người mua & UC08 & Đạt\\ \hline
+TC-20 & Người mua hủy từ pool, chứng nhận ghi người mua và dãy sê-ri; token đã đốt không dùng lại được (sử dụng kép) & UC09 & Đạt\\ \hline
+TC-21 & Bất biến: tổng cung token bằng tổng phần còn lại của các lô trong pool & UC07 & Đạt\\ \hline
+TC-22 & Đổi lại (redeem) lô cần đốt đủ token bằng phần còn lại & UC07 & Đạt\\ \hline
+TC-23 & Thao tác với lô không nằm trong pool bị từ chối & UC07 & Đạt\\ \hline
+TC-24 & NFT trong pool không thể bị chủ cũ bán riêng (bán kép) & UC08 & Đạt\\ \hline
+TC-25 & Hủy từ pool quá phần còn lại của lô bị từ chối, số dư không đổi & UC09 & Đạt\\ \hline
+TC-26 & Nạp lô đã hủy hết (không còn tồn tại) bị từ chối & UC07 & Đạt\\ \hline
+\end{longtable}
+\endgroup}
+
+\newcommand{\BangTestAPI}{%
+\begingroup\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|p{1.35cm}|p{8.25cm}|p{2.0cm}|p{1.55cm}|}
+\caption{Kết quả kiểm thử API và bộ đồng bộ sự kiện}\label{tab:testapi}\\
+\hline
+\textbf{Mã} & \textbf{Kịch bản kiểm thử} & \textbf{Use case} & \textbf{Kết quả}\\ \hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Kịch bản kiểm thử} & \textbf{Use case} & \textbf{Kết quả}\\ \hline
+\endhead
+API-01 & Đăng nhập bằng chữ ký ví, tài khoản mới tự chọn vai trò & UC12 & Đạt\\ \hline
+API-02 & Chữ ký sai hoặc dùng lại nonce bị từ chối & UC12 & Đạt\\ \hline
+API-03 & Không tự đăng ký được vai trò VERIFIER; ADMIN cấp được & UC03 & Đạt\\ \hline
+API-04 & Endpoint quản trị từ chối người không phải ADMIN và người chưa đăng nhập & UC03 & Đạt\\ \hline
+API-05 & Chủ dự án đăng ký dự án; trùng mã dự án bị từ chối & UC05 & Đạt\\ \hline
+API-06 & Gửi yêu cầu cấp tín chỉ cần báo cáo giám sát đã tải lên & UC06 & Đạt\\ \hline
+API-07 & Chỉ VVB duyệt được; duyệt xong trả về tham số mint với sê-ri đề xuất, cơ quan quản lý đọc lại được tham số và tên VVB & UC01, UC02 & Đạt\\ \hline
+API-08 & Báo cáo thẩm định đã dùng không duyệt được yêu cầu khác (phát hành kép, off-chain) & UC01 & Đạt\\ \hline
+API-09 & Sự kiện CreditMinted tạo đợt cấp, khối tín chỉ và chuyển yêu cầu sang MINTED & UC02 & Đạt\\ \hline
+API-10 & Sự kiện trùng (cùng tx\_hash, log\_index) không bị ghi hai lần & UC02 & Đạt\\ \hline
+API-11 & Sự kiện CreditRetired tách khối và tạo chứng nhận tra cứu được & UC09 & Đạt\\ \hline
+API-12 & Tra cứu theo số sê-ri cho biết sê-ri đã hủy hay còn hiệu lực & UC11 & Đạt\\ \hline
+API-13 & Dashboard so sánh tín chỉ đã hủy với phần phát thải vượt hạn ngạch & UC10 & Đạt\\ \hline
+API-14 & Hủy hết phần còn lại thì không còn khối Held; thống kê khớp & UC09, UC11 & Đạt\\ \hline
+API-15 & Xuất dữ liệu dự án theo cấu trúc CAD Trust & UC04 & Đạt\\ \hline
+API-16 & Metadata NFT và tài liệu công khai cho phép đối chiếu mã băm & UC11 & Đạt\\ \hline
+API-17 & Chủ dự án sửa thông tin dự án; người khác không sửa được, chủ dự án không tự đổi trạng thái & UC05 & Đạt\\ \hline
+API-18 & Chủ dự án gắn hồ sơ PDD với dự án, ghi bảng validations và xuất được theo CAD Trust & UC04, UC05 & Đạt\\ \hline
+E2E-01 & Bộ đồng bộ đọc sự kiện thật trên mạng Hardhat (mint, nạp pool, hủy); chạy lại không ghi trùng; phần còn lại on-chain khớp CSDL & UC02, UC07, UC09 & Đạt\\ \hline
+E2E-02 & Kiểm thử toàn hệ thống đang chạy: đăng nhập ví, đăng ký dự án, yêu cầu, VVB duyệt, ví VVB mint bị từ chối, cơ quan quản lý mint, nạp pool, bán, hủy, tra cứu, dashboard & UC01, UC02, UC05--UC12 & Đạt\\ \hline
+\end{longtable}
+\endgroup}
+
+\newcommand{\BangDoPhu}{%
+\begin{table}[htbp]
+\centering
+\caption{Độ phủ mã của bộ kiểm thử hợp đồng (solidity-coverage)}
+\label{tab:dophu}
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+\textbf{Tệp} & \textbf{Câu lệnh} & \textbf{Nhánh} & \textbf{Hàm} & \textbf{Dòng}\\ \hline
+CarbonCreditNFT.sol & 100\% & 94,44\% & 100\% & 100\%\\ \hline
+CarbonPool.sol & 100\% & 75,00\% & 100\% & 100\%\\ \hline
+\textbf{Tổng} & \textbf{100\%} & \textbf{88,46\%} & \textbf{100\%} & \textbf{100\%}\\ \hline
+\end{tabular}
+\end{table}}
+
+\newcommand{\BangGas}{%
+\begin{table}[htbp]
+\centering
+\caption{Chi phí gas của các thao tác chính (Solidity 0.8.24, optimizer 200 runs)}
+\label{tab:gas}
+\small
+\begin{tabular}{|l|l|r|r|r|}
+\hline
+\textbf{Hợp đồng} & \textbf{Thao tác} & \textbf{Nhỏ nhất} & \textbf{Lớn nhất} & \textbf{Trung bình}\\ \hline
+CarbonCreditNFT & Triển khai & -- & -- & 2.431.505\\ \hline
+CarbonPool & Triển khai & -- & -- & 1.167.793\\ \hline
+CarbonCreditNFT & mintBatch & 260.505 & 294.705 & 288.127\\ \hline
+CarbonCreditNFT & retire (trực tiếp) & 206.215 & 261.001 & 243.049\\ \hline
+CarbonCreditNFT & transferFrom & -- & -- & 57.310\\ \hline
+CarbonCreditNFT & safeTransferFrom vào pool & -- & -- & 182.071\\ \hline
+CarbonPool & deposit & 116.482 & 184.882 & 157.522\\ \hline
+CarbonPool & transfer (PCC) & 29.683 & 51.595 & 47.208\\ \hline
+CarbonPool & retire (từ pool) & 262.346 & 282.681 & 274.041\\ \hline
+CarbonPool & redeem & -- & -- & 84.162\\ \hline
+\end{tabular}
+\end{table}}
+
+\newcommand{\BangTinhToanKep}{%
+\begin{table}[htbp]
+\centering
+\caption{Kịch bản chống tính toán kép và cơ chế chặn}
+\label{tab:tinhtoankep}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{2.6cm}|X|X|p{1.9cm}|}
+\hline
+\textbf{Dạng} & \textbf{Kịch bản tấn công} & \textbf{Cơ chế chặn} & \textbf{Test}\\ \hline
+Phát hành kép & Cơ quan quản lý mint lô có dãy sê-ri chồng lên lô đã cấp của cùng dự án và vintage & nextAvailableSerial: sê-ri phải tăng dần, lỗi SerialOverlap & TC-03\\ \hline
+Phát hành kép & Dùng lại một báo cáo thẩm định để cấp lần hai (kể cả cho dự án khác) & documentUsed on-chain (DocumentAlreadyUsed) và verifications.document\_hash unique off-chain & TC-05, API-08\\ \hline
+Sử dụng kép & Hủy lại hoặc chuyển nhượng tín chỉ đã hủy & Trừ phần đã hủy khỏi lô; hủy hết thì đốt NFT & TC-09, TC-10\\ \hline
+Sử dụng kép & Dùng lại token PCC đã đốt khi hủy từ pool & \_burn trước khi gọi retireFor; số dư không đủ thì giao dịch bị hoàn tác & TC-20\\ \hline
+Bán kép & Chủ cũ bán riêng NFT đã nạp vào pool (đã nhận token tương ứng) & NFT thuộc sở hữu của pool, chỉ ra qua redeem khi đốt đủ token & TC-24, TC-21\\ \hline
+Tuyên bố kép (trong hệ thống) & Hai bên cùng nhận đã bù trừ bằng một dãy sê-ri & Mỗi chứng nhận ghi dãy sê-ri và người thụ hưởng duy nhất; tra cứu công khai theo sê-ri & TC-08, API-12\\ \hline
+\end{tabularx}
+\end{table}}
+
+% ============================================================
+% HÌNH VÀ BẢNG CHƯƠNG 5 (GIẢI PHÁP VÀ ĐÓNG GÓP) — thêm ngày 30/11/2026, dùng trong Chap5.tex
+% (figures_chap5.tex được \input trong Chap4.tex, các macro dưới đây dùng được ở Chương 5).
+%   \HinhTachKhoi     : lô tín chỉ qua ba bước phát hành, nạp pool, hủy từ pool  (fig:tachkhoi)
+%   \BangSoSanhPool   : so sánh mô hình pool với Toucan và UNDP                   (tab:sosanhpool)
+%   \BangAnhXaCAD     : ánh xạ sự kiện on-chain sang bảng CAD Trust             (tab:anhxacad)
+%   \BangPhanQuyen    : vai trò off-chain và on-chain của từng tác nhân        (tab:phanquyen)
+% ============================================================
+
+\newcommand{\HinhTachKhoi}{%
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+    khoi/.style={draw, minimum height=0.75cm, inner sep=1pt, align=center},
+    nhan/.style={font=\scriptsize, align=left, anchor=west}]
+  % (a) Sau khi phát hành
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,0.75) {(a) Sau khi cơ quan quản lý phát hành lô \#1};
+  \node[khoi, fill=white, minimum width=10cm, anchor=west] (a1) at (0,0) {sê-ri 1 -- 1000, Held, chủ dự án};
+  \node[nhan] at (10.3,0) {NFT \#1: quantity 1000,\\ retired 0};
+  % (b) Sau khi nạp pool
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,-1.05) {(b) Sau khi chủ dự án nạp lô vào pool};
+  \node[khoi, fill=gray!12, minimum width=10cm, anchor=west] (b1) at (0,-1.8) {sê-ri 1 -- 1000, Held, pool (in\_pool)};
+  \node[nhan] at (10.3,-1.8) {Tổng cung PCC = 1000};
+  % (c) Sau khi Công ty B hủy 300 từ pool
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,-2.85) {(c) Sau khi Công ty B hủy 300~tCO$_2$e từ pool};
+  \node[khoi, fill=gray!45, minimum width=3cm, anchor=west] (c1) at (0,-3.6) {1 -- 300, Retired\\ chứng nhận \#0};
+  \node[khoi, fill=gray!12, minimum width=7cm, anchor=west] (c2) at (3,-3.6) {301 -- 1000, Held, pool (in\_pool)};
+  \node[nhan] at (10.3,-3.6) {NFT \#1: retired 300\\ Tổng cung PCC = 700};
+  % trục sê-ri
+  \draw[->] (0,-4.35) -- (10.4,-4.35) node[right, font=\scriptsize] {sê-ri};
+  \foreach \x/\t in {0/1, 3/301, 10/1000} {
+    \draw (\x,-4.28) -- (\x,-4.42);
+    \node[font=\scriptsize, below] at (\x,-4.42) {\t};
+  }
+\end{tikzpicture}
+\caption[Dãy sê-ri của một lô qua ba bước phát hành, nạp pool và hủy từ pool]{Dãy sê-ri của một lô qua ba bước phát hành, nạp pool và hủy từ pool (mỗi ô là một dòng của bảng units) \hinhtao[Claude]{30/11/2026}}
+\label{fig:tachkhoi}
+\end{figure}}
+
+\newcommand{\BangSoSanhPool}{%
+\begin{table}[!htbp]
+\centering
+\caption{So sánh cách giao dịch từng phần và hủy tín chỉ của đồ án với Toucan và UNDP}
+\label{tab:sosanhpool}
+\small
+\begin{tabularx}{\textwidth}{|L{3.2cm}|Y|Y|Y|}
+\hline
+\HD{Tiêu chí} & \HD{Toucan Protocol} & \HD{UNDP National Carbon Registry} & \HD{Đồ án} \\
+\hline
+Đơn vị lưu thông & Token TCO2 của từng lô, rồi token pool BCT dùng chung & Số dư trong sổ cái tập trung & Token PCC dùng chung của pool \\
+\hline
+Chia nhỏ & Có, nhiều chữ số thập phân & Có, theo khối sê-ri & Có, đơn vị nhỏ nhất 1~tCO$_2$e \\
+\hline
+Thông tin dự án khi hủy & Mất nếu hủy bằng token pool chung & Giữ, ghi khối sê-ri đã hủy & Giữ, người hủy chỉ định lô \\
+\hline
+Dãy sê-ri trên chứng nhận & Không ghi dãy sê-ri cụ thể của phần đã hủy & Có & Có, ghi on-chain \\
+\hline
+Bên thứ ba tự kiểm tra & Có, on-chain & Hạn chế, theo dữ liệu đơn vị vận hành công bố & Có, on-chain \\
+\hline
+\end{tabularx}
+\end{table}}
+
+\newcommand{\BangAnhXaCAD}{%
+\begin{table}[!htbp]
+\centering
+\caption{Ánh xạ sự kiện on-chain sang các bảng theo mô hình CAD Trust V2.0}
+\label{tab:anhxacad}
+\small
+\begin{tabularx}{\textwidth}{|L{2.6cm}|Y|Y|}
+\hline
+\HD{Sự kiện} & \HD{Thay đổi trong cơ sở dữ liệu} & \HD{Trường CAD Trust tương ứng} \\
+\hline
+CreditMinted & Thêm một dòng issuances (token\_id, dãy sê-ri, issuer\_address, tx\_hash), một dòng units trạng thái Held cho cả dãy; chuyển yêu cầu có verification\_doc\_hash trùng mã băm sang MINTED & Issuances: vintageYear, unitCount; Units: unitBlockStart, unitBlockEnd, unitOwner, unitStatus \\
+\hline
+Transfer (không phải mint, burn) & Cập nhật unit\_owner và in\_pool của dòng units Held & Units: unitOwner \\
+\hline
+CreditRetired & Thêm một dòng retirements và một dòng units Retired cho dãy sê-ri đã hủy; dời unit\_block\_start của dòng Held, xóa dòng Held nếu đã hủy hết & Units: unitStatus, unitStatusReason, retirementBeneficiary, retirementDate \\
+\hline
+Mọi sự kiện & Ghi vào chain\_events theo khóa (tx\_hash, log\_index); lưu số khối đã đồng bộ vào sync\_state & Không có (bảng riêng của ứng dụng) \\
+\hline
+\end{tabularx}
+\end{table}}
+
+\newcommand{\BangPhanQuyen}{%
+\begin{table}[!htbp]
+\centering
+\caption{Vai trò off-chain và on-chain của các tác nhân}
+\label{tab:phanquyen}
+\small
+\begin{tabularx}{\textwidth}{|L{2.6cm}|L{3.0cm}|L{3.9cm}|Y|}
+\hline
+\HD{Tác nhân} & \HD{Vai trò off-chain} & \HD{Vai trò on-chain} & \HD{Thao tác chính} \\
+\hline
+Cơ quan quản lý & ADMIN & DEFAULT\_\allowbreak{}ADMIN\_\allowbreak{}ROLE (ví gốc), ISSUER\_\allowbreak{}ROLE (mỗi ví ADMIN) & Phát hành lô, cấp và thu hồi vai trò, tạm dừng hợp đồng \\
+\hline
+VVB & VERIFIER & Không có & Phê duyệt hoặc từ chối yêu cầu cấp, tải báo cáo thẩm định \\
+\hline
+Chủ dự án & PROJECT\_\allowbreak{}OWNER & Không có (chủ sở hữu NFT) & Đăng ký dự án, gửi yêu cầu, nạp pool, bán token \\
+\hline
+Doanh nghiệp mua & BUYER & Không có (người giữ token PCC) & Mua, hủy tín chỉ, khai báo phát thải \\
+\hline
+Hợp đồng CarbonPool & -- & RETIREMENT\_\allowbreak{}AGENT\_\allowbreak{}ROLE & Hủy tín chỉ thay người đã đốt token PCC \\
+\hline
+\end{tabularx}
+\end{table}}

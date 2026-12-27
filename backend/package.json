@@ -12,16 +12,18 @@
   },
   "license": "MIT",
   "dependencies": {
-    "cors": "^2.8.5",
+    "cors": "^2.8.6",
     "dotenv": "^16.4.5",
-    "ethers": "^6.13.4",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
-    "pg": "^8.13.1"
+    "ethers": "^6.18.0",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "pg-mem": "^3.0.4",
-    "supertest": "^7.0.0"
+    "pg-mem": "^3.0.14",
+    "supertest": "^7.3.2"
   }
 }

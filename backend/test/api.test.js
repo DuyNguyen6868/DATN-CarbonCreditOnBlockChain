@@ -1,7 +1,7 @@
 const { test, describe, before } = require("node:test");
 const assert = require("node:assert/strict");
 const { ethers } = require("ethers");
-const { setup, login, upload, wallet } = require("./helpers");
+const { setup, login, upload, wallet, pdf } = require("./helpers");
 const { createIndexer } = require("../src/indexer");
 
 // Mã API-xx dùng lại ở bảng kiểm thử Chương 5.
@@ -23,19 +23,19 @@ describe("API: xác thực và phân quyền", () => {
     const other = wallet();
     const n = await ctx.api.post("/api/auth/nonce").send({ address: w.address }).expect(200);
     const badSig = await other.signMessage(n.body.message);
-    await ctx.api.post("/api/auth/login").send({ address: w.address, signature: badSig }).expect(401);
+    await ctx.api.post("/api/auth/login").send({ address: w.address, nonce: n.body.nonce, signature: badSig }).expect(401);
 
     const goodSig = await w.signMessage(n.body.message);
-    await ctx.api.post("/api/auth/login").send({ address: w.address, signature: goodSig }).expect(200);
+    await ctx.api.post("/api/auth/login").send({ address: w.address, nonce: n.body.nonce, signature: goodSig }).expect(200);
     // Phát lại chữ ký cũ sau khi nonce đã bị xóa
-    await ctx.api.post("/api/auth/login").send({ address: w.address, signature: goodSig }).expect(401);
+    await ctx.api.post("/api/auth/login").send({ address: w.address, nonce: n.body.nonce, signature: goodSig }).expect(401);
   });
 
   test("API-03: không tự đăng ký được vai trò VERIFIER; ADMIN cấp được", async () => {
     const vvb = wallet();
     const n = await ctx.api.post("/api/auth/nonce").send({ address: vvb.address });
     const sig = await vvb.signMessage(n.body.message);
-    await ctx.api.post("/api/auth/login").send({ address: vvb.address, signature: sig, role: "VERIFIER" }).expect(400);
+    await ctx.api.post("/api/auth/login").send({ address: vvb.address, nonce: n.body.nonce, signature: sig, role: "VERIFIER" }).expect(400);
 
     await login(ctx.api, vvb, { role: "BUYER" });
     const adminToken = await login(ctx.api, admin);
@@ -73,7 +73,7 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
 
   before(async () => {
     ctx = await setup({ admins: [admin.address] });
-    indexer = createIndexer({ db: ctx.db, nft: null, poolAddress: POOL, logger: { warn() {}, log() {} } });
+    indexer = createIndexer({ db: ctx.db, nft: null, poolAddress: POOL, logger: { warn() {}, log() {}, error() {} } });
     ownerToken = await login(ctx.api, owner, { role: "PROJECT_OWNER" });
     buyerToken = await login(ctx.api, buyer, { role: "BUYER", organization: "Cong ty B" });
     await login(ctx.api, vvb, { role: "BUYER" });
@@ -305,7 +305,7 @@ describe("API: quy trình phát hành, đồng bộ sự kiện và hủy tín c
     assert.match(m.body.name, /VN-REDD-0001/);
     const doc = await ctx.api.get(`/api/documents/${mint.documentHash}`).expect(200);
     assert.equal(doc.body.file_name, "verification-2025.pdf");
-    assert.equal(ethers.keccak256(Buffer.from("bao cao tham dinh 2025")), mint.documentHash);
+    assert.equal(ethers.keccak256(pdf("bao cao tham dinh 2025")), mint.documentHash);
   });
 
   test("API-17: chủ dự án sửa thông tin dự án; người khác không sửa được, chủ dự án không tự đổi trạng thái", async () => {

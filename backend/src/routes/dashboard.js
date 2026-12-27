@@ -1,6 +1,6 @@
 const express = require("express");
-const { ah, badRequest } = require("../errors");
-const { requireFields, toYear, toAddress } = require("../validate");
+const { ah } = require("../errors");
+const { requireFields, toYear, toAddress, toNonNegativeInt } = require("../validate");
 const { requireAuth } = require("../auth");
 
 /**
@@ -73,16 +73,14 @@ module.exports = function dashboardRoutes({ db }) {
     ah(async (req, res) => {
       requireFields(req.body, ["year", "emissions_tco2e"]);
       const year = toYear(req.body.year, "year");
-      const emissions = Number(req.body.emissions_tco2e);
-      const allowance = Number(req.body.allowance_tco2e || 0);
-      if (!(emissions >= 0) || !(allowance >= 0)) throw badRequest("Phát thải và hạn ngạch phải là số không âm");
-      await db.query("DELETE FROM emission_declarations WHERE wallet_address = $1 AND year = $2", [
-        req.user.address,
-        year,
-      ]);
+      const emissions = toNonNegativeInt(req.body.emissions_tco2e, "emissions_tco2e");
+      const allowance = toNonNegativeInt(req.body.allowance_tco2e || 0, "allowance_tco2e");
       const row = await db.one(
         `INSERT INTO emission_declarations (wallet_address, year, emissions_tco2e, allowance_tco2e)
-         VALUES ($1, $2, $3, $4) RETURNING *`,
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (wallet_address, year)
+           DO UPDATE SET emissions_tco2e = excluded.emissions_tco2e, allowance_tco2e = excluded.allowance_tco2e
+         RETURNING *`,
         [req.user.address, year, emissions, allowance]
       );
       res.json(row);

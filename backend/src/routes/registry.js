@@ -1,6 +1,7 @@
 const express = require("express");
 const { ah, notFound, badRequest } = require("../errors");
-const { toPositiveInt, toYear } = require("../validate");
+const { toPositiveInt, toYear, toId, toText, toAddress, toEnum } = require("../validate");
+const { sendPage } = require("../paging");
 
 /**
  * Tra cứu công khai: đợt cấp, khối tín chỉ (units), chứng nhận hủy, metadata NFT.
@@ -15,16 +16,16 @@ module.exports = function registryRoutes({ db }) {
       const params = [];
       let where = "";
       if (req.query.project_id) {
-        params.push(Number(req.query.project_id));
+        params.push(toId(req.query.project_id, "project_id"));
         where = "WHERE i.project_id = $1";
       }
-      res.json(
-        await db.many(
-          `SELECT i.*, p.project_id AS registry_project_id, p.project_name
-           FROM issuances i JOIN projects p ON p.id = i.project_id ${where} ORDER BY i.token_id`,
-          params
-        )
-      );
+      await sendPage(db, req, res, {
+        select: "i.*, p.project_id AS registry_project_id, p.project_name",
+        from: "issuances i JOIN projects p ON p.id = i.project_id",
+        where,
+        order: "i.token_id",
+        params,
+      });
     })
   );
 
@@ -37,20 +38,19 @@ module.exports = function registryRoutes({ db }) {
         params.push(v);
         conds.push(sql.replace("?", `$${params.length}`));
       };
-      if (req.query.owner) add("u.unit_owner = ?", String(req.query.owner).toLowerCase());
-      if (req.query.status) add("u.unit_status = ?", req.query.status);
-      if (req.query.token_id) add("u.token_id = ?", Number(req.query.token_id));
-      if (req.query.project_id) add("i.project_id = ?", Number(req.query.project_id));
+      if (req.query.owner) add("u.unit_owner = ?", toAddress(req.query.owner, "owner"));
+      if (req.query.status) add("u.unit_status = ?", toEnum(req.query.status, "status", ["Held", "Retired"]));
+      if (req.query.token_id) add("u.token_id = ?", toId(req.query.token_id, "token_id"));
+      if (req.query.project_id) add("i.project_id = ?", toId(req.query.project_id, "project_id"));
       if (req.query.in_pool !== undefined) add("u.in_pool = ?", req.query.in_pool === "true");
       const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
-      res.json(
-        await db.many(
-          `SELECT u.*, p.project_id AS registry_project_id, p.project_name
-           FROM units u JOIN issuances i ON i.id = u.issuance_id JOIN projects p ON p.id = i.project_id
-           ${where} ORDER BY u.token_id, u.unit_block_start`,
-          params
-        )
-      );
+      await sendPage(db, req, res, {
+        select: "u.*, p.project_id AS registry_project_id, p.project_name",
+        from: "units u JOIN issuances i ON i.id = u.issuance_id JOIN projects p ON p.id = i.project_id",
+        where,
+        order: "u.token_id, u.unit_block_start",
+        params,
+      });
     })
   );
 
@@ -59,13 +59,14 @@ module.exports = function registryRoutes({ db }) {
     "/units/lookup",
     ah(async (req, res) => {
       if (!req.query.project_id) throw badRequest("Thiếu project_id (mã dự án gốc)");
+      const code = toText(req.query.project_id, "project_id", 100, { required: true });
       const vintage = toYear(req.query.vintage, "vintage");
       const serial = toPositiveInt(req.query.serial, "serial");
       const unit = await db.one(
         `SELECT u.*, p.id AS project_pk, p.project_id AS registry_project_id, p.project_name, i.tx_hash AS issuance_tx
          FROM units u JOIN issuances i ON i.id = u.issuance_id JOIN projects p ON p.id = i.project_id
          WHERE p.project_id = $1 AND u.vintage_year = $2 AND u.unit_block_start <= $3 AND u.unit_block_end >= $3`,
-        [req.query.project_id, vintage, serial]
+        [code, vintage, serial]
       );
       if (!unit) throw notFound("Số sê-ri này chưa được cấp");
       res.json(unit);
@@ -78,22 +79,21 @@ module.exports = function registryRoutes({ db }) {
       const conds = [];
       const params = [];
       if (req.query.retiree) {
-        params.push(String(req.query.retiree).toLowerCase());
+        params.push(toAddress(req.query.retiree, "retiree"));
         conds.push(`r.retiree_address = $${params.length}`);
       }
       if (req.query.beneficiary) {
-        params.push(req.query.beneficiary);
+        params.push(toText(req.query.beneficiary, "beneficiary", 255));
         conds.push(`r.beneficiary = $${params.length}`);
       }
       const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
-      res.json(
-        await db.many(
-          `SELECT r.*, i.vintage_year, p.project_id AS registry_project_id, p.project_name
-           FROM retirements r JOIN issuances i ON i.token_id = r.token_id JOIN projects p ON p.id = i.project_id
-           ${where} ORDER BY r.certificate_id DESC`,
-          params
-        )
-      );
+      await sendPage(db, req, res, {
+        select: "r.*, i.vintage_year, p.project_id AS registry_project_id, p.project_name",
+        from: "retirements r JOIN issuances i ON i.token_id = r.token_id JOIN projects p ON p.id = i.project_id",
+        where,
+        order: "r.certificate_id DESC",
+        params,
+      });
     })
   );
 
@@ -105,21 +105,22 @@ module.exports = function registryRoutes({ db }) {
                 p.project_developer, p.methodology
          FROM retirements r JOIN issuances i ON i.token_id = r.token_id JOIN projects p ON p.id = i.project_id
          WHERE r.certificate_id = $1`,
-        [Number(req.params.certificateId)]
+        [toId(req.params.certificateId, "certificateId")]
       );
       if (!cert) throw notFound("Không có chứng nhận này");
       res.json(cert);
     })
   );
 
-  // Metadata ERC-721 (tokenURI trỏ tới đây khi chưa dùng IPFS).
+  // Metadata ERC-721 (tokenURI trỏ tới đây khi chưa dùng IPFS). Chỉ công khai yêu cầu đã được VVB duyệt.
   r.get(
     "/metadata/requests/:id",
     ah(async (req, res) => {
       const row = await db.one(
         `SELECT r.*, p.project_id AS registry_project_id, p.project_name, p.methodology, p.program
-         FROM issuance_requests r JOIN projects p ON p.id = r.project_id WHERE r.id = $1`,
-        [Number(req.params.id)]
+         FROM issuance_requests r JOIN projects p ON p.id = r.project_id
+         WHERE r.id = $1 AND r.status IN ('APPROVED', 'MINTED')`,
+        [toId(req.params.id)]
       );
       if (!row) throw notFound();
       res.json({

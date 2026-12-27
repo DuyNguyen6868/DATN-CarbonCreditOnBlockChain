@@ -1,5 +1,6 @@
 const express = require("express");
 const { ah, notFound } = require("../errors");
+const { toId } = require("../validate");
 
 /**
  * API liên thông: xuất dữ liệu một dự án theo cấu trúc trường của CAD Trust (camelCase).
@@ -12,7 +13,7 @@ module.exports = function cadTrustRoutes({ db }) {
   r.get(
     "/projects/:id",
     ah(async (req, res) => {
-      const p = await db.one("SELECT * FROM projects WHERE id = $1", [Number(req.params.id)]);
+      const p = await db.one("SELECT * FROM projects WHERE id = $1", [toId(req.params.id)]);
       if (!p) throw notFound("Không có dự án này");
       const [locations, stakeholders, validations, verifications, issuances, units] = await Promise.all([
         db.many("SELECT * FROM project_locations WHERE project_id = $1", [p.id]),

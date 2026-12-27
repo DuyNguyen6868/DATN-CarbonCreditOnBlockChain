@@ -4,7 +4,7 @@
 -- Nhóm 1 (theo CAD Trust V2.0, rút gọn cho phạm vi đồ án):
 --   projects, project_locations, stakeholders, validations, verifications, issuances, units
 -- Nhóm 2 (riêng của ứng dụng, tách khỏi mô hình CAD Trust):
---   app_users, auth_nonces, documents, issuance_requests, retirements,
+--   app_users, auth_nonces, audit_logs, documents, issuance_requests, retirements,
 --   emission_declarations, chain_events, sync_state
 --
 -- Tên cột đặt theo snake_case của các trường CAD Trust (projectId -> project_id,
@@ -21,14 +21,30 @@ CREATE TABLE IF NOT EXISTS app_users (
         CHECK (role IN ('ADMIN', 'VERIFIER', 'PROJECT_OWNER', 'BUYER')),
     organization     VARCHAR(255),
     email            VARCHAR(255),
+    token_version    INTEGER NOT NULL DEFAULT 0,         -- tăng khi đăng xuất: mọi phiên cũ mất hiệu lực
     created_at       TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+-- Mã đăng nhập dùng một lần (EIP-4361). Khóa là nonce, không phải ví: người lạ xin mã cho ví của
+-- người khác không xóa được mã đang ký dở.
 CREATE TABLE IF NOT EXISTS auth_nonces (
-    wallet_address   VARCHAR(42) PRIMARY KEY,
-    nonce            VARCHAR(64) NOT NULL,
-    created_at       TIMESTAMP NOT NULL DEFAULT NOW()
+    nonce            VARCHAR(64) PRIMARY KEY,
+    wallet_address   VARCHAR(42) NOT NULL,
+    message          TEXT NOT NULL,                      -- nguyên văn thông điệp người dùng phải ký
+    expires_at       TIMESTAMPTZ NOT NULL
 );
+
+-- Nhật ký kiểm toán: chỉ thêm và đọc. db/hardening.sql không cấp quyền sửa, xóa cho tài khoản ứng dụng.
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id               BIGSERIAL PRIMARY KEY,
+    actor            VARCHAR(42),                        -- ví thực hiện, NULL nếu chưa đăng nhập
+    action           VARCHAR(50) NOT NULL,
+    target           VARCHAR(255),
+    detail           TEXT,                               -- JSON
+    ip               VARCHAR(45),
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS audit_logs_actor_idx ON audit_logs (actor, action, created_at);
 
 -- ---------- Nhóm 1: CAD Trust ----------
 CREATE TABLE IF NOT EXISTS projects (
@@ -187,6 +203,7 @@ CREATE TABLE IF NOT EXISTS chain_events (
     contract_name    VARCHAR(50) NOT NULL,
     event_name       VARCHAR(50) NOT NULL,
     payload          TEXT NOT NULL,                        -- JSON
+    error            TEXT,                                 -- lý do không áp dụng được vào CSDL, NULL nếu thành công
     PRIMARY KEY (tx_hash, log_index)
 );
 
