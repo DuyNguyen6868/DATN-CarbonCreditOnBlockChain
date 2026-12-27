@@ -26,6 +26,9 @@ Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm tron
 - Tránh dấu hiệu văn AI theo nhận xét của GVHD: không viết câu ngắn rời rạc, dùng câu chủ động có chủ
   ngữ thật, không tự đặt từ thuần Việt cho thuật ngữ CNTT, không xưng "em/tôi"; "tác giả" chỉ dùng
   trong Kết chương.
+- Viết hoa "Mục" khi đi kèm số ("Mục 1.1", trong mã là `Mục~\ref{...}`), giống "Chương 2"; "mục này", "ba mục đầu" vẫn viết thường.
+- Ưu tiên câu dài có liên kết (trong đó, còn, vì, nên, nhờ đó), câu chủ động; thay cả "kiểm tra được" bằng "có thể kiểm tra", "X bị từ chối" bằng "hợp đồng từ chối X",
+  tránh mẫu "X xảy ra khi..."; mỗi câu nêu chủ thể thật (chủ dự án, hai chương trình, backend, hợp đồng).
 - Tài liệu tham khảo: ghi đủ tên tác giả (kể cả khi lặp lại) và địa chỉ truy cập.
 - Viết tệp LaTeX bằng công cụ Write/Edit, không dùng heredoc của bash (heredoc làm mất dấu `\`).
 
@@ -394,6 +397,18 @@ trùng macro. Nội dung từng chương:
   - Chương 4: mười ba tệp page.js, `tab:thongkema` 78 tệp 12.475 dòng (frontend 38 tệp, 7.516 dòng), câu về băm lại báo cáo ở /admin, dải sê-ri
     ở /lookup; rút câu cuối kết chương và đặt `\enlargethispage{2\baselineskip}` trước kết chương để không thừa một trang.
   - Ba mockup giữ nguyên bản 25/11 (thanh điều hướng một hàng). Bản dựng: 121 trang, 0 lỗi, không còn tham chiếu treo, số trang các chương như 26/12.
+
+- 27/12/2026: sửa văn phong theo yêu cầu của sinh viên. Bản trước: `backup/2026-12-27_truoc-sua-van-phong/`.
+  - "mục 1.1" thành "Mục 1.1" ở mọi chương (cả `\sectionautorefname` trong `hust-datn.sty`); quy tắc ghi ở mục 2.
+  - Khoảng 100 chỗ ở Chương 1–6: gộp câu ngắn (chủ yếu Chương 1), đổi câu bị động sang chủ động. Phụ lục và chú thích hình, bảng chưa rà.
+  - Chương 1, "Các hệ thống và nghiên cứu tương tự": thêm một đoạn về hai bài báo tiếng Việt, `nguyen2022chuoikhoi` [27] và `phan2024rec` [28].
+  - Sepolia: bytecode hai hợp đồng trên chuỗi trùng từng byte với bản biên dịch hiện tại, Etherscan ghi đã verify, nên không deploy lại.
+- 27/12/2026 (lượt 2): sinh viên xác nhận đoạn ba dạng tính toán kép ở Mục 1.1 là ví dụ câu bị động cần sửa, không phải văn mẫu. Đã viết lại
+  đoạn đó và khoảng 160 chỗ khác ở Chương 1–6, phụ lục; bảng ca kiểm thử giữ "bị từ chối" cho ngắn.
+  - `D:\52, ĐATN\TLTK`: đánh số lại theo `main.pdf` (31→33, 35→37, 41→44, 42→45, 45→48, 46→49, 47→50, 53→56, 59→61), thêm [27] và [28]
+    ([28] là bản in trang web vì tạp chí chỉ đăng HTML).
+  - Bản dựng: 122 trang, 0 lỗi, không còn tham chiếu treo (Chương 1: 1, 2: 22, 3: 43, 4: 62, 5: 85, 6: 96, tài liệu tham khảo 100, phụ lục 106, chỉ mục 112).
+  - Việc tiếp theo: sinh viên tự commit và push, sau đó deploy hệ thống lên máy chủ thật và gắn tên miền (`deploy/README.md`).
 
 ## 6. Việc còn mở
 

@@ -8,7 +8,7 @@ Cập nhật: 26/12/2026. Trong VS Code, mở tệp này rồi nhấn `Ctrl+Shif
 |---|---|
 | Slide báo cáo tiến độ đến Chương 3 (16 trang, 1/12/2026) | https://claude.ai/artifact/HdYCh4o4nD1b5SWy5QxsdT |
 | Giải thích từng slide báo cáo tiến độ (lời nói, chỗ khó, câu hỏi thầy có thể hỏi) | [Giai_thich_slide_tien_do.md](Giai_thich_slide_tien_do.md) |
-| Báo cáo PDF mới nhất (121 trang, 6 chương, dựng 27/12/2026) | [main.pdf](main.pdf) · mở bằng trình đọc PDF: [file:///D:/52, ĐATN/…/main.pdf](<file:///D:/52, ĐATN/DATN-CarbonCreditOnBlockChain/main.pdf>) |
+| Báo cáo PDF mới nhất (122 trang, 6 chương, dựng 27/12/2026) | [main.pdf](main.pdf) · mở bằng trình đọc PDF: [file:///D:/52, ĐATN/…/main.pdf](<file:///D:/52, ĐATN/DATN-CarbonCreditOnBlockChain/main.pdf>) |
 | Kịch bản bảo mật (26 kịch bản tấn công, lớp chặn, kết quả kiểm chứng, câu trả lời khi bảo vệ) | [Kich_ban_bao_mat.md](Kich_ban_bao_mat.md) |
 | Triển khai production (Nginx, Docker, Cloudflare) | [deploy/README.md](deploy/README.md) · [deploy/CLOUDFLARE.md](deploy/CLOUDFLARE.md) |
 | Ôn phản biện (câu hỏi, đáp án, bảng theo dõi) | [On_tap_phan_bien.md](On_tap_phan_bien.md) |
