@@ -17,7 +17,7 @@ const NETWORKS = {
   31337: { chainName: "Hardhat Local", rpcUrls: [process.env.NEXT_PUBLIC_RPC_URL || "http://127.0.0.1:8545"] },
   11155111: {
     chainName: "Sepolia",
-    rpcUrls: [process.env.NEXT_PUBLIC_RPC_URL || "https://rpc.sepolia.org"],
+    rpcUrls: [process.env.NEXT_PUBLIC_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com"],
     blockExplorerUrls: EXPLORER ? [EXPLORER] : undefined,
   },
 };
