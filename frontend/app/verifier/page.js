@@ -16,6 +16,7 @@ function RequestRow({ req, onChanged }) {
   const [file, setFile] = useState(null);
   const [body, setBody] = useState("");
   const [note, setNote] = useState("");
+  const isPending = req.status === "SUBMITTED";
 
   async function approve() {
     if (!file || !body) throw new Error("Cần tệp báo cáo thẩm định và tên tổ chức VVB");
@@ -36,7 +37,7 @@ function RequestRow({ req, onChanged }) {
   }
 
   return (
-    <div className="panel">
+    <article className={`panel ${isPending ? "panel-emphasis" : "panel-muted"}`}>
       <div className="panel-head">
         <div className="card-title">
           <h3>Yêu cầu #{req.id}</h3>
@@ -49,23 +50,25 @@ function RequestRow({ req, onChanged }) {
         </span>
       </div>
 
-      <div className={req.status === "SUBMITTED" ? "split" : ""}>
-        <div>
+      <div className={isPending ? "split" : "stack-md"}>
+        <div className="stack-md">
           <dl className="kv-grid">
             <div>
               <dt>Dự án</dt>
               <dd>
-                <Link href={`/projects/${req.project_id}`}>{req.registry_project_id}</Link>
+                <Link href={`/projects/${req.project_id}`} className="mono strong">
+                  {req.registry_project_id}
+                </Link>
                 <span className="cell-sub">{req.project_name}</span>
               </dd>
             </div>
             <div>
               <dt>Năm giảm phát thải (vintage)</dt>
-              <dd>{req.vintage_year}</dd>
+              <dd className="tabular">{req.vintage_year}</dd>
             </div>
             <div>
               <dt>Ngày gửi</dt>
-              <dd>{date(req.created_at)}</dd>
+              <dd className="tabular">{date(req.created_at)}</dd>
             </div>
             <div>
               <dt>Người gửi (chủ dự án)</dt>
@@ -74,29 +77,34 @@ function RequestRow({ req, onChanged }) {
               </dd>
             </div>
           </dl>
-          <div className="box" style={{ marginTop: 14 }}>
+
+          <div className="box">
             <h4>Báo cáo giám sát của chủ dự án</h4>
-            <div className="row">
+            <div className="row mt-1">
               <a className="button ghost sm" href={documentUrl(req.monitoring_doc_hash)}>
                 <Icon name="download" size={14} />
                 Tải về
               </a>
-              <span className="small muted">Mã băm SHA-3</span>
+              <span className="xs muted">Mã băm keccak256</span>
               <Hash value={req.monitoring_doc_hash} n={14} />
             </div>
           </div>
         </div>
 
-        {req.status === "SUBMITTED" && (
+        {isPending && (
           <div className="box">
             <h4>Kết luận thẩm định</h4>
             <p className="desc">
-              Phê duyệt cần tên tổ chức và tệp báo cáo thẩm định (mã băm của tệp sẽ được ghi vào lô tín chỉ khi phát hành).
-              Từ chối chỉ cần ghi chú lý do.
+              Phê duyệt cần tên tổ chức và tệp báo cáo thẩm định (mã băm sẽ được ghi vào lô tín chỉ khi phát hành). Từ
+              chối chỉ cần ghi chú lý do.
             </p>
-            <div style={{ display: "grid", gap: 12 }}>
+            <div className="stack-md">
               <Field label="Tổ chức thẩm định (VVB)" required>
-                <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="VD: Tổ chức thẩm định VVB A" />
+                <input
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  placeholder="VD: Tổ chức thẩm định VVB A"
+                />
               </Field>
               <Field label="Báo cáo thẩm định" required hint="Mỗi báo cáo chỉ dùng được cho một đợt cấp">
                 <input type="file" onChange={(e) => setFile(e.target.files[0])} />
@@ -114,25 +122,31 @@ function RequestRow({ req, onChanged }) {
       </div>
 
       {req.status === "APPROVED" && (
-        <div style={{ marginTop: 14 }}>
+        <div className="mt-3">
           <Notice tone="info">
             Đã phê duyệt{req.verification_body ? ` bởi ${req.verification_body}` : ""}
             {req.serial_from ? `, sê-ri đề xuất từ ${fmt(req.serial_from)}` : ""}. Đang chờ cơ quan quản lý phát hành.
           </Notice>
         </div>
       )}
-    </div>
+    </article>
   );
 }
 
 export default function VerifierPage() {
-  const { user } = useWallet();
+  const { user, ready } = useWallet();
   const list = useLoad(() => (user ? api("/issuance-requests") : Promise.resolve([])), [user?.wallet_address]);
-  if (user?.role !== "VERIFIER")
+
+  if (!ready) return <Status loading />;
+  if (!user) return <Empty title="Chưa kết nối ví">Bấm &ldquo;Kết nối MetaMask&rdquo; bằng tài khoản VVB để thẩm định yêu cầu.</Empty>;
+  if (user.role !== "VERIFIER")
     return <Empty title="Trang này dành cho tổ chức thẩm định (VVB)">Hãy kết nối ví có vai trò VVB.</Empty>;
 
   const all = list.data || [];
-  const open = all.filter((r) => r.status === "SUBMITTED" || r.status === "APPROVED");
+  // Sắp xếp yêu cầu chờ thẩm định (SUBMITTED) lên trước yêu cầu đã duyệt chờ phát hành (APPROVED).
+  const open = all
+    .filter((r) => r.status === "SUBMITTED" || r.status === "APPROVED")
+    .sort((a, b) => (a.status === b.status ? b.id - a.id : a.status === "SUBMITTED" ? -1 : 1));
   const done = all.filter((r) => r.status === "MINTED" || r.status === "REJECTED");
   const count = (st) => all.filter((r) => r.status === st).length;
 
@@ -145,17 +159,25 @@ export default function VerifierPage() {
       />
       <div className="stats">
         <Stat label="Chờ thẩm định" value={fmt(count("SUBMITTED"))} unit="yêu cầu" tone="warn" hint="Cần VVB xử lý" />
-        <Stat label="Đã duyệt, chờ phát hành" value={fmt(count("APPROVED"))} unit="yêu cầu" tone="info" hint="Cơ quan quản lý sẽ ký mintBatch" />
+        <Stat
+          label="Đã duyệt, chờ phát hành"
+          value={fmt(count("APPROVED"))}
+          unit="yêu cầu"
+          tone="info"
+          hint="Cơ quan quản lý sẽ ký mintBatch"
+        />
         <Stat label="Đã phát hành" value={fmt(count("MINTED"))} unit="yêu cầu" tone="ok" />
         <Stat label="Đã từ chối" value={fmt(count("REJECTED"))} unit="yêu cầu" tone="danger" />
       </div>
 
-      <Section title="Yêu cầu đang mở" count={open.length} desc="Yêu cầu mới nhất ở trên cùng.">
-        <Status {...list} />
+      <Section title="Yêu cầu đang mở" count={open.length} desc="Yêu cầu chờ thẩm định được đặt nổi bật ở trên cùng.">
+        <Status {...list} onRetry={list.reload} />
         {open.map((r) => (
           <RequestRow key={r.id} req={r} onChanged={list.reload} />
         ))}
-        {list.data && !open.length && <Empty title="Không có yêu cầu đang chờ">Yêu cầu mới của chủ dự án sẽ hiện ở đây.</Empty>}
+        {list.data && !open.length && (
+          <Empty title="Không có yêu cầu đang chờ">Yêu cầu mới của chủ dự án sẽ hiện ở đây.</Empty>
+        )}
       </Section>
 
       <Section title="Đã xử lý" count={done.length}>
@@ -175,14 +197,14 @@ export default function VerifierPage() {
             <tbody>
               {done.map((r) => (
                 <tr key={r.id}>
-                  <td>#{r.id}</td>
-                  <td>{r.registry_project_id}</td>
-                  <td>{r.vintage_year}</td>
+                  <td className="tabular">#{r.id}</td>
+                  <td className="mono">{r.registry_project_id}</td>
+                  <td className="tabular">{r.vintage_year}</td>
                   <td className="num">{fmt(r.quantity)} tCO₂e</td>
                   <td>
                     <Badge status={r.status} />
                   </td>
-                  <td>{r.token_id ? `Lô #${r.token_id}` : "—"}</td>
+                  <td className="tabular">{r.token_id ? `Lô #${r.token_id}` : "—"}</td>
                   <td>{r.review_note || <span className="muted">—</span>}</td>
                 </tr>
               ))}

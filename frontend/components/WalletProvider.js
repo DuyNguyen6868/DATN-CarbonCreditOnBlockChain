@@ -1,14 +1,26 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, TOKEN_KEY } from "@/lib/api";
+import { api, SIGNED_OUT } from "@/lib/api";
 import { getSigner } from "@/lib/chain";
+
+// Dấu "có thể đang đăng nhập" để khách không phải gọi /auth/me; phiên thật nằm trong cookie HttpOnly.
+const HINT_KEY = "carbon.session";
+const setHint = (on) => {
+  try {
+    if (on) localStorage.setItem(HINT_KEY, "1");
+    else localStorage.removeItem(HINT_KEY);
+    localStorage.removeItem("carbon.jwt"); // JWT của phiên bản trước
+  } catch {
+    /* localStorage không dùng được: bỏ qua */
+  }
+};
 
 const WalletContext = createContext(null);
 export const useWallet = () => useContext(WalletContext);
 
 /**
  * Quản lý phiên đăng nhập bằng ví: kết nối MetaMask, ký thông điệp đăng nhập,
- * lưu JWT trong localStorage và thông tin tài khoản (vai trò) từ backend.
+ * giữ thông tin tài khoản (vai trò) từ backend. Token phiên do trình duyệt giữ trong cookie HttpOnly.
  */
 export default function WalletProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -21,23 +33,32 @@ export default function WalletProvider({ children }) {
       setUser(await api("/auth/me"));
     } catch {
       setUser(null);
+      setHint(false);
     }
   }, []);
 
   useEffect(() => {
-    let hasToken = false;
+    let hinted = false;
     try {
-      hasToken = Boolean(localStorage.getItem(TOKEN_KEY));
+      hinted = localStorage.getItem(HINT_KEY) === "1";
     } catch {
       /* localStorage không dùng được: coi như chưa đăng nhập */
     }
-    if (hasToken) refresh().finally(() => setReady(true));
+    if (hinted) refresh().finally(() => setReady(true));
     else setReady(true);
-    if (typeof window !== "undefined" && window.ethereum?.on) {
-      const onChange = () => logout();
-      window.ethereum.on("accountsChanged", onChange);
-      return () => window.ethereum.removeListener?.("accountsChanged", onChange);
-    }
+
+    // Phiên hết hạn hoặc bị thu hồi trong lúc đang mở trang
+    const onSignedOut = () => {
+      setUser(null);
+      setHint(false);
+    };
+    const onChange = () => logout();
+    window.addEventListener(SIGNED_OUT, onSignedOut);
+    window.ethereum?.on?.("accountsChanged", onChange);
+    return () => {
+      window.removeEventListener(SIGNED_OUT, onSignedOut);
+      window.ethereum?.removeListener?.("accountsChanged", onChange);
+    };
   }, [refresh]);
 
   async function login(role, organization) {
@@ -45,10 +66,10 @@ export default function WalletProvider({ children }) {
     try {
       const signer = await getSigner();
       const address = await signer.getAddress();
-      const { message } = await api("/auth/nonce", { method: "POST", body: { address } });
+      const { nonce, message } = await api("/auth/nonce", { method: "POST", body: { address } });
       const signature = await signer.signMessage(message);
-      const res = await api("/auth/login", { method: "POST", body: { address, signature, role, organization } });
-      localStorage.setItem(TOKEN_KEY, res.token);
+      const res = await api("/auth/login", { method: "POST", body: { address, nonce, signature, role, organization } });
+      setHint(true);
       setUser(res.user);
     } catch (e) {
       setError(e.shortMessage || e.message);
@@ -56,11 +77,9 @@ export default function WalletProvider({ children }) {
   }
 
   function logout() {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* bỏ qua */
-    }
+    // Backend tăng phiên bản phiên nên token cũ mất hiệu lực ngay cả khi đã bị sao chép
+    api("/auth/logout", { method: "POST" }).catch(() => {});
+    setHint(false);
     setUser(null);
   }
 

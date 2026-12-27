@@ -1,23 +1,35 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { api, documentUrl } from "@/lib/api";
+import { api, documentUrl, API_BASE } from "@/lib/api";
+import { safeHref } from "@/lib/safety";
 import {
   useLoad, Status, fmt, date, sum, PageHeader, Section, Stat, Badge, Addr, Hash, Icon,
 } from "@/components/ui";
+import SerialStrip from "@/components/SerialStrip";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
 export default function ProjectPage() {
   const { id } = useParams();
   const p = useLoad(() => api(`/projects/${id}`), [id]);
   const units = useLoad(() => api(`/units?project_id=${id}`), [id]);
 
-  if (!p.data) return <Status {...p} />;
+  if (!p.data) return <Status {...p} onRetry={p.reload} />;
   const d = p.data;
+  const unitList = units.data || [];
   const issued = sum(d.issuances, "unit_count");
-  const retired = sum((units.data || []).filter((u) => u.unit_status === "Retired"), "unit_count");
+  const retired = sum(unitList.filter((u) => u.unit_status === "Retired"), "unit_count");
   const dash = (v) => v || <span className="muted">—</span>;
+
+  // Nhóm các khối sê-ri theo từng lô NFT để vẽ dải sê-ri phía trên bảng "Khối tín chỉ".
+  const lotGroups = Object.values(
+    unitList.reduce((acc, u) => {
+      const key = String(u.token_id);
+      if (!acc[key]) acc[key] = { tokenId: u.token_id, vintage: u.vintage_year, blocks: [] };
+      acc[key].blocks.push(u);
+      return acc;
+    }, {})
+  ).sort((a, b) => Number(a.tokenId) - Number(b.tokenId));
 
   return (
     <>
@@ -32,7 +44,7 @@ export default function ProjectPage() {
           </a>
         }
       >
-        <div style={{ marginTop: 10 }}>
+        <div className="mt-2">
           <Badge status={d.project_status} />
         </div>
       </PageHeader>
@@ -41,7 +53,12 @@ export default function ProjectPage() {
         <Stat label="Đã phát hành" value={fmt(issued)} unit="tCO₂e" tone="ok" hint={`${fmt(d.issuances.length)} lô NFT`} />
         <Stat label="Đã hủy (bù trừ)" value={fmt(retired)} unit="tCO₂e" tone="danger" />
         <Stat label="Còn lưu hành" value={fmt(issued - retired)} unit="tCO₂e" tone="info" hint="Trong ví hoặc trong pool" />
-        <Stat label="Hồ sơ thẩm định" value={fmt(d.validations.length + d.verifications.length)} unit="tệp" hint={`${d.validations.length} PDD, ${d.verifications.length} báo cáo thẩm định`} />
+        <Stat
+          label="Hồ sơ thẩm định"
+          value={fmt(d.validations.length + d.verifications.length)}
+          unit="tệp"
+          hint={`${d.validations.length} PDD, ${d.verifications.length} báo cáo thẩm định`}
+        />
       </div>
 
       <Section title="Thông tin dự án">
@@ -58,14 +75,29 @@ export default function ProjectPage() {
             <div><dt>Ví chủ dự án</dt><dd><Addr value={d.owner_address} /></dd></div>
             <div><dt>Hệ thống đăng ký</dt><dd>{dash(d.current_registry)}</dd></div>
             {d.project_link && (
-              <div><dt>Liên kết dự án</dt><dd><a href={d.project_link} target="_blank" rel="noreferrer">{d.project_link}</a></dd></div>
+              <div><dt>Liên kết dự án</dt><dd><a href={safeHref(d.project_link)} target="_blank" rel="noreferrer">{d.project_link}</a></dd></div>
             )}
           </dl>
         </div>
       </Section>
 
-      <Section title="Khối tín chỉ" count={units.data?.length} desc="Mỗi dòng là một dãy sê-ri liên tục. Khi hủy một phần, khối được tách thành phần Đã hủy và phần còn lại.">
-        <Status {...units} />
+      <Section
+        title="Khối tín chỉ"
+        count={units.data?.length}
+        desc="Mỗi dòng là một dãy sê-ri liên tục. Khi hủy một phần, khối được tách thành phần Đã hủy và phần còn lại."
+      >
+        <Status {...units} onRetry={units.reload} />
+        {lotGroups.length > 0 && (
+          <div className="panel serial-strips-list">
+            {lotGroups.map((g) => (
+              <SerialStrip
+                key={g.tokenId}
+                blocks={g.blocks}
+                title={`Lô NFT #${g.tokenId} · vintage ${g.vintage}`}
+              />
+            ))}
+          </div>
+        )}
         {units.data && (
           <div className="table-wrap">
             <table>
@@ -82,9 +114,9 @@ export default function ProjectPage() {
               <tbody>
                 {units.data.map((u) => (
                   <tr key={u.id}>
-                    <td className="strong">#{u.token_id}</td>
-                    <td>{u.vintage_year}</td>
-                    <td className="mono">{fmt(u.unit_block_start)}–{fmt(u.unit_block_end)}</td>
+                    <td className="strong tabular">#{u.token_id}</td>
+                    <td className="tabular">{u.vintage_year}</td>
+                    <td className="mono tabular">{fmt(u.unit_block_start)}–{fmt(u.unit_block_end)}</td>
                     <td className="num">{fmt(u.unit_count)} tCO₂e</td>
                     <td>
                       <Badge status={u.unit_status === "Retired" ? "Retired" : u.in_pool ? "Pool" : "Held"} />
@@ -92,8 +124,12 @@ export default function ProjectPage() {
                     <td>
                       {u.unit_status === "Retired" ? (
                         <>
-                          <Link href={`/certificates/${u.certificate_id}`} className="strong">{u.retirement_beneficiary}</Link>
-                          <span className="cell-sub">Chứng nhận #{u.certificate_id} · {date(u.retirement_date)}</span>
+                          <Link href={`/certificates/${u.certificate_id}`} className="strong">
+                            {u.retirement_beneficiary}
+                          </Link>
+                          <span className="cell-sub">
+                            Chứng nhận #{u.certificate_id} · {date(u.retirement_date)}
+                          </span>
                         </>
                       ) : (
                         <>
@@ -104,7 +140,13 @@ export default function ProjectPage() {
                     </td>
                   </tr>
                 ))}
-                {!units.data.length && <tr><td colSpan={6} className="empty">Dự án chưa được cấp tín chỉ.</td></tr>}
+                {!units.data.length && (
+                  <tr>
+                    <td colSpan={6} className="empty">
+                      Dự án chưa được cấp tín chỉ.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -115,12 +157,12 @@ export default function ProjectPage() {
         <Section title="Hồ sơ thiết kế dự án (PDD) đã thẩm định" count={d.validations.length}>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>VVB</th><th>Ngày</th><th>Hồ sơ PDD</th></tr></thead>
+              <thead><tr><th className="col-text">VVB</th><th>Ngày</th><th>Hồ sơ PDD</th></tr></thead>
               <tbody>
                 {d.validations.map((v) => (
                   <tr key={v.id}>
-                    <td>{v.validation_body}</td>
-                    <td>{date(v.validation_date)}</td>
+                    <td className="col-text">{v.validation_body}</td>
+                    <td className="tabular nowrap">{date(v.validation_date)}</td>
                     <td><Hash value={v.document_hash} href={documentUrl(v.document_hash)} /></td>
                   </tr>
                 ))}
@@ -133,12 +175,12 @@ export default function ProjectPage() {
         <Section title="Các đợt thẩm định" count={d.verifications.length}>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>VVB</th><th>Ngày</th><th>Báo cáo thẩm định</th></tr></thead>
+              <thead><tr><th className="col-text">VVB</th><th>Ngày</th><th>Báo cáo thẩm định</th></tr></thead>
               <tbody>
                 {d.verifications.map((v) => (
                   <tr key={v.id}>
-                    <td>{v.verification_body}</td>
-                    <td>{date(v.verification_date)}</td>
+                    <td className="col-text">{v.verification_body}</td>
+                    <td className="tabular nowrap">{date(v.verification_date)}</td>
                     <td><Hash value={v.document_hash} href={documentUrl(v.document_hash)} /></td>
                   </tr>
                 ))}
@@ -166,11 +208,11 @@ export default function ProjectPage() {
             <tbody>
               {d.issuances.map((i) => (
                 <tr key={i.id}>
-                  <td className="strong">#{i.token_id}</td>
-                  <td>{i.vintage_year}</td>
-                  <td className="mono">{fmt(i.unit_block_start)}–{fmt(i.unit_block_end)}</td>
+                  <td className="strong tabular">#{i.token_id}</td>
+                  <td className="tabular">{i.vintage_year}</td>
+                  <td className="mono tabular">{fmt(i.unit_block_start)}–{fmt(i.unit_block_end)}</td>
                   <td className="num">{fmt(i.unit_count)} tCO₂e</td>
-                  <td>{date(i.issued_at)}</td>
+                  <td className="tabular nowrap">{date(i.issued_at)}</td>
                   <td><Addr value={i.issuer_address} /></td>
                   <td><Hash value={i.tx_hash} tx /></td>
                 </tr>

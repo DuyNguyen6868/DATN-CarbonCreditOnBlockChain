@@ -46,10 +46,10 @@ function EditProjectForm({ project, onSaved, onCancel }) {
   }
 
   return (
-    <form className="panel" onSubmit={save} style={{ marginTop: 12 }}>
+    <form className="panel mt-3" onSubmit={save}>
       <div className="panel-head">
         <h3>Sửa dự án {project.project_id}</h3>
-        <span className="small muted">Mã dự án và trạng thái không sửa được ở đây</span>
+        <span className="xs muted">Mã dự án và trạng thái không sửa được ở đây</span>
       </div>
       <div className="form-grid">
         {EDIT_FIELDS.map(([k, label]) => (
@@ -61,8 +61,8 @@ function EditProjectForm({ project, onSaved, onCancel }) {
           <textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
         </Field>
       </div>
-      <div className="form-actions" style={{ marginTop: 14 }}>
-        <button>Lưu thay đổi</button>
+      <div className="form-actions mt-3">
+        <button type="submit">Lưu thay đổi</button>
         <button type="button" className="ghost" onClick={onCancel}>Đóng</button>
         <Msg msg={msg} />
       </div>
@@ -95,12 +95,18 @@ function PddForm({ projects }) {
 
   return (
     <form onSubmit={submit}>
-      <p className="muted small">Hồ sơ thiết kế dự án đã được VVB thẩm định; tệp được lưu ở máy chủ, mã băm SHA-3 hiện công khai trên trang dự án.</p>
+      <p className="muted small mb-3">
+        Hồ sơ thiết kế dự án đã được VVB thẩm định; tệp được lưu ở máy chủ, mã băm keccak256 hiện công khai trên trang dự án.
+      </p>
       <div className="form-grid">
         <Field label="Dự án" required>
           <select value={v.project_id} onChange={(e) => setV({ ...v, project_id: e.target.value })} required>
             <option value="">-- chọn --</option>
-            {projects?.map((x) => <option key={x.id} value={x.id}>{x.project_id} · {x.project_name}</option>)}
+            {projects?.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.project_id} · {x.project_name}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Tổ chức thẩm định thiết kế (VVB)" required>
@@ -113,8 +119,8 @@ function PddForm({ projects }) {
           <input type="file" onChange={(e) => setV({ ...v, file: e.target.files[0] })} required />
         </Field>
       </div>
-      <div className="form-actions" style={{ marginTop: 14 }}>
-        <button>Gắn hồ sơ</button>
+      <div className="form-actions mt-3">
+        <button type="submit">Gắn hồ sơ</button>
         <Msg msg={msg} />
       </div>
     </form>
@@ -134,7 +140,7 @@ const EMPTY_PROJECT = {
 };
 
 export default function OwnerPage() {
-  const { user } = useWallet();
+  const { user, ready } = useWallet();
   const me = user?.wallet_address;
   const projects = useLoad(() => (me ? api(`/projects?owner=${me}`) : Promise.resolve([])), [me]);
   const requests = useLoad(() => (me ? api("/issuance-requests") : Promise.resolve([])), [me]);
@@ -146,8 +152,15 @@ export default function OwnerPage() {
   const [editing, setEditing] = useState(null);
   const [tab, setTab] = useState("request");
 
-  if (user?.role !== "PROJECT_OWNER")
+  if (!ready) return <Status loading />;
+  if (!user) return <Empty title="Chưa kết nối ví">Bấm &ldquo;Kết nối MetaMask&rdquo; bằng tài khoản Chủ dự án.</Empty>;
+  if (user.role !== "PROJECT_OWNER")
     return <Empty title="Trang này dành cho chủ dự án">Hãy kết nối ví có vai trò Chủ dự án.</Empty>;
+
+  function jumpToTab(nextTab) {
+    setTab(nextTab);
+    document.getElementById("thao-tac")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   async function createProject(e) {
     e.preventDefault();
@@ -189,7 +202,12 @@ export default function OwnerPage() {
 
   const field = (k, label, props = {}) => (
     <Field label={label} required={props.required} hint={props.hint}>
-      <input value={p[k]} onChange={(e) => setP({ ...p, [k]: e.target.value })} required={props.required} placeholder={props.placeholder} />
+      <input
+        value={p[k]}
+        onChange={(e) => setP({ ...p, [k]: e.target.value })}
+        required={props.required}
+        placeholder={props.placeholder}
+      />
     </Field>
   );
 
@@ -202,6 +220,19 @@ export default function OwnerPage() {
         eyebrow="Chủ dự án"
         title="Dự án của tôi"
         desc="Đăng ký dự án, gắn hồ sơ thiết kế (PDD) và gửi yêu cầu cấp tín chỉ kèm báo cáo giám sát. Tín chỉ được phát hành vào ví này sau khi VVB phê duyệt và cơ quan quản lý ký."
+        actions={
+          <div className="quick-links">
+            <button type="button" className="ghost sm" onClick={() => jumpToTab("request")}>
+              Biểu mẫu yêu cầu cấp
+            </button>
+            <button type="button" className="ghost sm" onClick={() => jumpToTab("project")}>
+              Biểu mẫu đăng ký dự án
+            </button>
+            <button type="button" className="ghost sm" onClick={() => jumpToTab("pdd")}>
+              Biểu mẫu gắn PDD
+            </button>
+          </div>
+        }
       />
       <div className="stats">
         <Stat label="Dự án của tôi" value={fmt(projects.data?.length)} unit="dự án" />
@@ -211,28 +242,45 @@ export default function OwnerPage() {
       </div>
 
       <Section title="Danh sách dự án" count={projects.data?.length}>
-        <Status {...projects} />
+        <Status {...projects} onRetry={projects.reload} />
         {projects.data && (
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Mã dự án</th><th>Tên dự án</th><th>Trạng thái</th><th className="num">Đã phát hành</th><th className="num">Đã hủy</th><th></th></tr>
+                <tr>
+                  <th>Mã dự án</th>
+                  <th className="col-text">Tên dự án</th>
+                  <th>Trạng thái</th>
+                  <th className="num">Đã phát hành</th>
+                  <th className="num">Đã hủy</th>
+                  <th></th>
+                </tr>
               </thead>
               <tbody>
                 {projects.data.map((x) => (
                   <tr key={x.id}>
-                    <td className="nowrap"><Link href={`/projects/${x.id}`} className="strong">{x.project_id}</Link></td>
-                    <td>{x.project_name}</td>
+                    <td className="nowrap">
+                      <Link href={`/projects/${x.id}`} className="mono strong">
+                        {x.project_id}
+                      </Link>
+                    </td>
+                    <td className="col-text">{x.project_name}</td>
                     <td><Badge status={x.project_status} /></td>
                     <td className="num">{fmt(x.issued)}</td>
                     <td className="num">{fmt(x.retired)}</td>
-                    <td style={{ textAlign: "right" }}>
-                      <button type="button" className="ghost sm" onClick={() => setEditing(x)}>Sửa</button>
+                    <td className="text-right">
+                      <button type="button" className="ghost sm" onClick={() => setEditing(x)}>
+                        Sửa
+                      </button>
                     </td>
                   </tr>
                 ))}
                 {!projects.data.length && (
-                  <tr><td colSpan={6} className="empty">Chưa có dự án. Dùng thẻ "Đăng ký dự án mới" ở cuối trang.</td></tr>
+                  <tr>
+                    <td colSpan={6} className="empty">
+                      Chưa có dự án. Dùng thẻ &ldquo;Đăng ký dự án mới&rdquo; ở mục Thao tác.
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
@@ -251,20 +299,33 @@ export default function OwnerPage() {
         )}
       </Section>
 
-      <Section title="Yêu cầu cấp tín chỉ" count={reqs.length} desc="Theo dõi từng yêu cầu qua ba bước: gửi, VVB thẩm định, cơ quan quản lý phát hành.">
-        <Status {...requests} />
+      <Section
+        title="Yêu cầu cấp tín chỉ"
+        count={reqs.length}
+        desc="Theo dõi từng yêu cầu qua ba bước: gửi, VVB thẩm định, cơ quan quản lý phát hành."
+      >
+        <Status {...requests} onRetry={requests.reload} />
         {requests.data && (
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>#</th><th>Dự án</th><th>Vintage</th><th className="num">Số lượng</th><th>Trạng thái</th><th>Tiến trình</th><th>Ghi chú VVB</th><th>Ngày gửi</th></tr>
+                <tr>
+                  <th>#</th>
+                  <th>Dự án</th>
+                  <th>Vintage</th>
+                  <th className="num">Số lượng</th>
+                  <th>Trạng thái</th>
+                  <th>Tiến trình</th>
+                  <th>Ghi chú VVB</th>
+                  <th>Ngày gửi</th>
+                </tr>
               </thead>
               <tbody>
                 {reqs.map((x) => (
                   <tr key={x.id}>
-                    <td>#{x.id}</td>
-                    <td className="nowrap">{x.registry_project_id}</td>
-                    <td>{x.vintage_year}</td>
+                    <td className="tabular">#{x.id}</td>
+                    <td className="nowrap mono">{x.registry_project_id}</td>
+                    <td className="tabular">{x.vintage_year}</td>
                     <td className="num">{fmt(x.quantity)} tCO₂e</td>
                     <td>
                       <Badge status={x.status} />
@@ -272,17 +333,23 @@ export default function OwnerPage() {
                     </td>
                     <td><RequestSteps status={x.status} /></td>
                     <td>{x.review_note || <span className="muted">—</span>}</td>
-                    <td>{date(x.created_at)}</td>
+                    <td className="tabular nowrap">{date(x.created_at)}</td>
                   </tr>
                 ))}
-                {!reqs.length && <tr><td colSpan={8} className="empty">Chưa gửi yêu cầu nào.</td></tr>}
+                {!reqs.length && (
+                  <tr>
+                    <td colSpan={8} className="empty">
+                      Chưa gửi yêu cầu nào.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
         )}
       </Section>
 
-      <Section title="Thao tác">
+      <Section title="Thao tác" id="thao-tac">
         <div className="panel">
           <Tabs
             value={tab}
@@ -296,26 +363,43 @@ export default function OwnerPage() {
 
           {tab === "request" && (
             <form onSubmit={submitRequest}>
-              <p className="muted small">Báo cáo giám sát cho biết lượng phát thải đã giảm trong năm; VVB sẽ đối chiếu trước khi phê duyệt.</p>
+              <p className="muted small mb-3">
+                Báo cáo giám sát cho biết lượng phát thải đã giảm trong năm; VVB sẽ đối chiếu trước khi phê duyệt.
+              </p>
               <div className="form-grid">
                 <Field label="Dự án" required>
                   <select value={r.project_id} onChange={(e) => setR({ ...r, project_id: e.target.value })} required>
                     <option value="">-- chọn --</option>
-                    {projects.data?.map((x) => <option key={x.id} value={x.id}>{x.project_id} · {x.project_name}</option>)}
+                    {projects.data?.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.project_id} · {x.project_name}
+                      </option>
+                    ))}
                   </select>
                 </Field>
                 <Field label="Năm giảm phát thải (vintage)" required>
-                  <input type="number" value={r.vintage_year} onChange={(e) => setR({ ...r, vintage_year: e.target.value })} required />
+                  <input
+                    type="number"
+                    value={r.vintage_year}
+                    onChange={(e) => setR({ ...r, vintage_year: e.target.value })}
+                    required
+                  />
                 </Field>
                 <Field label="Số lượng (tCO₂e)" required hint="1 tín chỉ = 1 tấn CO₂ tương đương">
-                  <input type="number" min="1" value={r.quantity} onChange={(e) => setR({ ...r, quantity: e.target.value })} required />
+                  <input
+                    type="number"
+                    min="1"
+                    value={r.quantity}
+                    onChange={(e) => setR({ ...r, quantity: e.target.value })}
+                    required
+                  />
                 </Field>
                 <Field label="Báo cáo giám sát" required>
                   <input type="file" onChange={(e) => setR({ ...r, file: e.target.files[0] })} required />
                 </Field>
               </div>
-              <div className="form-actions" style={{ marginTop: 14 }}>
-                <button>Gửi yêu cầu</button>
+              <div className="form-actions mt-3">
+                <button type="submit">Gửi yêu cầu</button>
                 <Msg msg={rMsg} />
               </div>
             </form>
@@ -323,7 +407,9 @@ export default function OwnerPage() {
 
           {tab === "project" && (
             <form onSubmit={createProject}>
-              <p className="muted small">Mã dự án là duy nhất trên toàn hệ thống và không đổi được sau khi đăng ký.</p>
+              <p className="muted small mb-3">
+                Mã dự án là duy nhất trên toàn hệ thống và không đổi được sau khi đăng ký.
+              </p>
               <div className="form-grid">
                 {field("project_id", "Mã dự án", { required: true, placeholder: "VN-REDD-0001" })}
                 {field("project_name", "Tên dự án", { required: true })}
@@ -337,8 +423,8 @@ export default function OwnerPage() {
                   <textarea rows={3} value={p.description} onChange={(e) => setP({ ...p, description: e.target.value })} />
                 </Field>
               </div>
-              <div className="form-actions" style={{ marginTop: 14 }}>
-                <button>Đăng ký</button>
+              <div className="form-actions mt-3">
+                <button type="submit">Đăng ký</button>
                 <Msg msg={pMsg} />
               </div>
             </form>

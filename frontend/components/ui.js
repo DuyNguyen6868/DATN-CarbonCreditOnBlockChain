@@ -45,6 +45,16 @@ const PATHS = {
   refresh: "M21 12a9 9 0 0 1-15.4 6.4L3 16M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M3 21v-5h5",
   print: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
   wallet: "M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v4M20 11v4M20 15v4H5a2 2 0 0 1-2-2V5M16 13h4",
+  arrowRight: "M5 12h14M13 6l6 6-6 6",
+  chevronDown: "m6 9 6 6 6-6",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  x: "M18 6 6 18M6 6l12 12",
+  pause: "M7 5h3v14H7zM14 5h3v14h-3z",
+  play: "M7 4l13 8-13 8V4z",
+  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+  fileText: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6",
+  book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+  scale: "M12 3v18M5 7h14M5 7l-3 7h6l-3-7zM19 7l-3 7h6l-3-7zM8 21h8",
 };
 export function Icon({ name, size = 16, stroke = 2 }) {
   return (
@@ -72,9 +82,9 @@ export function PageHeader({ eyebrow, title, desc, actions, children }) {
 }
 
 /** Một mục trong trang: tiêu đề + số phần tử + mô tả ngắn + nội dung. */
-export function Section({ title, count, desc, actions, children, style }) {
+export function Section({ title, count, desc, actions, children, style, id }) {
   return (
-    <section className="section" style={style}>
+    <section className="section" style={style} id={id}>
       <div className="section-head">
         <div>
           <h2>
@@ -116,26 +126,58 @@ export function Empty({ title, children }) {
 export function Notice({ tone = "info", children }) {
   const icon = { ok: "ok", info: "info", warn: "alert", danger: "alert" }[tone] || "info";
   return (
-    <div className={`notice tone-${tone}`}>
+    <div className={`notice tone-${tone}`} role={tone === "danger" ? "alert" : undefined}>
       <Icon name={icon} />
       <div>{children}</div>
     </div>
   );
 }
 
-export function Status({ loading, error }) {
+export function Status({ loading, error, onRetry = null }) {
   if (loading)
     return (
-      <div className="loading">
+      <div className="loading" role="status" aria-live="polite">
         <span className="spin" /> Đang tải dữ liệu…
       </div>
     );
-  if (error) return <Notice tone="danger">{error}</Notice>;
+  if (error)
+    return (
+      <Notice tone="danger">
+        <div className="retry-row">
+          <span>{error}</span>
+          {onRetry && (
+            <button type="button" className="ghost sm" onClick={onRetry}>
+              <Icon name="refresh" size={14} />
+              Thử lại
+            </button>
+          )}
+        </div>
+      </Notice>
+    );
   return null;
 }
 
+/** Hướng dẫn khi trình duyệt chưa cài tiện ích ví MetaMask. */
+export function MetaMaskNotice({ compact = false }) {
+  return (
+    <Notice tone="info">
+      <div className={compact ? "" : "stack-sm"}>
+        <p className="m-0">
+          Trình duyệt hiện chưa có tiện ích ví <b>MetaMask</b>. Các trang công khai (danh sách dự án, chi tiết dự án,
+          tra cứu số sê-ri, chứng nhận hủy và các trang chính sách) vẫn dùng bình thường không cần ví. Để đăng nhập,
+          đọc dữ liệu trực tiếp từ hợp đồng hoặc ký giao dịch, hãy cài MetaMask từ{" "}
+          <a href="https://metamask.io/download" target="_blank" rel="noreferrer">
+            metamask.io/download
+          </a>{" "}
+          rồi tải lại trang.
+        </p>
+      </div>
+    </Notice>
+  );
+}
+
 /** Ô nhập có nhãn luôn nhìn thấy, dấu * cho trường bắt buộc và dòng gợi ý. */
-export function Field({ label, hint, required, wide, children }) {
+export function Field({ label, hint, required, wide, hintError = false, children }) {
   return (
     <label className={`field ${wide ? "wide" : ""}`}>
       <span className="label">
@@ -143,7 +185,7 @@ export function Field({ label, hint, required, wide, children }) {
         {required && <span className="req">*</span>}
       </span>
       {children}
-      {hint && <span className="hint">{hint}</span>}
+      {hint && <span className={`hint ${hintError ? "is-error" : ""}`}>{hint}</span>}
     </label>
   );
 }
@@ -152,7 +194,14 @@ export function Tabs({ tabs, value, onChange }) {
   return (
     <div className="tabs" role="tablist">
       {tabs.map(([k, label]) => (
-        <button key={k} type="button" role="tab" className={value === k ? "active" : ""} onClick={() => onChange(k)}>
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          aria-selected={value === k}
+          className={value === k ? "active" : ""}
+          onClick={() => onChange(k)}
+        >
           {label}
         </button>
       ))}
@@ -190,12 +239,12 @@ export const ROLE_LABEL = {
   BUYER: "Doanh nghiệp",
 };
 
-/** Nhãn trạng thái: chấm màu + chữ tiếng Việt + mã gốc (ẩn mã nếu code=false). */
+/** Nhãn trạng thái: dấu màu + chữ tiếng Việt + mã gốc (ẩn mã nếu code=false). */
 export function Badge({ status, code = true, label }) {
   const [text, tone] = STATUS[status] || [status, "neutral"];
   return (
     <span className={`badge tone-${tone}`}>
-      <span className="dot" />
+      <span className="dot" aria-hidden="true" />
       {label || text}
       {code && STATUS[status] && <span className="code">{status === "Pool" ? "Held" : status}</span>}
     </span>
@@ -217,7 +266,7 @@ export function RequestSteps({ status }) {
         <Fragment key={t}>
           {i > 0 && <span className="bar" />}
           <span className={`s ${cls}`}>
-            <i />
+            <i aria-hidden="true" />
             {status === "REJECTED" && i === 1 ? "Từ chối" : t}
           </span>
         </Fragment>
@@ -243,7 +292,8 @@ function CopyButton({ text }) {
     <button
       type="button"
       className="icon no-print"
-      title="Sao chép"
+      title={done ? "Đã sao chép" : "Sao chép"}
+      aria-label="Sao chép"
       onClick={(e) => {
         e.preventDefault();
         navigator.clipboard?.writeText(text).then(() => {
@@ -260,13 +310,13 @@ function CopyButton({ text }) {
 const cut = (s, a = 6, b = 4) => (s && s.length > a + b + 1 ? `${s.slice(0, a)}…${s.slice(-b)}` : s);
 
 /** Địa chỉ ví: rút gọn 0x1234…abcd, di chuột xem đủ, nút sao chép, liên kết Etherscan nếu có. */
-export function Addr({ value, full, label }) {
+export function Addr({ value, full = false, label }) {
   if (!value) return <span className="muted">—</span>;
   const url = addressUrl(value);
   const text = full ? value : cut(value);
   return (
-    <span className="addr" title={value}>
-      {label && <span style={{ fontFamily: "inherit", marginRight: 4 }}>{label}</span>}
+    <span className={`addr ${full ? "is-full" : ""}`} title={value}>
+      {label && <span className="addr-label">{label}</span>}
       {url ? (
         <a href={url} target="_blank" rel="noreferrer">
           {text}
@@ -279,13 +329,13 @@ export function Addr({ value, full, label }) {
   );
 }
 
-/** Mã băm (tài liệu hoặc giao dịch). tx=true thì liên kết tới trình duyệt khối. */
-export function Hash({ value, tx, href, n = 10 }) {
+/** Mã băm (tài liệu hoặc giao dịch). tx=true thì liên kết tới trình duyệt khối; full=true hiện đủ không cắt. */
+export function Hash({ value, tx, href, n = 10, full = false }) {
   if (!value) return <span className="muted">—</span>;
   const url = href || (tx ? txUrl(value) : null);
-  const text = cut(value, n, 6);
+  const text = full ? value : cut(value, n, 6);
   return (
-    <span className="addr" title={value}>
+    <span className={`addr ${full ? "is-full" : ""}`} title={value}>
       {url ? (
         <a href={url} target="_blank" rel="noreferrer">
           {text}

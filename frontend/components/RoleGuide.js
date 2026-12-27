@@ -1,30 +1,64 @@
 "use client";
 import Link from "next/link";
+import { Icon } from "./ui";
 
-// Quy trình sáu bước của tín chỉ, từ đăng ký dự án tới hủy và tra cứu; nhãn on-chain/off-chain cho biết
-// bước nào ghi lên hợp đồng (cần ký trong MetaMask) và bước nào chỉ ghi vào CSDL.
-const FLOW = [
-  ["Đăng ký dự án", "Chủ dự án", "Khai báo dự án, gắn PDD", false],
-  ["Gửi yêu cầu cấp", "Chủ dự án", "Kèm báo cáo giám sát", false],
-  ["Thẩm định", "VVB", "Phê duyệt hoặc từ chối", false],
-  ["Phát hành lô NFT", "Cơ quan quản lý", "mintBatch, cấp dãy sê-ri", true],
-  ["Giao dịch", "Chủ sở hữu", "Nạp pool nhận PCC, chuyển", true],
-  ["Hủy tín chỉ", "Doanh nghiệp", "Nhận chứng nhận, tra cứu", true],
+// Quy trình sáu bước: tách rõ 3 bước off-chain (CSDL & thẩm định) và 3 bước on-chain (ghi trên hợp đồng).
+const OFFCHAIN_STEPS = [
+  [1, "Đăng ký dự án", "Chủ dự án · khai báo dự án, gắn PDD"],
+  [2, "Gửi yêu cầu cấp", "Chủ dự án · kèm báo cáo giám sát"],
+  [3, "Thẩm định", "VVB · phê duyệt hoặc từ chối"],
+];
+
+const ONCHAIN_STEPS = [
+  [4, "Phát hành lô NFT", "Cơ quan quản lý · mintBatch, cấp sê-ri"],
+  [5, "Giao dịch", "Chủ sở hữu · nạp pool nhận PCC, chuyển"],
+  [6, "Hủy tín chỉ", "Doanh nghiệp · nhận chứng nhận, tra cứu"],
 ];
 
 export function FlowSteps() {
   return (
-    <div className="flow">
-      {FLOW.map(([t, who, what, onchain], i) => (
-        <div key={t} className="flow-step">
-          <div className="n">{i + 1}</div>
-          <b>{t}</b>
-          <div className="who">
-            {who} · {what}
+    <div className="flow-groups">
+      <div className="flow-group is-offchain">
+        <div className="flow-group-head">
+          <div>
+            <b>Bước 1–3 · Hồ sơ & thẩm định</b>
+            <span className="desc">Lưu trong CSDL backend</span>
           </div>
-          <span className={`tag ${onchain ? "onchain" : ""}`}>{onchain ? "ON-CHAIN" : "OFF-CHAIN"}</span>
+          <span className="tag">OFF-CHAIN</span>
         </div>
-      ))}
+        <div className="flow-group-steps">
+          {OFFCHAIN_STEPS.map(([n, title, who]) => (
+            <div key={n} className="flow-step">
+              <div className="n">{n}</div>
+              <b>{title}</b>
+              <div className="who">{who}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flow-bridge" aria-hidden="true">
+        <Icon name="arrowRight" size={18} />
+      </div>
+
+      <div className="flow-group is-onchain">
+        <div className="flow-group-head">
+          <div>
+            <b>Bước 4–6 · Phát hành, lưu thông & hủy</b>
+            <span className="desc">Ghi lên blockchain, ký bằng MetaMask</span>
+          </div>
+          <span className="tag onchain">ON-CHAIN</span>
+        </div>
+        <div className="flow-group-steps">
+          {ONCHAIN_STEPS.map(([n, title, who]) => (
+            <div key={n} className="flow-step">
+              <div className="n">{n}</div>
+              <b>{title}</b>
+              <div className="who">{who}</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -35,7 +69,7 @@ const ROLES = [
     name: "Chủ dự án",
     page: "Dự án của tôi",
     does: ["Đăng ký, sửa dự án", "Gắn hồ sơ thiết kế dự án (PDD)", "Gửi yêu cầu cấp tín chỉ kèm báo cáo giám sát"],
-    how: "Chọn \"Tôi là chủ dự án\" khi kết nối ví lần đầu",
+    how: 'Chọn "Chủ dự án" khi kết nối ví lần đầu',
   },
   {
     name: "VVB (tổ chức thẩm định)",
@@ -53,19 +87,19 @@ const ROLES = [
     name: "Doanh nghiệp mua",
     page: "Ví tín chỉ, Dashboard",
     does: ["Nhận, chuyển token PCC", "Hủy tín chỉ để bù trừ, nhận chứng nhận", "Theo dõi phát thải và hạn ngạch"],
-    how: "Chọn \"Tôi là doanh nghiệp mua\" khi kết nối ví lần đầu",
+    how: 'Chọn "Doanh nghiệp mua" khi kết nối ví lần đầu',
   },
 ];
 
 export default function RoleGuide() {
   return (
-    <section className="section">
+    <>
       <div className="section-head">
         <div>
           <h2>Bắt đầu sử dụng</h2>
           <p className="desc">
             Không cần đăng nhập để xem dự án, <Link href="/lookup">tra cứu số sê-ri</Link> và chứng nhận hủy. Các chức năng
-            còn lại cần bấm "Kết nối MetaMask"; menu sẽ hiện thêm trang tương ứng với vai trò của tài khoản.
+            còn lại cần bấm &ldquo;Kết nối MetaMask&rdquo;; menu sẽ hiện thêm trang tương ứng với vai trò của tài khoản.
           </p>
         </div>
       </div>
@@ -73,16 +107,16 @@ export default function RoleGuide() {
         {ROLES.map((r) => (
           <div key={r.name} className="role">
             <b>{r.name}</b>
-            <span className="muted">Trang: {r.page}</span>
+            <span className="role-page">Trang: {r.page}</span>
             <ul>
               {r.does.map((d) => (
                 <li key={d}>{d}</li>
               ))}
             </ul>
-            <span className="muted role-how">{r.how}</span>
+            <span className="role-how">{r.how}</span>
           </div>
         ))}
       </div>
-    </section>
+    </>
   );
 }

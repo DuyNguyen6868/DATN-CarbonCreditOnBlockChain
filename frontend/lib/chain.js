@@ -1,4 +1,4 @@
-import { BrowserProvider, Contract } from "ethers";
+import { BrowserProvider, Contract, Interface } from "ethers";
 import contracts from "./contracts.json";
 
 export const deployment = contracts.deployment;
@@ -65,11 +65,30 @@ export async function getContracts() {
   };
 }
 
+const INTERFACES = Object.values(contracts.abi).map((abi) => new Interface(abi));
+
+/**
+ * Tìm custom error của hợp đồng trong lỗi ethers. Khi gửi giao dịch, ethers v6 chỉ kèm dữ liệu thô (e.data) chứ không
+ * giải mã; phải thử cả hai ABI vì lời gọi qua pool có thể trả về lỗi của CarbonCreditNFT.
+ */
+function revertOf(e) {
+  if (e?.revert) return e.revert;
+  for (const i of INTERFACES) {
+    try {
+      const parsed = i.parseError(e.data);
+      if (parsed) return parsed;
+    } catch {
+      /* không có dữ liệu lỗi hoặc không thuộc ABI này */
+    }
+  }
+  return null;
+}
+
 /** Lấy thông điệp lỗi dễ đọc từ lỗi ethers (bao gồm tên custom error của hợp đồng). */
 export function chainError(e) {
   if (e?.code === "ACTION_REJECTED") return "Bạn đã từ chối giao dịch trong MetaMask";
-  const name = e?.revert?.name;
-  if (name) return `Hợp đồng từ chối: ${name}(${(e.revert.args || []).join(", ")})`;
+  const revert = revertOf(e);
+  if (revert?.name) return `Hợp đồng từ chối: ${revert.name}(${(revert.args || []).join(", ")})`;
   return e?.shortMessage || e?.message || String(e);
 }
 

@@ -2,15 +2,23 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, documentUrl } from "@/lib/api";
-import { sendTx, getContracts } from "@/lib/chain";
+import { sendTx, getContracts, hasWallet } from "@/lib/chain";
+import { safeHref, verifyDocument } from "@/lib/safety";
 import { useWallet } from "@/components/WalletProvider";
 import {
   useLoad, Status, ActionButton, fmt, date, PageHeader, Section, Stat, Badge, Addr, Hash, Empty, Notice, Icon,
-  ROLE_LABEL,
+  MetaMaskNotice, ROLE_LABEL,
 } from "@/components/ui";
 
 const ROLES = ["ADMIN", "VERIFIER", "PROJECT_OWNER", "BUYER"];
 const STATUSES = ["Listed", "Validated", "Registered", "Completed", "Withdrawn"];
+const PROJECT_STATUS_LABEL = {
+  Listed: "Đã niêm yết",
+  Validated: "Đã thẩm định thiết kế",
+  Registered: "Đã đăng ký",
+  Completed: "Hoàn thành",
+  Withdrawn: "Đã rút",
+};
 
 /**
  * Cơ quan quản lý (ADMIN, ví có ISSUER_ROLE):
@@ -22,17 +30,33 @@ const STATUSES = ["Listed", "Validated", "Registered", "Completed", "Withdrawn"]
 function MintRow({ req, onChanged }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
+  const [checked, setChecked] = useState(false); // đã băm lại báo cáo thẩm định và khớp documentHash
   useEffect(() => {
-    api(`/issuance-requests/${req.id}`).then(setDetail).catch((e) => setError(e.message));
+    api(`/issuance-requests/${req.id}`)
+      .then(async (d) => {
+        setDetail(d);
+        if (!d.mint) return;
+        await verifyDocument(d.mint.documentHash);
+        setChecked(true);
+      })
+      .catch((e) => setError(e.message));
   }, [req.id]);
   const m = detail?.mint;
 
   async function mint() {
     if (!m) throw new Error("Chưa tải được tham số phát hành");
+    if (!checked) throw new Error("Chưa đối chiếu được báo cáo thẩm định với mã băm");
     const out = await sendTx(
       ({ nft }) => nft.mintBatch(m.to, m.projectId, m.vintage, m.serialFrom, m.quantity, m.documentHash, m.uri),
       (receipt, { nft }) => {
-        const ev = receipt.logs.map((l) => { try { return nft.interface.parseLog(l); } catch { return null; } })
+        const ev = receipt.logs
+          .map((l) => {
+            try {
+              return nft.interface.parseLog(l);
+            } catch {
+              return null;
+            }
+          })
           .find((e) => e?.name === "CreditMinted");
         const lot = ev ? ` lô #${ev.args.tokenId}` : "";
         return `Đã phát hành${lot}, sê-ri ${fmt(m.serialFrom)}–${fmt(m.serialFrom + m.quantity - 1)}.`;
@@ -42,34 +66,42 @@ function MintRow({ req, onChanged }) {
     return out;
   }
 
-  // Tham số sẽ truyền vào mintBatch: nhãn tiếng Việt + tên tham số trong hợp đồng.
+  // Tham số sẽ truyền vào mintBatch: nhãn tiếng Việt · tên tham số trong hợp đồng · giá trị.
   const params = m && [
     ["Ví nhận (chủ dự án)", "to", <Addr key="to" value={m.to} />],
-    ["Mã dự án", "projectId", m.projectId],
-    ["Vintage", "vintage", m.vintage],
-    ["Dãy sê-ri", "serialFrom", `${fmt(m.serialFrom)} – ${fmt(m.serialFrom + m.quantity - 1)}`],
-    ["Số lượng", "quantity", `${fmt(m.quantity)} tCO₂e`],
+    ["Mã dự án", "projectId", <span key="pid" className="mono">{m.projectId}</span>],
+    ["Vintage", "vintage", <span key="vin" className="tabular">{m.vintage}</span>],
+    [
+      "Dãy sê-ri",
+      "serialFrom",
+      <span key="ser" className="mono tabular">
+        {fmt(m.serialFrom)} – {fmt(m.serialFrom + m.quantity - 1)}
+      </span>,
+    ],
+    ["Số lượng", "quantity", <span key="qty" className="tabular">{fmt(m.quantity)} tCO₂e</span>],
     ["Mã băm báo cáo thẩm định", "documentHash", <Hash key="h" value={m.documentHash} />],
     [
       "URI metadata",
       "uri",
-      <a key="u" href={m.uri} target="_blank" rel="noreferrer">
+      <a key="u" href={safeHref(m.uri)} target="_blank" rel="noreferrer" className="break-anywhere">
         …/requests/{req.id}
       </a>,
     ],
   ];
 
   return (
-    <div className="panel">
+    <article className="panel">
       <div className="panel-head">
         <div>
           <div className="card-title">
             <h3>Yêu cầu #{req.id}</h3>
             <Badge status={req.status} />
           </div>
-          <p className="muted" style={{ margin: "4px 0 0" }}>
-            <Link href={`/projects/${req.project_id}`}>{req.registry_project_id}</Link> · {req.project_name} · vintage{" "}
-            {req.vintage_year}
+          <p className="lot-meta">
+            <Link href={`/projects/${req.project_id}`} className="mono strong">
+              {req.registry_project_id}
+            </Link>{" "}
+            · {req.project_name} · vintage {req.vintage_year}
           </p>
         </div>
         <span className="amount">
@@ -78,50 +110,187 @@ function MintRow({ req, onChanged }) {
         </span>
       </div>
 
-      <div className="row small" style={{ marginBottom: 14, gap: "6px 18px" }}>
+      <div className="row-meta mb-3">
         <span>
-          <span className="muted">VVB phê duyệt:</span> <b>{req.verification_body || <Addr value={req.reviewer_address} />}</b>
+          <span className="muted">VVB phê duyệt:</span>{" "}
+          <b>{req.verification_body || <Addr value={req.reviewer_address} />}</b>
         </span>
         <span>
-          <span className="muted">Ngày phê duyệt:</span> {date(req.updated_at)}
+          <span className="muted">Ngày phê duyệt:</span> <span className="tabular">{date(req.updated_at)}</span>
         </span>
-        <a href={documentUrl(req.verification_doc_hash)} className="row" style={{ gap: 4 }}>
+        <a href={documentUrl(req.verification_doc_hash)} className="row-nowrap">
           <Icon name="download" size={14} /> Tải báo cáo thẩm định
         </a>
       </div>
 
       {error && <Notice tone="danger">{error}</Notice>}
+      {!error && !m && <Status loading />}
+
       {params && (
-        <div className="box">
-          <h4>Tham số giao dịch mintBatch</h4>
-          <p className="desc">Kiểm tra ví nhận, dãy sê-ri và mã băm trước khi ký. Hợp đồng từ chối nếu dãy sê-ri trùng hoặc báo cáo đã được dùng.</p>
-          <dl className="kv-grid">
-            {params.map(([label, p, v]) => (
-              <div key={p}>
-                <dt>{label}</dt>
-                <dd>
-                  {v}
-                  <span className="param">{p}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <>
+          <p className="xs muted mb-3">
+            Kiểm tra kỹ ví nhận, dãy sê-ri và mã băm trước khi ký. Hợp đồng từ chối nếu dãy sê-ri trùng hoặc báo cáo đã
+            được dùng.
+          </p>
+          <div className="table-wrap">
+            <table className="param-table">
+              <thead>
+                <tr>
+                  <th>Nhãn tiếng Việt</th>
+                  <th>Tham số</th>
+                  <th>Giá trị</th>
+                </tr>
+              </thead>
+              <tbody>
+                {params.map(([label, p, v]) => (
+                  <tr key={p}>
+                    <td className="param-label">{label}</td>
+                    <td className="param-name">{p}</td>
+                    <td>{v}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!error && (
+            <p className="small muted">
+              {checked
+                ? "Đã tải báo cáo thẩm định, băm lại trên trình duyệt và khớp với documentHash."
+                : "Đang băm lại báo cáo thẩm định để đối chiếu với documentHash…"}
+            </p>
+          )}
+        </>
       )}
+
       <div className="panel-foot">
-        <ActionButton label="Phát hành lô (ký bằng MetaMask)" icon="wallet" run={mint} disabled={!m} />
+        <ActionButton label="Phát hành lô (ký bằng MetaMask)" icon="wallet" run={mint} disabled={!m || !checked} />
       </div>
-    </div>
+    </article>
+  );
+}
+
+/** Dòng tài khoản trong bảng phân quyền: chọn vai trò bằng <select> và bấm một nút áp dụng. */
+function RoleEditorRow({ account, onSetRole }) {
+  const [selected, setSelected] = useState(account.role);
+  useEffect(() => {
+    setSelected(account.role);
+  }, [account.role]);
+
+  return (
+    <tr>
+      <td>
+        <Addr value={account.wallet_address} />
+      </td>
+      <td className="col-text">{account.organization || <span className="muted">—</span>}</td>
+      <td>
+        <Badge status={account.role} />
+      </td>
+      <td className="tabular nowrap">{date(account.created_at)}</td>
+      <td className="col-role-edit">
+        <div className="inline-ctrl">
+          <select
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+            aria-label={`Chọn vai trò mới cho ví ${account.wallet_address}`}
+          >
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABEL[r]} ({r})
+              </option>
+            ))}
+          </select>
+          <ActionButton
+            label="Áp dụng"
+            className="ghost sm"
+            disabled={selected === account.role}
+            run={() => onSetRole(account.wallet_address, selected, account.role)}
+          />
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+/** Dòng đổi trạng thái dự án: hiện tiếng Việt kèm mã gốc, có xác nhận tại chỗ và báo lỗi bằng Notice. */
+function ProjectStatusRow({ project, onChanged, onFeedback }) {
+  const [pending, setPending] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function confirm() {
+    if (!pending) return;
+    setBusy(true);
+    onFeedback(null);
+    try {
+      await api(`/projects/${project.id}`, { method: "PATCH", body: { project_status: pending } });
+      onFeedback({
+        ok: true,
+        text: `Đã đổi trạng thái dự án ${project.project_id} sang ${PROJECT_STATUS_LABEL[pending]} (${pending}).`,
+      });
+      setPending("");
+      onChanged();
+    } catch (err) {
+      onFeedback({ ok: false, text: `Không đổi được trạng thái ${project.project_id}: ${err.message}` });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <tr>
+      <td className="nowrap">
+        <Link href={`/projects/${project.id}`} className="mono strong">
+          {project.project_id}
+        </Link>
+      </td>
+      <td className="col-text">{project.project_name}</td>
+      <td className="num">{fmt(project.issued)} tCO₂e</td>
+      <td>
+        <Badge status={project.project_status} />
+      </td>
+      <td className="col-status-edit">
+        <div className="inline-ctrl">
+          <select
+            value={pending || project.project_status}
+            disabled={busy}
+            aria-label={`Đổi trạng thái dự án ${project.project_id}`}
+            onChange={(e) => {
+              const val = e.target.value;
+              setPending(val === project.project_status ? "" : val);
+            }}
+          >
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {PROJECT_STATUS_LABEL[s]} ({s})
+              </option>
+            ))}
+          </select>
+        </div>
+        {pending && (
+          <div className="status-confirm">
+            <span className="xs muted">
+              Đổi sang <b>{PROJECT_STATUS_LABEL[pending]}</b>?
+            </span>
+            <button type="button" className="sm" disabled={busy} onClick={confirm}>
+              {busy ? "Đang xử lý…" : "Xác nhận"}
+            </button>
+            <button type="button" className="ghost sm" disabled={busy} onClick={() => setPending("")}>
+              Hủy
+            </button>
+          </div>
+        )}
+      </td>
+    </tr>
   );
 }
 
 export default function AdminPage() {
-  const { user } = useWallet();
+  const { user, ready } = useWallet();
   const isAdmin = user?.role === "ADMIN";
   const users = useLoad(() => (isAdmin ? api("/users") : Promise.resolve([])), [isAdmin]);
   const approved = useLoad(() => (isAdmin ? api("/issuance-requests?status=APPROVED") : Promise.resolve([])), [isAdmin]);
   const projects = useLoad(() => api("/projects"), []);
   const [paused, setPaused] = useState(null);
+  const [projectMsg, setProjectMsg] = useState(null);
 
   async function readPaused() {
     try {
@@ -135,9 +304,12 @@ export default function AdminPage() {
     if (isAdmin) readPaused();
   }, [isAdmin]);
 
+  if (!ready) return <Status loading />;
+  if (!user) return <Empty title="Chưa kết nối ví">Bấm &ldquo;Kết nối MetaMask&rdquo; bằng tài khoản Cơ quan quản lý.</Empty>;
   if (!isAdmin) return <Empty title="Trang này dành cho cơ quan quản lý">Hãy kết nối ví có vai trò Cơ quan quản lý.</Empty>;
 
   async function setRole(address, role, current) {
+    if (address === user.wallet_address && role !== "ADMIN") throw new Error("Không tự hạ vai trò của chính mình");
     // Cấp/thu hồi ISSUER_ROLE on-chain trước, rồi mới đổi off-chain để hai phía khớp nhau
     // (người dùng từ chối ký thì vai trò off-chain giữ nguyên).
     if (role === "ADMIN" && current !== "ADMIN")
@@ -166,29 +338,44 @@ export default function AdminPage() {
       <div className="stats">
         <div className={`stat ${paused === null ? "" : paused ? "tone-danger" : "tone-ok"}`}>
           <div className="label">Hợp đồng CarbonCreditNFT</div>
-          <div className="value" style={{ fontSize: "1.25rem", display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="value value-sm">
             {paused === null ? (
-              <span className="muted">—</span>
+              <span className="muted">Chưa đọc được trạng thái</span>
             ) : (
               <Badge status={paused ? "Paused" : "Active"} code={false} />
             )}
           </div>
-          <div className="row" style={{ marginTop: 8 }}>
-            <ActionButton label="Tạm dừng" className="ghost sm" run={pauseRun(({ nft }) => nft.pause(), "Đã tạm dừng hợp đồng")} />
-            <ActionButton label="Tiếp tục" className="ghost sm" run={pauseRun(({ nft }) => nft.unpause(), "Hợp đồng hoạt động lại")} />
+          <div className="stat-actions">
+            <ActionButton
+              label="Tạm dừng"
+              className="ghost sm"
+              disabled={paused === true}
+              run={pauseRun(({ nft }) => nft.pause(), "Đã tạm dừng hợp đồng")}
+            />
+            <ActionButton
+              label="Tiếp tục"
+              className="ghost sm"
+              disabled={paused === false}
+              run={pauseRun(({ nft }) => nft.unpause(), "Hợp đồng hoạt động lại")}
+            />
           </div>
         </div>
         <Stat label="Yêu cầu chờ phát hành" value={fmt(approved.data?.length)} unit="yêu cầu" tone="info" hint="VVB đã phê duyệt" />
         <Stat label="Tài khoản" value={fmt(users.data?.length)} unit="ví" hint="Đã đăng nhập ít nhất một lần" />
         <Stat label="Dự án" value={fmt(projects.data?.length)} unit="dự án" hint="Đổi trạng thái ở cuối trang" />
       </div>
+      {paused === null && !hasWallet() && (
+        <div className="mt-3">
+          <MetaMaskNotice compact />
+        </div>
+      )}
 
       <Section
         title="Yêu cầu đã phê duyệt, chờ phát hành"
         count={approved.data?.length}
         desc="Mỗi lần phát hành tạo một lô NFT với dãy sê-ri riêng; giao dịch do ví của cơ quan quản lý ký."
       >
-        <Status {...approved} />
+        <Status {...approved} onRetry={approved.reload} />
         {approved.data?.map((r) => (
           <MintRow key={r.id} req={r} onChanged={approved.reload} />
         ))}
@@ -202,88 +389,79 @@ export default function AdminPage() {
         count={users.data?.length}
         desc="Đổi sang hoặc khỏi Cơ quan quản lý sẽ mở MetaMask để cấp hoặc thu hồi ISSUER_ROLE trên hợp đồng; các vai trò khác chỉ đổi trong CSDL."
       >
-        <Status {...users} />
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ví</th>
-                <th>Tổ chức</th>
-                <th>Vai trò hiện tại</th>
-                <th>Ngày tạo</th>
-                <th>Đổi vai trò sang</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.data?.map((u) => (
-                <tr key={u.wallet_address}>
-                  <td>
-                    <Addr value={u.wallet_address} />
-                  </td>
-                  <td>{u.organization || <span className="muted">—</span>}</td>
-                  <td>
-                    <Badge status={u.role} />
-                  </td>
-                  <td>{date(u.created_at)}</td>
-                  <td>
-                    <div className="row" style={{ gap: 6 }}>
-                      {ROLES.filter((r) => r !== u.role).map((r) => (
-                        <ActionButton key={r} label={ROLE_LABEL[r]} className="ghost sm" run={() => setRole(u.wallet_address, r, u.role)} />
-                      ))}
-                    </div>
-                  </td>
+        <Status {...users} onRetry={users.reload} />
+        {users.data && (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ví</th>
+                  <th className="col-text">Tổ chức</th>
+                  <th>Vai trò hiện tại</th>
+                  <th>Ngày tạo</th>
+                  <th>Đổi vai trò sang</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {users.data.map((u) => (
+                  <RoleEditorRow key={u.wallet_address} account={u} onSetRole={setRole} />
+                ))}
+                {!users.data.length && (
+                  <tr>
+                    <td colSpan={5} className="empty">
+                      Chưa có tài khoản nào.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Section>
 
-      <Section title="Trạng thái dự án" count={projects.data?.length} desc="Trạng thái theo CAD Trust; dự án Đã rút (Withdrawn) không gửi được yêu cầu cấp mới.">
-        <Status {...projects} />
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Mã dự án</th>
-                <th>Tên dự án</th>
-                <th className="num">Đã phát hành</th>
-                <th>Trạng thái hiện tại</th>
-                <th style={{ width: 190 }}>Đổi trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              {projects.data?.map((p) => (
-                <tr key={p.id}>
-                  <td className="nowrap">
-                    <Link href={`/projects/${p.id}`}>{p.project_id}</Link>
-                  </td>
-                  <td>{p.project_name}</td>
-                  <td className="num">{fmt(p.issued)} tCO₂e</td>
-                  <td>
-                    <Badge status={p.project_status} />
-                  </td>
-                  <td>
-                    <select
-                      value={p.project_status}
-                      onChange={(e) =>
-                        api(`/projects/${p.id}`, { method: "PATCH", body: { project_status: e.target.value } })
-                          .then(projects.reload)
-                          .catch((err) => alert(err.message))
-                      }
-                    >
-                      {STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
+      <Section
+        title="Trạng thái dự án"
+        count={projects.data?.length}
+        desc="Trạng thái theo CAD Trust; dự án Đã rút (Withdrawn) không gửi được yêu cầu cấp mới."
+      >
+        <Status {...projects} onRetry={projects.reload} />
+        {projectMsg && (
+          <div className="mb-3">
+            <Notice tone={projectMsg.ok ? "ok" : "danger"}>{projectMsg.text}</Notice>
+          </div>
+        )}
+        {projects.data && (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã dự án</th>
+                  <th className="col-text">Tên dự án</th>
+                  <th className="num">Đã phát hành</th>
+                  <th>Trạng thái hiện tại</th>
+                  <th>Đổi trạng thái</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {projects.data.map((p) => (
+                  <ProjectStatusRow
+                    key={p.id}
+                    project={p}
+                    onChanged={projects.reload}
+                    onFeedback={setProjectMsg}
+                  />
+                ))}
+                {!projects.data.length && (
+                  <tr>
+                    <td colSpan={5} className="empty">
+                      Chưa có dự án nào.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Section>
     </>
   );
