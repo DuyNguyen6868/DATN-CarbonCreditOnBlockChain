@@ -1,0 +1,205 @@
+// Sinh từ backend/db/schema.sql. Dán vào https://dbdiagram.io/d
+// Xanh dương: bảng theo CAD Trust. Xanh lá: bảng của ứng dụng. Xám: bảng kỹ thuật.
+
+Table app_users [headercolor: #3E9B5F] {
+  wallet_address varchar(42) [pk]
+  role varchar(20) [not null]
+  organization varchar(255)
+  email varchar(255)
+  token_version integer [not null]
+  created_at timestamp [not null]
+}
+
+Table auth_nonces [headercolor: #888888] {
+  nonce varchar(64) [pk]
+  wallet_address varchar(42) [not null]
+  message text [not null]
+  expires_at timestamptz [not null]
+}
+
+Table audit_logs [headercolor: #888888] {
+  id bigserial [pk]
+  actor varchar(42)
+  action varchar(50) [not null]
+  target varchar(255)
+  detail text
+  ip varchar(45)
+  created_at timestamptz [not null]
+}
+
+Table projects [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id varchar(100) [unique, not null]
+  origin_project_id varchar(100)
+  registry_of_origin varchar(100) [not null]
+  current_registry varchar(100) [not null]
+  program varchar(100)
+  project_name varchar(255) [not null]
+  project_link varchar(500)
+  project_developer varchar(255)
+  sector varchar(100)
+  project_type varchar(100)
+  covered_by_ndc varchar(50)
+  methodology varchar(100)
+  project_status varchar(30) [not null]
+  owner_address varchar(42) [not null]
+  description text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table project_locations [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer [not null]
+  country varchar(100) [not null]
+  in_country_region varchar(255)
+  geographic_identifier varchar(255)
+}
+
+Table stakeholders [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer [not null]
+  organization varchar(255) [not null]
+  stakeholder_role varchar(100) [not null]
+}
+
+Table validations [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer [not null]
+  validation_body varchar(255) [not null]
+  validation_date date
+  document_hash varchar(66)
+}
+
+Table verifications [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer [not null]
+  verification_body varchar(255) [not null]
+  verifier_address varchar(42) [not null]
+  verification_date date [not null]
+  reporting_period_start date
+  reporting_period_end date
+  document_hash varchar(66) [unique, not null]
+}
+
+Table issuances [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer [not null]
+  verification_id integer
+  token_id integer [unique, not null]
+  vintage_year integer [not null]
+  unit_block_start bigint [not null]
+  unit_block_end bigint [not null]
+  unit_count bigint [not null]
+  document_hash varchar(66) [unique, not null]
+  issuer_address varchar(42) [not null]
+  tx_hash varchar(66) [not null]
+  issued_at timestamp [not null]
+}
+
+Table units [headercolor: #3B7DD8] {
+  id serial [pk]
+  issuance_id integer [not null]
+  token_id integer [not null]
+  unit_owner varchar(42)
+  unit_block_start bigint [not null]
+  unit_block_end bigint [not null]
+  unit_count bigint [not null]
+  vintage_year integer [not null]
+  unit_status varchar(20) [not null]
+  in_pool boolean [not null]
+  unit_status_reason varchar(500)
+  retirement_beneficiary varchar(255)
+  retirement_date timestamp
+  certificate_id integer [unique]
+  updated_at timestamp [not null]
+}
+
+Table documents [headercolor: #3E9B5F] {
+  id serial [pk]
+  sha3_hash varchar(66) [unique, not null]
+  file_name varchar(255) [not null]
+  storage_path varchar(500) [not null]
+  uploaded_by varchar(42) [not null]
+  uploaded_at timestamp [not null]
+}
+
+Table issuance_requests [headercolor: #3E9B5F] {
+  id serial [pk]
+  project_id integer [not null]
+  requested_by varchar(42) [not null]
+  vintage_year integer [not null]
+  quantity bigint [not null]
+  reporting_period_start date
+  reporting_period_end date
+  monitoring_doc_hash varchar(66) [not null]
+  verification_doc_hash varchar(66)
+  status varchar(20) [not null]
+  reviewer_address varchar(42)
+  review_note text
+  serial_from bigint
+  token_id integer
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table retirements [headercolor: #3E9B5F] {
+  certificate_id integer [pk]
+  token_id integer [not null]
+  retiree_address varchar(42) [not null]
+  amount bigint [not null]
+  serial_from bigint [not null]
+  serial_to bigint [not null]
+  beneficiary varchar(255) [not null]
+  reason varchar(500)
+  tx_hash varchar(66) [not null]
+  retired_at timestamp [not null]
+}
+
+Table emission_declarations [headercolor: #3E9B5F] {
+  id serial [pk]
+  wallet_address varchar(42) [not null]
+  year integer [not null]
+  emissions_tco2e bigint [not null]
+  allowance_tco2e bigint [not null]
+
+  indexes {
+    (wallet_address, year) [unique]
+  }
+}
+
+Table chain_events [headercolor: #888888] {
+  tx_hash varchar(66) [not null]
+  log_index integer [not null]
+  block_number bigint [not null]
+  contract_name varchar(50) [not null]
+  event_name varchar(50) [not null]
+  payload text [not null]
+  error text
+
+  indexes {
+    (tx_hash, log_index) [pk]
+  }
+}
+
+Table sync_state [headercolor: #888888] {
+  id integer [pk]
+  last_block bigint [not null]
+}
+
+// Mười khóa ngoại khai báo trong schema.sql
+Ref: app_users.wallet_address < projects.owner_address
+Ref: projects.id < project_locations.project_id
+Ref: projects.id < stakeholders.project_id
+Ref: projects.id < validations.project_id
+Ref: projects.id < verifications.project_id
+Ref: projects.id < issuances.project_id
+Ref: verifications.id - issuances.verification_id
+Ref: issuances.id < units.issuance_id
+Ref: projects.id < issuance_requests.project_id
+Ref: app_users.wallet_address < emission_declarations.wallet_address
+
+// Ba liên kết logic (màu cam): nối bằng giá trị, schema.sql không khai báo khóa ngoại
+Ref: documents.sha3_hash < issuance_requests.monitoring_doc_hash [color: #E67E22]
+Ref: documents.sha3_hash - verifications.document_hash [color: #E67E22]
+Ref: units.certificate_id - retirements.certificate_id [color: #E67E22]

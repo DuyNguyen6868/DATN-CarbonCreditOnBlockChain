@@ -1,0 +1,151 @@
+// Bản gọn: chỉ khóa và cột chính, bản đủ ở quan_he_dbdiagram_day_du.txt. Sinh từ backend/db/schema.sql. Dán vào https://dbdiagram.io/d
+// Xanh dương: bảng theo CAD Trust. Xanh lá: bảng của ứng dụng. Xám: bảng kỹ thuật.
+
+Table app_users [headercolor: #3E9B5F] {
+  wallet_address varchar(42) [pk]
+  role varchar(20)
+  organization varchar(255)
+}
+
+Table auth_nonces [headercolor: #888888] {
+  nonce varchar(64) [pk]
+  wallet_address varchar(42)
+  expires_at timestamptz
+}
+
+Table audit_logs [headercolor: #888888] {
+  id bigserial [pk]
+  action varchar(50)
+}
+
+Table projects [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id varchar(100) [unique]
+  project_name varchar(255)
+  project_status varchar(30)
+  owner_address varchar(42)
+}
+
+Table project_locations [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer
+  country varchar(100)
+}
+
+Table stakeholders [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer
+  organization varchar(255)
+  stakeholder_role varchar(100)
+}
+
+Table validations [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer
+  validation_body varchar(255)
+  document_hash varchar(66)
+}
+
+Table verifications [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer
+  verification_body varchar(255)
+  document_hash varchar(66) [unique]
+}
+
+Table issuances [headercolor: #3B7DD8] {
+  id serial [pk]
+  project_id integer
+  verification_id integer
+  token_id integer [unique]
+  vintage_year integer
+  unit_block_start bigint
+  unit_block_end bigint
+  unit_count bigint
+  document_hash varchar(66) [unique]
+}
+
+Table units [headercolor: #3B7DD8] {
+  id serial [pk]
+  issuance_id integer
+  token_id integer
+  unit_owner varchar(42)
+  unit_block_start bigint
+  unit_block_end bigint
+  unit_count bigint
+  vintage_year integer
+  unit_status varchar(20)
+  certificate_id integer [unique]
+}
+
+Table documents [headercolor: #3E9B5F] {
+  id serial [pk]
+  sha3_hash varchar(66) [unique]
+  file_name varchar(255)
+}
+
+Table issuance_requests [headercolor: #3E9B5F] {
+  id serial [pk]
+  project_id integer
+  vintage_year integer
+  quantity bigint
+  monitoring_doc_hash varchar(66)
+  verification_doc_hash varchar(66)
+  status varchar(20)
+  serial_from bigint
+  token_id integer
+}
+
+Table retirements [headercolor: #3E9B5F] {
+  certificate_id integer [pk]
+  token_id integer
+  amount bigint
+  serial_from bigint
+  serial_to bigint
+  beneficiary varchar(255)
+}
+
+Table emission_declarations [headercolor: #3E9B5F] {
+  id serial [pk]
+  wallet_address varchar(42)
+  year integer
+  emissions_tco2e bigint
+  allowance_tco2e bigint
+
+  indexes {
+    (wallet_address, year) [unique]
+  }
+}
+
+Table chain_events [headercolor: #888888] {
+  tx_hash varchar(66)
+  log_index integer
+  block_number bigint
+  event_name varchar(50)
+
+  indexes {
+    (tx_hash, log_index) [pk]
+  }
+}
+
+Table sync_state [headercolor: #888888] {
+  id integer [pk]
+  last_block bigint
+}
+
+// Mười khóa ngoại khai báo trong schema.sql
+Ref: app_users.wallet_address < projects.owner_address
+Ref: projects.id < project_locations.project_id
+Ref: projects.id < stakeholders.project_id
+Ref: projects.id < validations.project_id
+Ref: projects.id < verifications.project_id
+Ref: projects.id < issuances.project_id
+Ref: verifications.id - issuances.verification_id
+Ref: issuances.id < units.issuance_id
+Ref: projects.id < issuance_requests.project_id
+Ref: app_users.wallet_address < emission_declarations.wallet_address
+
+// Ba liên kết logic (màu cam): nối bằng giá trị, schema.sql không khai báo khóa ngoại
+Ref: documents.sha3_hash < issuance_requests.monitoring_doc_hash [color: #E67E22]
+Ref: documents.sha3_hash - verifications.document_hash [color: #E67E22]
+Ref: units.certificate_id - retirements.certificate_id [color: #E67E22]
