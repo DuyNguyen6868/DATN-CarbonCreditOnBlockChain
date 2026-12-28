@@ -143,7 +143,7 @@ Cơ sở dữ liệu & PostgreSQL 16 (Docker, thư viện pg 8.23), pg-mem 3 khi
 Đồng bộ sự kiện & ethers 6.18 (JsonRpcProvider, queryFilter) & Đọc sự kiện on-chain vào CSDL\\ \hline
 Kiểm thử API & node:test (Node.js 22), supertest 7 & Gọi API trên CSDL trong bộ nhớ\\ \hline
 Frontend & Next.js 16.5 (App Router), React 19.3, ethers 6.18 & Giao diện web, kết nối MetaMask\\ \hline
-Triển khai & Docker Compose, Nginx & Đóng gói, TLS, giới hạn tần suất\\ \hline
+Triển khai & Docker Compose, Nginx, Cloudflare, Amazon EC2 & Đóng gói, TLS, giới hạn tần suất, máy chủ\\ \hline
 Ví & MetaMask (tiện ích trình duyệt) & Ký đăng nhập và ký giao dịch\\ \hline
 \end{tabularx}
 \end{table}}
@@ -213,31 +213,34 @@ Frontend & 38 & 7.516 & 9 màn hình chức năng, 7 trang thông tin, 8 tệp t
 \centering
 \begin{adjustbox}{max width=\textwidth}
 \begin{tikzpicture}[>=Stealth, font=\footnotesize,
-    hop/.style={draw, rounded corners=3pt, align=center, fill=white, minimum height=1.1cm, text width=3.2cm},
+    hop/.style={draw, rounded corners=3pt, align=center, fill=white, minimum height=1.25cm, text width=3.2cm},
     nhan/.style={font=\scriptsize, align=center}]
-  \node[draw, dashed, rounded corners=4pt, minimum width=15.4cm, minimum height=5.7cm,
-        label={[font=\scriptsize\itshape, anchor=south west]south west:Máy chủ ứng dụng (máy phát triển của sinh viên)}]
-        (may) at (5.2,-1.55) {};
-  \node[hop] (br)  at (0,0)    {\textbf{Trình duyệt}\\ giao diện Next.js\\ + MetaMask};
-  \node[hop] (fe)  at (0,-3.2) {\textbf{Frontend}\\ Next.js, cổng 3000};
-  \node[hop] (be)  at (5.2,0)  {\textbf{Backend}\\ Express, cổng 4000\\ + bộ đồng bộ sự kiện};
-  \node[hop] (db)  at (10.4,0) {\textbf{PostgreSQL 16}\\ (Docker)\\ CSDL\\ carbon\_sepolia\_v2};
-  \node[hop] (fs)  at (10.4,-3.2) {\textbf{Kho tệp}\\ thư mục uploads/};
-  \node[hop] (rpc) at (5.2,-3.2) {\textbf{Nút RPC công khai}\\ publicnode.com};
-  \node[hop, fill=gray!10] (eth) at (5.2,-6.0) {\textbf{Ethereum Sepolia}\\ CarbonCreditNFT, CarbonPool};
-  \node[hop] (scan) at (10.4,-6.0) {\textbf{Etherscan}\\ tra cứu giao dịch,\\ mã nguồn đã verify};
-  \draw[->] (fe) -- node[nhan, left] {tải trang\\ (HTTP)} (br);
-  \draw[<->] (br) -- node[nhan, above] {REST/JSON\\ + cookie} (be);
-  \draw[<->] (be) -- node[nhan, above] {SQL} (db);
-  \draw[->] (be) -- node[nhan, right] {lưu tệp} (fs);
-  \draw[->] (be) -- node[nhan, right] {đọc sự kiện} (rpc);
-  \draw[->] (br.south east) to[bend left=10] (rpc.north west);
-  \node[nhan, anchor=east] at (2.45,-1.85) {MetaMask ký\\ và gửi giao dịch};
+  \node[draw, dashed, rounded corners=4pt, minimum width=10.2cm, minimum height=6.9cm,
+        label={[font=\scriptsize\itshape, anchor=south]north:Máy chủ Amazon EC2 (Ubuntu 24.04, Docker Compose)}]
+        (may) at (9.0,-2.55) {};
+  \node[hop] (br)  at (0,0)       {\textbf{Trình duyệt}\\ giao diện Next.js\\ + MetaMask};
+  \node[hop] (cf)  at (0,-2.7)    {\textbf{Cloudflare}\\ DNS, HTTPS,\\ carbonchainvn.me};
+  \node[hop] (ng)  at (6.0,-2.7)  {\textbf{Nginx}\\ cổng 80, 443\\ TLS, giới hạn tần suất};
+  \node[hop] (fe)  at (6.0,0)     {\textbf{Frontend}\\ Next.js, cổng 3000};
+  \node[hop] (be)  at (12.0,-2.7) {\textbf{Backend}\\ Express, cổng 4000\\ + bộ đồng bộ sự kiện};
+  \node[hop] (db)  at (12.0,0)    {\textbf{PostgreSQL 16}\\ dữ liệu off-chain};
+  \node[hop] (fs)  at (6.0,-4.9)  {\textbf{Kho tệp}\\ volume uploads};
+  \node[hop] (rpc) at (12.0,-7.4) {\textbf{Nút RPC công khai}\\ ethpandaops.io};
+  \node[hop, fill=gray!10] (eth) at (6.0,-7.4) {\textbf{Ethereum Sepolia}\\ CarbonCreditNFT, CarbonPool};
+  \node[hop] (scan) at (0,-9.4) {\textbf{Etherscan}\\ tra cứu giao dịch,\\ mã nguồn đã verify};
+  \draw[<->] (br) -- node[nhan, right] {HTTPS} (cf);
+  \draw[<->] (cf) -- node[nhan, above] {TLS} (ng);
+  \draw[<->] (ng) -- node[nhan, right] {trang web} (fe);
+  \draw[<->] (ng) -- node[nhan, above] {/api} (be);
+  \draw[<->] (be) -- node[nhan, right] {SQL} (db);
+  \draw[<->] (be.south west) -- node[nhan, below right] {lưu, đọc tệp} (fs.north east);
+  \draw[<-] (be) -- node[nhan, right, pos=0.35] {đọc sự kiện} (rpc);
   \draw[<->] (rpc) -- (eth);
-  \draw[->] (eth) -- node[nhan, above] {đọc khối} (scan);
+  \draw[->] (br.west) -- ++(-0.6,0) |- node[nhan, above, pos=0.78] {MetaMask ký và gửi\\ giao dịch qua nút RPC} (eth.west);
+  \draw[->] (eth.south) |- node[nhan, above, pos=0.75] {đọc khối} (scan.east);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Sơ đồ triển khai hệ thống]{Sơ đồ triển khai hệ thống \hinhtao[Claude]{21/10/2026, Updated: 26/12/2026}}
+\caption[Sơ đồ triển khai hệ thống]{Sơ đồ triển khai hệ thống \hinhtao[Claude]{21/10/2026, Updated: 28/12/2026}}
 \label{fig:trienkhai}
 \end{figure}}
 

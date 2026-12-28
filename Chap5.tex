@@ -86,7 +86,7 @@ Phần thứ hai là luồng dữ liệu một chiều từ on-chain xuống off
 
 \BangAnhXaCAD
 
-Để chạy đúng sau lỗi mạng hoặc sau khi khởi động lại, bộ đồng bộ xử lý mỗi sự kiện trong một giao dịch cơ sở dữ liệu: ghi sự kiện vào bảng chain\_events với khóa chính (tx\_hash, log\_index) rồi mới cập nhật các bảng nghiệp vụ, và bỏ qua sự kiện đã có trong chain\_events. Vì dữ liệu on-chain là gốc, khi cơ sở dữ liệu hỏng thì chỉ cần đặt lại số khối trong sync\_state về khối triển khai để dựng lại toàn bộ.
+Để chạy đúng sau lỗi mạng hoặc sau khi khởi động lại, bộ đồng bộ xử lý mỗi sự kiện trong một giao dịch cơ sở dữ liệu: ghi sự kiện vào bảng chain\_events với khóa chính (tx\_hash, log\_index) rồi mới cập nhật các bảng nghiệp vụ, và bỏ qua sự kiện đã có trong chain\_events. Vì dữ liệu on-chain là gốc, khi cơ sở dữ liệu hỏng thì người vận hành đặt lại số khối trong sync\_state về khối triển khai để dựng lại các bảng tín chỉ, với điều kiện hồ sơ dự án còn trong cơ sở dữ liệu và nút RPC còn giữ lịch sử sự kiện.
 
 \subsection*{Kết quả}
 

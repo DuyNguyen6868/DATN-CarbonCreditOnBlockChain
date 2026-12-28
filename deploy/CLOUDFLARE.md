@@ -16,6 +16,7 @@ có thể đổi theo thời gian và theo gói; khi lệch thì theo tài liệ
 5. **Chỉ cho Cloudflare vào máy chủ** (bước quan trọng nhất, thiếu nó thì mọi lớp ở trên đều bị đi vòng):
    - Ở tường lửa của nhà cung cấp máy chủ, chỉ mở cổng 80 và 443 cho các dải IP tại <https://www.cloudflare.com/ips/>.
      Không dựa vào `ufw`: cổng do Docker mở đi thẳng qua iptables và bỏ qua luật của `ufw`.
+     Cách làm ngay trên máy chủ: `sudo ./cloudflare-firewall.sh` (dùng chuỗi DOCKER-USER, chạy lại mỗi lần máy khởi động).
    - Bật *Authenticated Origin Pulls*, tải chứng chỉ CA theo tài liệu [2] về `certs/cloudflare-origin-pull-ca.pem`, rồi bỏ dấu
      `#` ở hai dòng `ssl_client_certificate`, `ssl_verify_client` trong `nginx/templates/default.conf.template`.
      Danh sách IP vẫn cho phép khách hàng khác của Cloudflare kết nối tới, còn chứng chỉ riêng theo zone thì chặn được cả trường hợp đó.
@@ -46,8 +47,8 @@ Không thử DDoS vào hệ thống đang chạy qua Cloudflare hay máy chủ t
 
 ## Chưa kiểm chứng
 
-Các bước trên viết theo tài liệu của Cloudflare; đồ án chưa có tên miền nên chưa chạy thử với Cloudflare thật. Phần đã chạy thử là
-Nginx và Express trên máy cục bộ (xem `../Kich_ban_bao_mat.md`).
+Ngày 28/12/2026 đã làm các bước 1, 3, 4 và phần giới hạn IP của bước 5 với `carbonchainvn.me`: trang chạy qua Cloudflare, gọi thẳng IP
+máy chủ thì hết giờ. Chưa làm Authenticated Origin Pulls và các bước 6 đến 9.
 
 ## Tài liệu
 

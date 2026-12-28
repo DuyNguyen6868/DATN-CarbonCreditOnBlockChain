@@ -452,6 +452,26 @@ trùng macro. Nội dung từng chương:
 
 - 28/12/2026 (lượt 5): `main.tex` mở lại khung lời cảm ơn và tóm tắt (bỏ dấu %), sinh viên đang tự viết vào hai chỗ trong ngoặc vuông.
 
+- 28/12/2026 (lượt 6): **hệ thống đã lên mạng tại <https://carbonchainvn.me>** (hợp đồng Sepolia).
+  - Máy chủ: AWS EC2 `t3.small`, Ubuntu 24.04, vùng Mumbai (gói miễn phí không cho dùng Singapore). IP không ghi ở đây vì kho công khai (xem trang EC2), đăng nhập
+    `ssh -i ~/.ssh/carbon_server ubuntu@<IP>` (cổng 22 chỉ mở cho IP lúc tạo máy). Mã ở `~/carbon`, bí mật ở `~/carbon/deploy/.env`.
+  - Tên miền từ GitHub Student Pack (Namecheap), DNS và HTTPS qua Cloudflare, chứng chỉ Origin CA hết hạn 24/12/2041.
+  - RPC đổi sang `https://rpc.sepolia.ethpandaops.io` vì publicnode không còn trả sự kiện ngày 26/12 ("pruned history unavailable").
+    `backend/.env` ở máy cục bộ vẫn ghi publicnode: dựng lại CSDL từ đầu thì phải đổi.
+  - Dữ liệu mẫu (4 tài khoản, dự án VN-SOLAR-0007, yêu cầu #1, 2 tệp) chép từ `carbon_sepolia_v2`, phần on-chain do bộ đồng bộ đọc lại.
+    Phải nạp dữ liệu off-chain trước khi đồng bộ, nếu không lô #1 bị ghi thành sự kiện lỗi.
+  - Thêm `deploy/cloudflare-firewall.sh` và dịch vụ systemd `cloudflare-firewall` trên máy chủ: chỉ Cloudflare vào được cổng 80, 443.
+    Trên máy chủ, tệp này được chép tay: xóa nó và `git checkout nginx/cloudflare.conf` trước khi `git pull`, rồi chạy lại hai script.
+  - Đã kiểm tra: mọi trang trả 200, tra cứu sê-ri 150 và chứng nhận #0 đúng, Origin lạ nhận 403, khởi động lại máy thì tự chạy lại.
+    MetaMask thật trên tên miền: đăng nhập ADMIN, tạm dừng (`0xfc73eca7…`) và mở lại hợp đồng (`0x00c2770f…`) đều thành công, đã ghi vào Mục 4.8.
+    Chưa thử phát hành, chuyển, hủy qua giao diện trên tên miền. Chưa có sao lưu định kỳ.
+
+- 28/12/2026 (lượt 7): viết nháp phần cập nhật Mục 4.8 "Triển khai" theo máy chủ thật (`[BẢN NHÁP]`). Bản trước: `backup/2026-12-28_truoc-muc-trien-khai/`.
+  - Chương 4: ba đoạn mới (máy chủ, Cloudflare và tường lửa, nút RPC), một đoạn ba giới hạn, vẽ lại `fig:trienkhai`, sửa câu về Cloudflare ở Mục 4.7.
+  - Sửa theo: Chương 5 (điều kiện dựng lại CSDL từ blockchain), Chương 6 (địa chỉ web, hạn chế một máy chủ), phụ lục B, `Kich_ban_bao_mat.md`.
+  - `tokenURI` của lô #1 trên chuỗi là `http://localhost:4000/api/metadata/requests/1`, không sửa được; lô mới dùng tên miền.
+  - Bản dựng: 129 trang, 0 lỗi (Chương 1: 1, 2: 22, 3: 45, 4: 64, 5: 89, 6: 100, phụ lục 112). Tóm tắt trong main.tex do sinh viên viết, chưa nhắc tới địa chỉ web.
+
 ## 6. Việc còn mở
 
 ### Trong báo cáo (`[VIẾT SAU]`)

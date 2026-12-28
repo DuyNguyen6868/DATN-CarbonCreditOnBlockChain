@@ -23,7 +23,7 @@ thì phá được phần hiển thị và hồ sơ nhưng không tự phát hà
 
 | Lớp | Chặn gì | Nằm ở đâu |
 |---|---|---|
-| Cloudflare | DDoS lưu lượng lớn, bot, mẫu tấn công web phổ biến | [deploy/CLOUDFLARE.md](deploy/CLOUDFLARE.md) (hướng dẫn, chưa chạy thật) |
+| Cloudflare | DDoS lưu lượng lớn, bot, mẫu tấn công web phổ biến | [deploy/CLOUDFLARE.md](deploy/CLOUDFLARE.md) (chạy thật tại carbonchainvn.me từ 28/12/2026) |
 | Nginx | Gửi dồn dập, giữ kết nối chậm, thân yêu cầu lớn, TLS cũ | [deploy/nginx/](deploy/nginx/templates/default.conf.template) |
 | Express | Injection, giả phiên, CSRF, vượt quyền, lạm dụng theo ví | [backend/src/](backend/src/) |
 | Trình duyệt | XSS, nhúng trang, ký nhầm nội dung | [frontend/proxy.js](frontend/proxy.js), [frontend/app/admin/page.js](frontend/app/admin/page.js) |
@@ -59,7 +59,7 @@ thì phá được phần hiển thị và hồ sơ nhưng không tự phát hà
 | Mã | Tấn công và hậu quả | Cách chặn | Kiểm thử | Còn lại |
 |---|---|---|---|---|
 | KB-13 | **Gửi dồn dập từ ít máy** | Nginx giới hạn theo IP (API 20 yêu cầu/giây, đăng nhập 30/phút, tối đa 40 kết nối); Express giới hạn thêm theo IP và theo ví; giả `X-Forwarded-For` không có tác dụng | SEC-12, SEC-13, tải thử mục 4 | Bộ đếm nằm trong RAM: chạy nhiều máy chủ thì chuyển sang Redis |
-| KB-14 | **DDoS từ hàng nghìn máy** làm nghẽn đường truyền | Cloudflare chặn ở biên; máy chủ chỉ nhận kết nối từ Cloudflare | Chưa thử được | Không có Cloudflare hoặc dịch vụ tương đương thì không chặn được |
+| KB-14 | **DDoS từ hàng nghìn máy** làm nghẽn đường truyền | Cloudflare chặn ở biên; máy chủ chỉ nhận kết nối từ Cloudflare | Gọi thẳng IP máy chủ thì hết giờ (28/12/2026), chưa thử tấn công phân tán | Không có Cloudflare hoặc dịch vụ tương đương thì không chặn được |
 | KB-15 | **Slowloris**: mở nhiều kết nối rồi gửi nhỏ giọt | Nginx ngắt sau 10 giây | Tải thử mục 4 | |
 | KB-16 | **Yêu cầu nhỏ nhưng tốn tài nguyên**: tải tệp 20 MB liên tục, xin danh sách rất dài, JSON khổng lồ | JSON tối đa 100 KB; danh sách tối đa 200 dòng; 30 tệp mỗi ngày mỗi ví, 5 lượt tải cùng lúc; truy vấn có timeout; container có trần RAM | SEC-14, SEC-15, SEC-18 | Tạo nhiều ví thì né được hạn mức theo ví, chỉ còn hạn mức theo IP |
 
@@ -154,7 +154,7 @@ toàn bộ, công bố, và triển khai hợp đồng mới nếu cần.
 
 ## 8. Câu trả lời ngắn khi bảo vệ
 
-- **Hệ thống có chống được DDoS không?** Chống được gửi dồn dập từ ít máy, đã đo. DDoS phân tán cần Cloudflare, phần này mới có cấu hình và hướng dẫn.
+- **Hệ thống có chống được DDoS không?** Chống được gửi dồn dập từ ít máy, đã đo. DDoS phân tán dựa vào Cloudflare: hệ thống đã chạy sau Cloudflare và máy chủ từ chối kết nối đi vòng, nhưng chưa thử tấn công phân tán.
 - **Đã an toàn để chạy thật chưa?** Các lỗ hổng tự tìm thấy đã sửa và có ca kiểm thử. Trước mainnet vẫn cần kiểm toán độc lập và kiểm thử xâm nhập.
 - **Hacker chiếm backend thì sao?** Sửa được dữ liệu hiển thị nhưng không phát hành hay chuyển được tín chỉ, vì backend không giữ khóa riêng.
 - **Mất khóa quản trị thì sao?** Đây là rủi ro lớn nhất. Thời gian chờ làm chậm việc chiếm quyền, còn ví đa chữ ký mới loại bỏ điểm hỏng duy nhất.
