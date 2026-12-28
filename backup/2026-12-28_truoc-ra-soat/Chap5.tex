@@ -1,0 +1,121 @@
+% ============================================================
+% CHƯƠNG 5 — CÁC GIẢI PHÁP VÀ ĐÓNG GÓP NỔI BẬT  (mẫu SoICT chương 5)
+% Đổi số chương 4 -> 5 ngày 17/11/2026 (tệp cũ Chap4.tex) khi Chương 2–3 đổi thành Phân tích, Thiết kế.
+% Viết nháp ngày 30/11/2026 (bản khung trước đó: backup/2026-11-30_truoc-chuong-4-6/Chap5.tex).
+% Hình, bảng của chương nằm cuối figures_chap5.tex (\HinhTachKhoi, \BangSoSanhPool, \BangAnhXaCAD, \BangPhanQuyen),
+% tệp này đã \input ở Chương 4 nên không \input lại.
+% [BẢN NHÁP] Sinh viên đọc lại và sửa theo văn phong của mình.
+%
+% Hướng dẫn của mẫu SoICT:
+%   - tối thiểu 5 trang; đây là cơ sở quan trọng để hội đồng đánh giá;
+%   - mỗi đóng góp là một mục độc lập gồm ba phần: (i) dẫn dắt, giới thiệu vấn đề, (ii) giải pháp,
+%     (iii) kết quả đạt được;
+%   - không lặp lại nội dung đã trình bày chi tiết ở chương trước.
+% Văn phong: xem ghi chú đầu Chap1.tex (mục con dùng \subsection*, không \ref tới mục con).
+% ============================================================
+
+\chapter{CÁC GIẢI PHÁP VÀ ĐÓNG GÓP NỔI BẬT}
+\label{chap:giaiphap}
+
+Chương này trình bày bốn giải pháp mà đồ án coi là đóng góp chính, mỗi giải pháp trả lời một vấn đề đã nêu ở Chương~\ref{chap:khaosat}. Mục~\ref{sec:gp-tinhtoankep} trình bày cơ chế chống tính toán kép trong phạm vi hệ thống, ứng với các vấn đề VĐ-1 đến VĐ-3. Mục~\ref{sec:gp-pool} trình bày cách kết hợp NFT theo lô với pool ERC-20 để giao dịch từng phần mà vẫn ghi dãy sê-ri khi hủy, ứng với nhu cầu NC-05 và NC-06. Mục~\ref{sec:gp-cadtrust} trình bày cách tổ chức dữ liệu off-chain theo CAD Trust V2.0 và đồng bộ dữ liệu này từ sự kiện on-chain, ứng với vấn đề dữ liệu phân mảnh và nhu cầu NC-10. Mục~\ref{sec:gp-phanquyen} trình bày cách phân quyền cho nhiều bên phát hành và tách bước phê duyệt khỏi bước phát hành, ứng với vấn đề VĐ-5 và nhu cầu NC-09. Mỗi mục gồm ba phần là vấn đề, giải pháp và kết quả, và chương này chỉ nhắc lại các chi tiết thiết kế đã có ở Chương~\ref{chap:thietke} khi cần cho lập luận.
+
+% ------------------------------------------------------------
+\section{Cơ chế chống tính toán kép trong phạm vi hệ thống}
+\label{sec:gp-tinhtoankep}
+\label{sec:kq-tinhtoankep}
+
+\subsection*{Vấn đề}
+
+Hai dạng tính toán kép mà một hệ thống đăng ký phải chặn là phát hành kép và sử dụng kép~\cite{schneider2019double}. Ở hệ thống trong nước, phần mềm của đơn vị vận hành hiện bảo đảm các ràng buộc tương ứng nên bên ngoài không có cách tự kiểm tra (VĐ-2), còn hồ sơ thẩm định chưa gắn với lô tín chỉ bằng cơ chế kỹ thuật nào (VĐ-3). Đưa các ràng buộc này vào smart contract gặp một khó khăn về chi phí: một lô có thể gồm hàng nghìn số sê-ri, và nếu hợp đồng lưu trạng thái của từng số sê-ri thì chi phí gas của mỗi lần phát hành tăng tuyến tính theo kích thước lô.
+
+\subsection*{Giải pháp}
+
+Giải pháp của đồ án là biểu diễn dãy sê-ri bằng các khoảng thay vì từng số, và đặt các điểm chặn ở cả ba khâu phát hành, giao dịch và hủy với chi phí lưu trữ không phụ thuộc vào kích thước lô. Ở khâu phát hành, hợp đồng chỉ giữ một bộ đếm nextAvailableSerial cho mỗi cặp dự án và vintage, và yêu cầu sê-ri đầu của lô mới không nhỏ hơn bộ đếm này. Một phép so sánh duy nhất như vậy đủ để bảo đảm hai lô của cùng dự án và vintage không bao giờ chồng lấn, nhưng đổi lại hệ thống phải cấp sê-ri theo thứ tự tăng dần và không thể lấp các khoảng trống phía trước. Đồ án chấp nhận đánh đổi này vì backend luôn đề xuất sê-ri đầu bằng giá trị tiếp theo còn trống khi VVB phê duyệt, nên trong quy trình bình thường không phát sinh khoảng trống. Ánh xạ documentUsed đánh dấu mã băm của báo cáo thẩm định đã dùng, nên một báo cáo chỉ dẫn tới đúng một lô, kể cả khi người phát hành đổi sang mã dự án khác.
+
+Ở khâu hủy, hợp đồng luôn hủy từ đầu phần sê-ri còn lại của lô, nên lô chỉ cần một biến retired để biết sê-ri nào đã hủy, và các chứng nhận hủy của cùng một lô có dãy sê-ri liền nhau, không chồng lấn. Khi phần còn lại bằng không, hợp đồng đốt NFT, nên mọi lệnh chuyển nhượng hay hủy tiếp theo đều thất bại vì token không còn tồn tại. Ở khâu giao dịch, NFT đã nạp vào pool thuộc quyền sở hữu của pool và chỉ ra khỏi pool khi có người đốt đủ token PCC, còn hàm hủy của pool đốt token trước khi gọi sang hợp đồng NFT, nên token đã dùng để hủy không thể dùng lần nữa.
+
+Backend lặp lại các ràng buộc trên theo nguyên tắc ``backend chặn sớm, smart contract chặn cuối''. Cột document\_hash của bảng verifications là duy nhất, nên VVB không thể phê duyệt hai yêu cầu bằng cùng một báo cáo, và người dùng nhận thông báo lỗi ngay mà không mất phí gas. Tuy vậy, backend không phải là điểm tin cậy: kể cả khi có người sửa mã backend hoặc cơ quan quản lý bỏ qua backend để gọi thẳng hợp đồng, các ràng buộc on-chain vẫn có hiệu lực.
+
+\subsection*{Kết quả}
+
+\autoref{tab:tinhtoankep} tổng hợp sáu kịch bản tính toán kép mà hệ thống chặn, cùng cơ chế chặn và ca kiểm thử tương ứng ở Chương~\ref{chap:xaydung}. Ngoài các ca kiểm thử tự động, script demo.js chạy một luồng hoàn chỉnh trên Hardhat Network rồi thử bốn tình huống. Một, hợp đồng từ chối lô có sê-ri bắt đầu từ 900 khi lô trước đã dùng tới 1.000 với lỗi SerialOverlap(900, 1001). Hai, hợp đồng từ chối lần phát hành thứ hai dùng lại báo cáo thẩm định với lỗi DocumentAlreadyUsed. Ba, hợp đồng từ chối doanh nghiệp đã hủy hết token mà định hủy thêm với lỗi ERC20InsufficientBalance. Bốn, hợp đồng từ chối chủ dự án cũ định chuyển NFT đang nằm trong pool với lỗi ERC721InsufficientApproval. Sau luồng này, tổng cung PCC bằng 700 và phần còn lại của lô cũng bằng 700, đúng với bất biến của pool. Về chi phí, hàm mintBatch tốn từ 260.505 đến 294.705 gas trên Hardhat Network dù lô có 1.000 hay 5.000 số sê-ri, vì lượng dữ liệu ghi không phụ thuộc vào số lượng.
+
+\BangTinhToanKep
+
+Cơ chế này có ba giới hạn cần nêu rõ. Thứ nhất, cơ chế chỉ có hiệu lực bên trong hệ thống: nếu một dự án đã nhận tín chỉ ở Verra rồi đăng ký thêm ở hệ thống này với mã dự án khác, hợp đồng không có cách nào phát hiện, nên đồ án chỉ giải quyết một phần vấn đề VĐ-1. Muốn chặn phát hành kép giữa các hệ thống thì cần liên thông dữ liệu như CAD Trust đang làm~\cite{cadtrust2025datamodel}. Thứ hai, tuyên bố kép ở cấp quốc gia là vấn đề kế toán giữa các nước và cần cơ chế điều chỉnh tương ứng theo Điều~6 Thỏa thuận Paris~\cite{unfccc2022cma3}, nằm ngoài khả năng của một smart contract. Thứ ba, hợp đồng chỉ bảo đảm mỗi báo cáo thẩm định dùng một lần, chứ không bảo đảm nội dung báo cáo là đúng, còn độ chính xác của số liệu vẫn dựa vào VVB.
+
+% ------------------------------------------------------------
+\section{Kết hợp NFT theo lô với pool ERC-20 mà vẫn truy vết được số sê-ri khi hủy}
+\label{sec:gp-pool}
+
+\subsection*{Vấn đề}
+
+Doanh nghiệp thường chỉ cần mua một phần nhỏ của một lô, nên hệ thống cần loại token có thể chia nhỏ (NC-05), nhưng chứng nhận hủy lại phải ghi dự án, vintage và dãy sê-ri cụ thể (NC-03, NC-06). Hai yêu cầu này mâu thuẫn ở mức chuẩn token (\autoref{tab:chuantoken}). Toucan Protocol gom tín chỉ vào pool BCT nhưng làm mất thông tin riêng của dự án khi hủy bằng token pool~\cite{toucan2025docs}, còn UNDP giữ dãy sê-ri bằng cách tách khối trong một sổ cái tập trung mà bên ngoài không có cách tự kiểm tra~\cite{undp2024nationalregistry}.
+
+\subsection*{Giải pháp}
+
+Đồ án giữ lô ở dạng NFT trong suốt vòng đời và chỉ dùng token PCC như một ``phiếu'' đại diện cho phần còn lại của các lô đang khóa trong pool. Giải pháp có bốn điểm. Điểm thứ nhất là token PCC có số chữ số thập phân bằng không, nên một đơn vị PCC luôn ứng với đúng một số sê-ri và hợp đồng đốt số token bằng đúng độ dài dãy sê-ri cần hủy. Điểm thứ hai là hàm hủy của pool bắt buộc người dùng chỉ định lô: người giữ token chọn lô của dự án và vintage mình muốn, pool đốt token rồi hủy đúng số lượng đó trên lô đã chọn, nên một giao dịch hoàn thành việc mà ở Toucan cần hai bước là đổi token pool lấy token của lô rồi mới hủy. Điểm thứ ba là pool gọi retireFor với tham số người hủy là ví đã đốt token, nên chứng nhận ghi doanh nghiệp là người hủy chứ không ghi địa chỉ của pool. Điểm thứ tư là bất biến tổng cung PCC bằng tổng phần còn lại của các lô trong pool, nhờ đó một tấn tín chỉ tại mỗi thời điểm chỉ tồn tại ở một dạng, hoặc là một phần của NFT ngoài pool, hoặc là một token PCC.
+
+\autoref{fig:tachkhoi} minh họa lô \#1 của luồng mẫu trên Sepolia qua ba bước. Sau khi phát hành, lô là một khối sê-ri 1 đến 1.000 thuộc chủ dự án. Khi chủ dự án nạp lô vào pool, chủ sở hữu của khối chuyển sang pool và tổng cung PCC tăng thêm 1.000. Khi Công ty B hủy 300 tấn từ pool, hợp đồng NFT ghi chứng nhận \#0 cho sê-ri 1 đến 300, bộ đồng bộ tách khối thành một dòng Retired và một dòng Held, còn tổng cung PCC giảm xuống 700, đúng bằng phần còn lại của lô.
+
+\HinhTachKhoi
+
+Đánh đổi của giải pháp nằm ở hàm redeem: người giữ token chỉ có thể đổi lấy toàn bộ phần còn lại của một lô, vì cho rút một phần lô thì hợp đồng phải tách NFT thành nhiều NFT con với chi phí gas cao hơn nhiều, trong khi doanh nghiệp cần hủy một phần lô thì đã có thể hủy trực tiếp qua pool.
+
+\subsection*{Kết quả}
+
+Các ca kiểm thử TC-16 đến TC-25 ở \autoref{tab:testhopdong} đều đạt, trong đó TC-20 kiểm tra chứng nhận ghi người mua và đúng dãy sê-ri khi hủy từ pool, còn TC-21 kiểm tra bất biến tổng cung sau một chuỗi thao tác nạp, hủy và đổi lại. Trên Sepolia, giao dịch hủy của Công ty B trong luồng mẫu tạo chứng nhận \#0 ghi người hủy là ví của Công ty B và dãy sê-ri 1 đến 300, dù tại thời điểm hủy NFT đang thuộc về pool. \autoref{tab:sosanhpool} so sánh giải pháp với Toucan và UNDP: đồ án giữ dãy sê-ri trên chứng nhận như UNDP, đồng thời để bên thứ ba tự kiểm tra on-chain như Toucan.
+
+\BangSoSanhPool
+
+Giải pháp còn hai hạn chế. Thứ nhất, hệ thống hiện chỉ có một pool chung, nên token PCC của các dự án khác nhau thay thế cho nhau và không phản ánh khác biệt về chất lượng giữa các dự án. Toucan xử lý việc này bằng nhiều pool có tiêu chí nhận lô riêng~\cite{toucan2025docs}, và đây là hướng mở rộng tự nhiên của đồ án. Thứ hai, pool chỉ ghi nhận NFT gửi tới bằng safeTransferFrom. Nếu người dùng gửi NFT bằng transferFrom thì hợp đồng NFT không gọi hàm onERC721Received, nên NFT nằm trong pool mà người gửi không nhận token PCC nào. Giao diện của hệ thống luôn dùng safeTransferFrom, nhưng hợp đồng vẫn cần thêm một hàm cứu hộ cho trường hợp này.
+
+% ------------------------------------------------------------
+\section{Ánh xạ dữ liệu off-chain theo CAD Trust V2.0 và đồng bộ từ sự kiện on-chain}
+\label{sec:gp-cadtrust}
+
+\subsection*{Vấn đề}
+
+Ngoài tình trạng phân mảnh dữ liệu giữa các hệ thống đăng ký, vấn đề mà CAD Trust V2.0 nhắm tới~\cite{cadtrust2025datamodel}, một hệ thống lai còn có nguy cơ phân mảnh bên trong: cùng một lô tín chỉ tồn tại ở cả hợp đồng và cơ sở dữ liệu, và nếu backend tự cập nhật trạng thái lô theo yêu cầu của người dùng thì hai phía có thể lệch nhau, chẳng hạn cơ sở dữ liệu ghi một yêu cầu đã phát hành trong khi hợp đồng thực ra đã hủy giao dịch đó (revert). Khi đó cơ sở dữ liệu trở thành một nguồn sự thật thứ hai, đúng điều mà kiến trúc lai muốn tránh.
+
+\subsection*{Giải pháp}
+
+Giải pháp gồm hai phần. Phần thứ nhất là tổ chức cơ sở dữ liệu theo các thực thể của CAD Trust V2.0: bảy bảng projects, project\_locations, stakeholders, validations, verifications, issuances và units có tên cột đặt theo tên trường của mô hình, còn endpoint xuất dữ liệu đổi tên cột về dạng camelCase của CAD Trust (ví dụ cột unit\_block\_start thành trường unitBlockStart), nên hệ thống bên ngoài nhận dữ liệu theo đúng cấu trúc mà CAD Trust dùng để trao đổi. Các bảng phục vụ đăng nhập, quy trình nghiệp vụ và đồng bộ tách riêng khỏi nhóm bảng này, để phần dữ liệu liên thông không lẫn với dữ liệu nội bộ của ứng dụng.
+
+Phần thứ hai là luồng dữ liệu một chiều từ on-chain xuống off-chain. Bộ đồng bộ sự kiện là thành phần duy nhất ghi vào ba bảng issuances, units và retirements, còn API không có endpoint nào ghi vào các bảng này. Một yêu cầu cấp chỉ chuyển sang trạng thái MINTED khi bộ đồng bộ đọc sự kiện CreditMinted có mã băm hồ sơ trùng với mã băm báo cáo thẩm định của yêu cầu, nên hợp đồng không cần lưu mã yêu cầu của backend mà bộ đồng bộ vẫn ghép đúng hai phía. \autoref{tab:anhxacad} trình bày cách mỗi sự kiện on-chain thay đổi các bảng off-chain. Với sự kiện CreditRetired, bộ đồng bộ tách dòng units đang ở trạng thái Held thành một dòng Retired cho dãy sê-ri vừa hủy và một dòng Held cho phần còn lại, nên mỗi dòng của bảng units luôn là một khối sê-ri liên tục có cùng trạng thái, đúng ý nghĩa của thực thể Units trong CAD Trust.
+
+\BangAnhXaCAD
+
+Để chạy đúng sau lỗi mạng hoặc sau khi khởi động lại, bộ đồng bộ xử lý mỗi sự kiện trong một giao dịch cơ sở dữ liệu: ghi sự kiện vào bảng chain\_events với khóa chính (tx\_hash, log\_index) rồi mới cập nhật các bảng nghiệp vụ, và bỏ qua sự kiện đã có trong chain\_events. Vì dữ liệu on-chain là gốc, khi cơ sở dữ liệu hỏng thì chỉ cần đặt lại số khối trong sync\_state về khối triển khai để dựng lại toàn bộ.
+
+\subsection*{Kết quả}
+
+Các ca kiểm thử API-09 đến API-11 và API-14 kiểm tra từng bước ở \autoref{tab:anhxacad}, ca API-10 kiểm tra bộ đồng bộ không ghi sự kiện trùng hai lần, còn API-15 và API-18 kiểm tra endpoint xuất dữ liệu theo cấu trúc CAD Trust, gồm cả thông tin PDD trong bảng validations. Kịch bản E2E-01 cho bộ đồng bộ đọc sự kiện thật trên Hardhat Network, chạy lại lần hai không ghi thêm dòng nào, và phần còn lại của lô trong cơ sở dữ liệu khớp với giá trị remainingOf đọc từ hợp đồng. Trên Sepolia, backend đồng bộ từ khối triển khai và cho kết quả khớp với dữ liệu on-chain của luồng mẫu.
+
+Giải pháp này còn hai giới hạn. Bộ đồng bộ chỉ đọc tới khối cách khối mới nhất năm khối nên tránh các đợt reorg ngắn, nhưng nếu reorg sâu hơn thì người vận hành phải dựng lại cơ sở dữ liệu. Cách chặt chẽ hơn là chỉ đọc các khối mà mạng đã đánh dấu là cuối cùng (finalized). Ngoài ra, tên trường xuất ra bám theo báo cáo kỹ thuật của CAD Trust V2.0 nhưng đồ án chưa đối chiếu với từ điển dữ liệu chính thức, nên cần kiểm tra lại trước khi trao đổi dữ liệu thật với hệ thống bên ngoài.
+
+% ------------------------------------------------------------
+\section{Phân quyền nhiều bên phát hành và tách bước phê duyệt với phát hành}
+\label{sec:gp-phanquyen}
+
+\subsection*{Vấn đề}
+
+Nghị định 396/2026/NĐ-CP phân cấp thẩm quyền cấp tín chỉ cho cấp tỉnh~\cite{vietnam2026nghidinh396}, nên hệ thống cần cho phép nhiều tài khoản cùng phát hành và ghi lại tài khoản nào đã phát hành từng lô (VĐ-5, NC-09). Theo quy trình trong nước, VVB chỉ thẩm định và phê duyệt, còn cơ quan quản lý mới cấp tín chỉ~\cite{mae2025qd2935}, trong khi phiên bản đầu của mã nguồn để VVB vừa duyệt vừa phát hành on-chain. Ngoài ra, cơ quan quản lý cần có cách dừng hệ thống khi có sự cố mà không phải triển khai lại hợp đồng.
+
+\subsection*{Giải pháp}
+
+Đồ án tách quyền thành hai lớp và gắn chúng vào cùng một địa chỉ ví thông qua đăng nhập bằng chữ ký (\autoref{tab:phanquyen}). Ở lớp off-chain, backend phân biệt bốn vai trò ADMIN, VERIFIER, PROJECT\_OWNER và BUYER để kiểm soát các bước của quy trình hồ sơ. Ở lớp on-chain, hợp đồng có bốn vai trò: DEFAULT\_ADMIN\_ROLE quản lý các vai trò khác và mở lại hợp đồng sau khi tạm dừng, PAUSER\_ROLE tạm dừng hợp đồng khi có sự cố, ISSUER\_ROLE phát hành trong hạn mức ngày, còn RETIREMENT\_AGENT\_ROLE chỉ cấp cho hợp đồng pool. VVB chỉ có vai trò off-chain: khi VVB phê duyệt, backend ghi kết quả thẩm định và chuẩn bị tham số phát hành, nhưng chỉ ví của cơ quan quản lý mới có quyền gửi giao dịch mintBatch, và hợp đồng kiểm tra lại vai trò của người ký. Như vậy bước duyệt và bước phát hành nằm ở hai bên khác nhau, và bước phát hành để lại dấu vết on-chain mà không ai có thể sửa.
+
+\BangPhanQuyen
+
+ISSUER\_ROLE có thể cấp cho nhiều ví, mỗi ví ứng với một cơ quan quản lý cấp tỉnh, và hợp đồng ghi ví đã phát hành vào trường issuer của lô và vào tham số indexed của sự kiện CreditMinted, nên ai cũng có thể lọc các lô mà một tỉnh phát hành trên Etherscan. Khi vai trò của một tài khoản đổi sang hoặc khỏi ADMIN, giao diện gửi giao dịch cấp hoặc thu hồi ISSUER\_ROLE on-chain trước rồi mới cập nhật vai trò off-chain. Hàm pause chặn việc phát hành, chuyển nhượng NFT và hủy tín chỉ, kể cả hủy qua pool, và pool cũng từ chối mọi lần chuyển token PCC trong thời gian này, để không ai bán tiếp tài sản có nguồn gốc nghi vấn.
+
+\subsection*{Kết quả}
+
+Ca TC-02 kiểm tra rằng hợp đồng từ chối phát hành trong ba trường hợp là ví VVB, ví chưa có quyền và ví mà cơ quan quản lý đã thu hồi ISSUER\_ROLE, đồng thời kiểm tra chỉ DEFAULT\_ADMIN\_ROLE mới có quyền cấp vai trò này. Ca TC-14 kiểm tra việc tạm dừng, còn API-03 và API-04 kiểm tra phân quyền ở backend. Trong kịch bản E2E-02 trên hệ thống đang chạy, hợp đồng từ chối giao dịch phát hành ký bằng ví VVB, còn giao dịch của cơ quan quản lý với cùng tham số thành công. Trên Sepolia, bất kỳ ai cũng có thể tra cứu giao dịch cấp ISSUER\_ROLE cho ví cơ quan quản lý và giao dịch phát hành lô \#1 qua Etherscan, trong đó sự kiện CreditMinted ghi đúng địa chỉ ví đã phát hành.
+
+Giải pháp có hai hạn chế. Thứ nhất, DEFAULT\_ADMIN\_ROLE hiện nằm ở một ví duy nhất. Hợp đồng buộc việc chuyển vai trò này đi qua hai bước có thời gian chờ, nhưng trong thời gian đó kẻ chiếm khóa vẫn có thể tự cấp quyền phát hành, nên khi triển khai thật vai trò này phải thuộc về một ví đa chữ ký. Thứ hai, việc đồng bộ vai trò giữa hai lớp do giao diện thực hiện tuần tự, nên nếu bước cập nhật off-chain thất bại sau khi giao dịch on-chain đã thành công thì hai lớp lệch nhau cho tới khi quản trị viên thao tác lại. Khi đó quyền phát hành thực tế vẫn do hợp đồng quyết định.
+
+% ------------------------------------------------------------
+% Kết chương (Normal, không tiêu đề).
+Qua chương này, tác giả đã trình bày bốn giải pháp chính của đồ án. Cơ chế chống tính toán kép dùng các khoảng sê-ri và bộ đếm theo dự án, vintage để chặn phát hành kép, sử dụng kép và bán kép với chi phí lưu trữ không phụ thuộc vào kích thước lô. Mô hình kết hợp NFT với pool ERC-20 cho phép giao dịch từng phần mà chứng nhận hủy vẫn ghi đúng dãy sê-ri và người hủy thực. Bộ đồng bộ chỉ cập nhật dữ liệu tín chỉ off-chain theo CAD Trust V2.0 từ sự kiện on-chain, nên cơ sở dữ liệu không trở thành nguồn sự thật thứ hai. Cuối cùng, việc tách vai trò off-chain và on-chain cho phép nhiều cơ quan quản lý cùng phát hành trong khi VVB chỉ phê duyệt. Mỗi giải pháp đều có kết quả kiểm thử đi kèm và còn những giới hạn nhất định, trong đó giới hạn quan trọng nhất là cơ chế chống tính toán kép chỉ có hiệu lực bên trong hệ thống. Chương~\ref{chap:ketluan} sẽ tổng kết kết quả của đồ án và đề xuất hướng phát triển từ các giới hạn này.

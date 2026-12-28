@@ -1,7 +1,7 @@
 # CLAUDE.md — Nhật ký và hướng dẫn làm việc cho ĐATN
 
 Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm trong repo, để mỗi phiên làm việc mới
-(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 27/12/2026.
+(của sinh viên hoặc của Claude) nắm được trạng thái hiện tại. Cập nhật lần cuối: 28/12/2026.
 
 ## 1. Đề tài
 
@@ -29,6 +29,8 @@ Tệp này ghi lại những gì Claude đã làm, đang làm và sẽ làm tron
 - Viết hoa "Mục" khi đi kèm số ("Mục 1.1", trong mã là `Mục~\ref{...}`), giống "Chương 2"; "mục này", "ba mục đầu" vẫn viết thường.
 - Ưu tiên câu dài có liên kết (trong đó, còn, vì, nên, nhờ đó), câu chủ động; thay cả "kiểm tra được" bằng "có thể kiểm tra", "X bị từ chối" bằng "hợp đồng từ chối X",
   tránh mẫu "X xảy ra khi..."; mỗi câu nêu chủ thể thật (chủ dự án, hai chương trình, backend, hợp đồng).
+- Không dùng dấu chấm phẩy và số La Mã (i), (ii) trong phần người đọc thấy, kể cả bảng và hình (27/12/2026). Liệt kê bằng
+  "thứ nhất là..., thứ hai là..., cuối cùng là..." trong một câu, hoặc "Một, ... Hai, ..." khi mỗi ý là một câu. Đoạn mã trong phụ lục giữ nguyên.
 - Tài liệu tham khảo: ghi đủ tên tác giả (kể cả khi lặp lại) và địa chỉ truy cập.
 - Viết tệp LaTeX bằng công cụ Write/Edit, không dùng heredoc của bash (heredoc làm mất dấu `\`).
 
@@ -49,9 +51,9 @@ Mỗi tệp `figures_chapN.tex` chỉ được `\input` đúng một lần (tron
 trùng macro. Nội dung từng chương:
 
 - Chương 2 (bổ sung 15/12): sơ đồ phân cấp chức năng `fig:phancap` (6 nhóm, số nhóm = số tiến trình DFD), sơ đồ luồng
-  dữ liệu `fig:dfd-ngucanh`, `fig:dfd-mucdinh` (kho D1–D7, D7 = sổ cái blockchain) cuối mục Tổng quan chức năng;
+  dữ liệu `fig:dfd-ngucanh`, `fig:dfd-muc0` (từ 28/12 là PDF sinh viên tự vẽ, `so_do/dfd_*.pdf`; kho D1–D7, D7 = sổ cái blockchain) cuối mục Tổng quan chức năng;
   mục mới `sec:phantichdulieu` (trước Yêu cầu phi chức năng): `fig:thucthe` (Chen, 12 thực thể) và `fig:dl-quanhe`
-  (lược đồ 15 bảng, trước đây là `fig:erd` của Chương 3; macro `\HinhQuanHe` cuối `figures_chap2.tex`).
+  (lược đồ 16 bảng, từ 28/12 là PDF sinh viên tự vẽ `so_do/quan_he.pdf`).
 - Chương 2: tổng quan chức năng (bảng tác nhân `tab:tacnhan`, use case tổng quát `fig:usecase` +
   `tab:usecase` UC01–UC12, UC12 = Đăng nhập bằng chữ ký ví), sáu use case phân rã: `fig:uc-duan`
   (UC05), `fig:uc-phathanh` (UC06/01/02), `fig:uc-giaodich` (UC07/08/09), `fig:uc-dashboard` (UC10),
@@ -83,7 +85,9 @@ trùng macro. Nội dung từng chương:
 
 - MiKTeX, `latexmk -pdf main.tex`. Nên biên dịch trong một bản sao (thư mục tạm) rồi chép `main.pdf`
   về thư mục gốc repo.
-- Bản dựng mới nhất 27/12/2026 (sau khi cập nhật theo giao diện mới): 121 trang, 0 lỗi, không còn tham chiếu treo (Chương 1: 1,
+- Bản dựng mới nhất 28/12/2026 (lượt 5): 128 trang, 0 lỗi (Chương 1: 1, 2: 22, 3: 45, 4: 64, 5: 88, 6: 99, tài liệu tham khảo 104,
+  phụ lục 111, chỉ mục 117).
+- Bản dựng 27/12/2026 (sau khi cập nhật theo giao diện mới): 121 trang, 0 lỗi, không còn tham chiếu treo (Chương 1: 1,
   2: 21, 3: 42, 4: 61, 5: 84, 6: 95, tài liệu tham khảo 99, phụ lục 105, chỉ mục 111).
 - Bản dựng 15/12/2026 (sau khi thêm 4 sơ đồ Chương 2 và ẩn Chương 5, 6): 111 trang, 0 lỗi, không còn tham
   chiếu treo (Chương 2 từ trang 27, 2.3 Phân tích dữ liệu 44, Chương 3: 48, Chương 4: 67, tài liệu tham khảo 90, phụ lục 95,
@@ -95,7 +99,7 @@ trùng macro. Nội dung từng chương:
 - Bản dựng 30/11/2026 (sau khi chèn ảnh chụp): 126 trang, 0 lỗi, không còn tham chiếu/trích dẫn chưa
   định nghĩa. Chương 2 bắt đầu ở trang 25, Chương 3 ở 43, Chương 4 ở 65, Chương 5 ở 89, Chương 6 ở 100,
   tài liệu tham khảo 104, phụ lục 110 (số trang Ả Rập; trang vật lý = số Ả Rập + 11).
-- Bản sao biên dịch cần `*.tex *.sty *.bib *.bst` và thư mục `image/`.
+- Bản sao biên dịch cần `*.tex *.sty *.bib *.bst`, thư mục `image/` và `so_do/*.pdf`.
 - listings với pdfLaTeX không nhận ký tự tiếng Việt: đoạn mã trong phụ lục chép tay, bỏ chú thích tiếng Việt.
 - Khi chạy lệnh qua Bash, không để lệnh nào đọc stdin (ví dụ `cat` không đối số), lệnh sẽ treo.
 - `pdftotext` không đọc được phông tiếng Việt của bản PDF; muốn kiểm tra hình thì kết xuất ảnh bằng
@@ -410,6 +414,44 @@ trùng macro. Nội dung từng chương:
   - Bản dựng: 122 trang, 0 lỗi, không còn tham chiếu treo (Chương 1: 1, 2: 22, 3: 43, 4: 62, 5: 85, 6: 96, tài liệu tham khảo 100, phụ lục 106, chỉ mục 112).
   - Việc tiếp theo: sinh viên tự commit và push, sau đó deploy hệ thống lên máy chủ thật và gắn tên miền (`deploy/README.md`).
 
+- 27/12/2026 (lượt 3): bỏ dấu chấm phẩy và số La Mã ở Chương 1–6, phụ lục, bảng và hình theo hai đoạn sinh viên tự sửa ở Chương 1.
+  Bản trước: `backup/2026-12-27_truoc-bo-cham-phay/`. Chú thích hình ghi `ngày, Updated: ngày`. Bản dựng: 123 trang, 0 lỗi.
+  - Thêm `Huong_dan_ve_so_do.md` và `so_do/mau_so_do.drawio` (ký hiệu và 16 bảng sinh từ schema.sql, chưa mở thử trong draw.io). Sinh viên tự vẽ
+    sơ đồ mức ngữ cảnh, mức 0, mức 1 (tiến trình 2, 3), thực thể liên kết, dữ liệu quan hệ theo mẫu đồ án Phạm Thị Thùy Giang (ERP, 06/2025), lưu
+    vào `so_do/`, Claude đối chiếu rồi chèn vào Chương 2.
+  - Lỗi của hình hiện tại, chờ hình mới: `fig:thucthe` ghi ngược bản số Yêu cầu cấp – Hồ sơ, `fig:dfd-mucdinh` thiếu luồng 2–D1, 2–D2, 6–D1.
+
+- 28/12/2026: thay hai sơ đồ luồng dữ liệu ở Chương 2 bằng hình sinh viên tự vẽ trong draw.io (`so_do/mau_so_do.drawio`, trang "Muc-0" và
+  "Ngu-canh"). Bản trước: `backup/2026-12-28_truoc-so-do-dfd/`. "Mức đỉnh" đổi thành "mức 0", nhãn `fig:dfd-muc0`, macro `\HinhDFDMucKhong`,
+  bỏ mã TikZ cũ và ghi chú `\hinhtao` ở hai hình này, viết lại phần lời (15 cặp luồng, hai chiều đọc và ghi kho).
+  - Đối chiếu: đủ 15 cặp luồng ở cả hai mức, luồng với kho khớp `Huong_dan_ve_so_do.md`. Nhãn từ tiến trình 2 về VVB ở mức 0 ghi nhầm "Kết quả
+    đăng ký dự án": đã sửa trên `so_do/dfd_muc_0.pdf` thành "Yêu cầu chờ duyệt, báo cáo giám sát", tệp .drawio chưa sửa (sinh viên tự sửa).
+  - `so_do/dfd_*.pdf` là bản cắt lề từ PDF khổ A4 mà draw.io xuất ra. Thêm `so_do/ky_hieu_v2.drawio` (ký hiệu kéo được nguyên khối).
+  - Bản dựng: 125 trang, 0 lỗi, không còn tham chiếu treo (Chương 1: 1, 2: 22, 3: 45, 4: 64, 5: 88, 6: 99, tài liệu tham khảo 103, phụ lục 109).
+- 28/12/2026: sinh từ `schema.sql` các tệp để vẽ sơ đồ dữ liệu quan hệ: `so_do/quan_he_dbdiagram.txt` (bản gọn), `quan_he_dbdiagram_day_du.txt`
+  (130 cột), `quan_he_mysql.sql` (MySQL 8). Chưa chạy thử trên dbdiagram.io và MySQL (máy không có máy chủ MySQL đang chạy).
+
+- 28/12/2026 (lượt 2): thêm hai sơ đồ mức 1 (`fig:dfd-muc1-cap`, `fig:dfd-muc1-giaodich`) và thay `fig:thucthe` bằng hình sinh viên tự vẽ
+  (`so_do/dfd_muc_1_cap.pdf`, `dfd_muc_1_giao_dich.pdf`, `thuc_the.pdf`). Bản trước: `backup/2026-12-28_truoc-so-do-muc-1/`.
+  - Phần lời: thêm hai đoạn về mức 1, thực thể liên kết ghi mười ba liên kết, bỏ câu về thuộc tính khóa vì hình mới chỉ ghi tên.
+  - Lỗi đã sửa trên PDF trong `so_do/` nhưng tệp .drawio chưa sửa: tiến trình 2 đảo hai nhãn của VVB, thiếu luồng "Dự án, vintage" 2.3 sang 2.4.
+    Tiến trình 3 ghi "Giao dịch nạp pool" ở hai luồng của 3.3 (đúng là "Giao dịch chuyển PCC"), thiếu mũi tên D4 sang 3.2, 3.4. Thực thể liên kết
+    ghi "Đặt lại" (đúng là "Đặt tại"), thiếu số 1 ở Tài khoản với Khai báo.
+  - Bản dựng: 125 trang, 0 lỗi, không còn tham chiếu treo, số trang các chương như lượt trước. Còn chờ hình dữ liệu quan hệ (`fig:dl-quanhe`).
+
+- 28/12/2026 (lượt 3): thay `fig:dl-quanhe` bằng hình sinh viên vẽ trên dbdiagram.io (trang 2 của `so_do/So do du lieu quan he.pdf`, cắt lề thành
+  `so_do/quan_he.pdf`; đủ 16 bảng, 10 khóa ngoại, 3 liên kết theo giá trị) và rà mâu thuẫn toàn báo cáo. Bản trước: `backup/2026-12-28_truoc-ra-soat/`.
+  - Sửa theo mã: gas mintBatch ở Chương 5 (268.766–320.090, đã đo lô 1.000 và 5.000 tốn như nhau), hàm mintBatch ở phụ lục B, PAUSER_ROLE ở
+    `tab:tacnhan`, hạn mức ngày ở UC02 và `fig:tuantu-mint`, ba tệp thiếu ở `fig:goi-backend`.
+  - Sửa giữa các chương: hệ thống không lưu giá giao dịch, tệp hồ sơ tải công khai theo mã băm, chứng nhận hủy ghi tên người thụ hưởng on-chain,
+    Chương 4 có bốn mục cuối, hàm tốn gas nhất, `fig:uc-giaodich` khớp UC07 và UC08, "biểu đồ trình tự", tên hệ thống của UNDP.
+  - Danh mục ký hiệu, thuật ngữ: ẩn A6.4ER, CDM, ERD, Reversal vì báo cáo không dùng. Kiểm thử không chạy lại trong lượt này.
+
+- 28/12/2026 (lượt 4): Chương 6 thêm hai đoạn hạn chế `[BẢN NHÁP]` về quyền riêng tư của địa chỉ ví và mất khóa riêng, một câu về ví đa chữ ký ở
+  Hướng phát triển. Bỏ dòng `[VIẾT SAU]` tương ứng ở Chương 1. Bản trước: `backup/2026-12-28_truoc-han-che-ch6/`.
+
+- 28/12/2026 (lượt 5): `main.tex` mở lại khung lời cảm ơn và tóm tắt (bỏ dấu %), sinh viên đang tự viết vào hai chỗ trong ngoặc vuông.
+
 ## 6. Việc còn mở
 
 ### Trong báo cáo (`[VIẾT SAU]`)
@@ -420,8 +462,8 @@ trùng macro. Nội dung từng chương:
 - Chương 4: ghi tên bản nâng cấp/EIP làm Sepolia đổi biểu phí gas (đang `[VIẾT SAU]`); có thể chạy Slither.
 - Phụ lục B: kiểm tra kho GitHub để công khai trước khi nộp.
 - Chèn bản scan nhận xét GVHD và phiếu báo cáo tiến độ; phỏng vấn chuyên gia cho phần khảo sát (sinh viên tự làm).
-- Chương 1 (14/12): tìm nguồn cho bước thanh toán ngoài Verra Registry và chính sách token hóa cuối cùng của Verra;
-  Chương 6 thêm hạn chế quyền riêng tư địa chỉ ví và mất khóa riêng của người dùng.
+- Chương 1 (14/12): tìm nguồn cho bước thanh toán ngoài Verra Registry và chính sách token hóa cuối cùng của Verra.
+  (Xong 28/12) Chương 6 thêm hạn chế quyền riêng tư địa chỉ ví và mất khóa riêng của người dùng.
 - Mã (tùy chọn): biểu mẫu chuyển nguyên lô NFT ở /wallet; hàm cứu NFT gửi vào pool bằng transferFrom.
 - (Xong 21/12) Đã bật lại Chương 5, 6; tổng 116 trang nên chưa cần cắt thêm.
 - Sinh viên đọc lại các đoạn và bốn sơ đồ mới của Chương 2 (15/12).

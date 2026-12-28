@@ -90,16 +90,21 @@
 % và ghi rõ họ tên. Nội dung tóm tắt theo mẫu SoICT (0_3_Tom_tat_noi_dung.tex): tối đa khoảng 300 chữ,
 % viết thành đoạn văn: (i) vấn đề và hạn chế của các hướng hiện có; (ii) hướng tiếp cận và lý do;
 % (iii) tổng quan giải pháp, công cụ; (iv) đóng góp, kết quả, hướng phát triển; kiến thức, kỹ năng đạt được.
-% [VIẾT SAU] 15/12/2026: bỏ bản nháp theo yêu cầu, sinh viên tự viết lại. Bản nháp cũ (30/11/2026) ở
-% backup/2026-12-15_truoc-rut-gon/main.tex. Khung để điền:
-% \clearpage
-% \begingroup\setstretch{1.25}
-% \begin{center}\vspace*{6pt}\textbf{LỜI CẢM ƠN}\end{center}
-% <lời cảm ơn>
-% \begin{center}\vspace{6pt}\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}\end{center}
-% <tóm tắt>
-% \khoichuky{Sinh viên thực hiện}
-% \endgroup
+% Sinh viên tự viết: thay hai dòng trong ngoặc vuông bên dưới, để một dòng trống khi muốn xuống đoạn.
+% Bản nháp cũ (30/11/2026) để tham khảo: backup/2026-12-15_truoc-rut-gon/main.tex.
+\clearpage
+\begingroup\setstretch{1.25}
+\begin{center}\vspace*{6pt}\textbf{LỜI CẢM ƠN}\end{center}
+
+[Viết lời cảm ơn ở đây]
+
+\begin{center}\vspace{6pt}\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}\end{center}
+
+Đồ án này nghiên cứu và xây dựng một hệ thống quản lý vòng đời tín chỉ các-bon bằng cách dùng blockchain để đảm bảo tính minh bạch, chống tính toán kép. Mỗi lô tín chỉ là một NFT duy nhất, còn để mua bán từng phần, người dùng nạp lô vào pool ERC-20 và nhận token, mỗi token sẽ tương đương với một tCO\textsubscript{2}e, dữ liệu của dự án sẽ nằm trong cơ sở dữ liệu theo CAD Trust V2.0 để thuận lợi cho việc liên thông dữ liệu với các hệ thống khác.
+Hệ thống đã triển khai trên testnet Sepolia, với 38 ca kiểm thử hợp đồng và 45 ca kiểm thử backend đều đạt yêu cầu. Kết quả của đồ án cho thấy blockchain có thể bổ sung cho hệ thống đăng ký tập trung. Hệ thống hiện tại chỉ dừng ở mức nguyên mẫu và hướng phát triển tiếp theo sẽ là liên thông dữ liệu với các hệ thống đăng ký khác để chống phát hành kép ở phạm vi rộng hơn. Đồ án có thể làm tài liệu tham khảo khi ứng dụng blockchain cho thị trường các-bon ở Việt Nam hiện đang trong giai đoạn thí điểm.
+
+\khoichuky{Sinh viên thực hiện}
+\endgroup
 %
 % % ABSTRACT: không bắt buộc (mẫu SoICT). Nếu viết thì phải đủ nội dung như bản tiếng Việt.
 % % \clearpage
