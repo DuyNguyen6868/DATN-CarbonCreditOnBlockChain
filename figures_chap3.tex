@@ -159,11 +159,14 @@
   \node[lp] (auth) at (1.3,-1.15) {auth};
   \node[lp] (val)  at (3.85,-1.15) {validate};
   \node[lp] (err)  at (6.4,-1.15) {HttpError};
-  \node[khunggoi, fit=(auth)(val)(err)] (gcore) {};
+  \node[lp] (lim) at (1.3,-1.95) {limits};
+  \node[lp] (fil) at (3.85,-1.95) {files};
+  \node[lp] (aud) at (6.4,-1.95) {audit};
+  \node[khunggoi, fit=(auth)(val)(err)(lim)(fil)(aud)] (gcore) {};
   \node[thegoi] at (gcore.north west) {core};
   % Gói db
-  \node[lp] (sch) at (2.9,-3.0) {schema.sql};
-  \node[lp] (db)  at (6.4,-3.0) {Db};
+  \node[lp] (sch) at (2.9,-3.8) {schema.sql};
+  \node[lp] (db)  at (6.4,-3.8) {Db};
   \node[khunggoi, fit=(sch)(db)] (gdb) {};
   \node[thegoi] at (gdb.north west) {db};
   % Gói indexer và hợp đồng bên ngoài
@@ -177,13 +180,13 @@
   \draw[kettap] (app.south) -- (app.south |- groutes.north);
   \draw[phuthuoc] (app.west) -- (-0.75,0 |- app.west) -- node[nhangoi, pos=0.5] {auth\\Middle-\\ware} (-0.75,0 |- auth.west) -- (auth.west);
   \draw[phuthuoc] (3.85,0 |- groutes.south) -- node[nhangoi, right=2pt] {requireRole, validate, HttpError} (3.85,0 |- gcore.north);
-  \draw[phuthuoc] (9.3,0 |- groutes.south) -- node[nhangoi, pos=0.72, left=2pt] {query, one, many, tx} (9.3,-2.85) -- ([yshift=1.5mm]db.east);
+  \draw[phuthuoc] (9.3,0 |- groutes.south) -- node[nhangoi, pos=0.72, left=2pt] {query, one, many, tx} (9.3,-3.65) -- ([yshift=1.5mm]db.east);
   \draw[phuthuoc] (idx.west) -- (10.75,1.1) -- (10.75,-3.15) -- ([yshift=-1.5mm]db.east);
   \draw[phuthuoc] (idx.south) -- node[nhangoi, right=2pt] {queryFilter} (nft.north);
   \draw[phuthuoc] (db) -- node[nhangoi, above=1pt] {migrate} (sch);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Thiết kế chi tiết các gói của backend]{Thiết kế chi tiết các gói của backend \hinhtao[Claude]{25/11/2026}}
+\caption[Thiết kế chi tiết các gói của backend]{Thiết kế chi tiết các gói của backend \hinhtao[Claude]{25/11/2026, Updated: 28/12/2026}}
 \label{fig:goi-backend}
 \end{figure}}
 
@@ -202,8 +205,8 @@
       PDD, báo cáo giám sát,\\ báo cáo thẩm định};
   \node[o, below=5mm of files] (db) {\textbf{CSDL quan hệ}\\
       PostgreSQL, theo mô hình\\ CAD Trust V2.0:\\
-      Project, Stakeholders,\\ Verifications, Issuances, Units;\\
-      tài khoản ứng dụng (bảng riêng);\\
+      Project, Stakeholders,\\ Verifications, Issuances, Units,\\
+      tài khoản ứng dụng (bảng riêng),\\
       lịch sử giao dịch đồng bộ từ sự kiện};
   \node[draw, thick, dashed, rounded corners=4pt, inner sep=6pt, fit=(files)(db),
         label={[font=\footnotesize\bfseries]above:Off-chain (backend)}] (off) {};
@@ -222,7 +225,7 @@
   \draw[->, thick] (on.west |- db.east) -- node[nhan, below] {sự kiện CreditMinted, Transfer, CreditRetired: backend đồng bộ}
       (db.east);
 \end{tikzpicture}
-\caption[Phân tách dữ liệu giữa phần on-chain và off-chain của hệ thống]{Phân tách dữ liệu giữa phần on-chain và off-chain của hệ thống \hinhtao[Claude]{20/10/2026; Updated: 17/11/2026}}
+\caption[Phân tách dữ liệu giữa phần on-chain và off-chain của hệ thống]{Phân tách dữ liệu giữa phần on-chain và off-chain của hệ thống \hinhtao[Claude]{20/10/2026, Updated: 17/11/2026}}
 \label{fig:onoffchain}
 \end{figure}}
 
@@ -247,7 +250,7 @@
 
   \draw[->] (bd) -- (nhap);
   \draw[->] (nhap) -- node[nhan, above] {gửi\\hồ sơ} (cho);
-  \draw[->] (cho) -- node[nhan, above] {VVB duyệt; cơ quan\\quản lý mint NFT} (dacap);
+  \draw[->] (cho) -- node[nhan, above] {VVB duyệt, cơ quan\\quản lý mint NFT} (dacap);
   \draw[->] (cho) -- node[nhan, right] {VVB từ chối} (tuchoi);
   \draw[->] (tuchoi.west) -| node[nhan, pos=0.3, below] {bổ sung hồ sơ} (nhap.south);
   \draw[->] (dacap) -- node[nhan, above] {hủy hết\\(burn NFT)} (dahuy);
@@ -256,11 +259,11 @@
   \draw[->] ([xshift=5mm]pool.north) -- node[nhan, right] {đổi lại\\(redeem)} ([xshift=5mm]dacap.south);
   \draw[->] (pool.east) -| node[nhan, pos=0.3, below] {hủy hết phần còn lại\\ từ pool} (dahuy.south);
   \draw[->] ([xshift=-4mm]dacap.north) .. controls +(-0.3,0.9) and +(0.3,0.9) ..
-      node[nhan, above] {chuyển nhượng; hủy một phần} ([xshift=4mm]dacap.north);
+      node[nhan, above] {chuyển nhượng, hủy một phần} ([xshift=4mm]dacap.north);
   \draw[->] ([xshift=-4mm]pool.south) .. controls +(-0.3,-0.9) and +(0.3,-0.9) ..
-      node[nhan, below] {giao dịch token PCC; hủy một phần} ([xshift=4mm]pool.south);
+      node[nhan, below] {giao dịch token PCC, hủy một phần} ([xshift=4mm]pool.south);
 \end{tikzpicture}
-\caption[Biểu đồ trạng thái của một lô tín chỉ các-bon trong hệ thống]{Biểu đồ trạng thái của một lô tín chỉ các-bon trong hệ thống \hinhtao[Claude]{20/10/2026; Updated: 07/11/2026}}
+\caption[Biểu đồ trạng thái của một lô tín chỉ các-bon trong hệ thống]{Biểu đồ trạng thái của một lô tín chỉ các-bon trong hệ thống \hinhtao[Claude]{20/10/2026, Updated: 07/11/2026}}
 \label{fig:trangthai}
 \end{figure}}
 
@@ -331,15 +334,15 @@
       \textit{sự kiện:} Deposited, Redeemed, RetiredFromPool}};
 
   \node[lop, anchor=north] (batch) at (2.8,-4.7) {\lopUML{$\ll$struct$\gg$ CreditBatch}{%
-      projectId : string; vintage : uint16\\
+      projectId : string, vintage : uint16\\
       serialFrom, quantity, retired : uint256\\
-      documentHash : bytes32; issuer : address\\
+      documentHash : bytes32, issuer : address\\
       issuedAt : uint64}{\textit{(dữ liệu của một lô)}}};
 
   \node[lop, anchor=north] (cert) at (12.4,-2.0) {\lopUML{$\ll$struct$\gg$ RetirementCertificate}{%
       tokenId, serialFrom, serialTo, amount : uint256\\
       retiree : address\\
-      beneficiary, reason : string; retiredAt : uint64}{\textit{(một chứng nhận hủy)}}};
+      beneficiary, reason : string, retiredAt : uint64}{\textit{(một chứng nhận hủy)}}};
 
   \draw[ke] ([xshift=-2.6cm]nft.north) -- (erc721.south);
   \draw[ke] ([xshift=0.2cm]nft.north) -- (ac.south);
@@ -352,7 +355,7 @@
   \draw[-{Diamond[open]}] (cert.west) -- ++(-1.2,0) |- ([yshift=4mm]nft.south east);
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Biểu đồ lớp của các hợp đồng thông minh]{Biểu đồ lớp của các hợp đồng thông minh \hinhtao[Claude]{21/10/2026; Updated: 26/12/2026}}
+\caption[Biểu đồ lớp của các hợp đồng thông minh]{Biểu đồ lớp của các hợp đồng thông minh \hinhtao[Claude]{21/10/2026, Updated: 26/12/2026}}
 \label{fig:lophopdong}
 \end{figure}}
 
@@ -360,7 +363,7 @@
 % Ngày 15/12/2026: \HinhERD (fig:erd) chuyển sang figures_chap2.tex thành \HinhQuanHe (fig:dl-quanhe),
 % sơ đồ dữ liệu quan hệ của Chương 2.
 
-% ---------- Biểu đồ tuần tự ----------
+% ---------- Biểu đồ trình tự ----------
 % \dongdoi{tên nút}{x}{nhãn}{y cuối}: vẽ một đường đời (lifeline)
 \newcommand{\dongdoi}[4]{%
   \node[draw, fill=white, minimum width=1.9cm, minimum height=0.7cm, align=center, font=\scriptsize] (#1) at (#2,0) {#3};
@@ -389,17 +392,17 @@
   \tinnhan[<-]{3.8}{9.4}{-3.8}{GET /issuance-requests (danh sách chờ)}
   \tinnhan[<-]{3.8}{9.4}{-4.5}{POST /documents (báo cáo thẩm định)}
   \tinnhan[<-]{3.8}{9.4}{-5.2}{POST /issuance-requests/:id/approve}
-  \tinnhan{3.8}{6.6}{-6.1}{kiểm tra mã băm chưa dùng;\\ INSERT verifications; APPROVED}
+  \tinnhan{3.8}{6.6}{-6.1}{kiểm tra mã băm chưa dùng,\\ INSERT verifications, APPROVED}
   \tinnhan[<-]{3.8}{12.4}{-6.9}{GET /issuance-requests (đã phê duyệt)}
   \tinnhan{3.8}{12.4}{-7.8}{tham số mint (to, projectId, vintage,\\ serialFrom, quantity, documentHash, uri)}
   \tinnhan{12.4}{15.4}{-8.5}{mintBatch(...) ký bằng ví\\ cơ quan quản lý}
-  \node[draw, fill=white, font=\scriptsize, align=left, anchor=west] at (15.55,-9.2) {kiểm tra ISSUER\_ROLE,\\ sê-ri không chồng lấn,\\ documentHash chưa dùng};
+  \node[draw, fill=white, font=\scriptsize, align=left, anchor=west] at (15.55,-9.2) {kiểm tra ISSUER\_ROLE,\\ sê-ri không chồng lấn,\\ documentHash chưa dùng,\\ hạn mức trong ngày};
   \tinnhan{15.4}{18.4}{-10.3}{sự kiện CreditMinted, Transfer}
-  \draw[->, >=Stealth] (18.4,-10.9) -- node[above, font=\scriptsize, align=center, pos=0.3] {INSERT issuances, units (Held); yêu cầu $\rightarrow$ MINTED} (6.6,-10.9);
+  \draw[->, >=Stealth] (18.4,-10.9) -- node[above, font=\scriptsize, align=center, pos=0.3] {INSERT issuances, units (Held), yêu cầu $\rightarrow$ MINTED} (6.6,-10.9);
   \tinnhan[<-]{0}{3.8}{-11.5}{trạng thái MINTED, lô \#tokenId}
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Biểu đồ tuần tự quy trình yêu cầu cấp, thẩm định và phát hành tín chỉ]{Biểu đồ tuần tự quy trình yêu cầu cấp, thẩm định và phát hành tín chỉ \hinhtao[Claude]{21/10/2026; Updated: 07/11/2026}}
+\caption[Biểu đồ trình tự quy trình yêu cầu cấp, thẩm định và phát hành tín chỉ]{Biểu đồ trình tự quy trình yêu cầu cấp, thẩm định và phát hành tín chỉ \hinhtao[Claude]{21/10/2026, Updated: 28/12/2026}}
 \label{fig:tuantu-mint}
 \end{figure}}
 
@@ -415,17 +418,17 @@
   \dongdoi{ix}{14.2}{Bộ đồng bộ\\+ CSDL}{-9.4}
   \tinnhan{0}{10.6}{-1.2}{safeTransferFrom(chủ dự án, pool, tokenId)}
   \tinnhan[<-]{7.0}{10.6}{-1.9}{onERC721Received(from, tokenId)}
-  \node[draw, fill=white, font=\scriptsize, align=left, anchor=east] at (6.85,-2.6) {\_mint(from, remainingOf(tokenId));\\ NFT bị khóa trong pool};
+  \node[draw, fill=white, font=\scriptsize, align=left, anchor=east] at (6.85,-2.6) {\_mint(from, remainingOf(tokenId)),\\ NFT bị khóa trong pool};
   \tinnhan{0}{7.0}{-3.6}{transfer(doanh nghiệp, 300): bán từng phần}
   \tinnhan{3.4}{7.0}{-4.5}{retire(tokenId, 300, ...)}
   \node[draw, fill=white, font=\scriptsize, align=left, anchor=east] at (6.85,-5.1) {\_burn(doanh nghiệp, 300)};
   \tinnhan{7.0}{10.6}{-5.8}{retireFor(doanh nghiệp, tokenId, 300, ...)}
-  \node[draw, fill=white, font=\scriptsize, align=left, anchor=west] at (10.75,-6.6) {retired += 300; lưu chứng nhận\\ (sê-ri, người hủy, thụ hưởng);\\ hủy hết thì \_burn(tokenId)};
+  \node[draw, fill=white, font=\scriptsize, align=left, anchor=west] at (10.75,-6.6) {retired += 300, lưu chứng nhận\\ (sê-ri, người hủy, thụ hưởng),\\ hủy hết thì \_burn(tokenId)};
   \tinnhan{10.6}{14.2}{-7.9}{sự kiện CreditRetired, Transfer}
   \tinnhan[<-]{3.4}{14.2}{-8.6}{GET /api/retirements/:id: chứng nhận hủy công khai}
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Biểu đồ tuần tự giao dịch qua pool và hủy tín chỉ]{Biểu đồ tuần tự giao dịch qua pool và hủy tín chỉ \hinhtao[Claude]{21/10/2026}}
+\caption[Biểu đồ trình tự giao dịch qua pool và hủy tín chỉ]{Biểu đồ trình tự giao dịch qua pool và hủy tín chỉ \hinhtao[Claude]{21/10/2026}}
 \label{fig:tuantu-retire}
 \end{figure}}
 
@@ -442,7 +445,7 @@
 \textbf{HTTP} & \textbf{Đường dẫn} & \textbf{Quyền} & \textbf{Chức năng}\\ \hline
 \endhead
 POST & /api/auth/nonce & Công khai & Lấy thông điệp đăng nhập cần ký\\ \hline
-POST & /api/auth/login & Công khai & Xác minh chữ ký ví, mở phiên; tạo tài khoản lần đầu\\ \hline
+POST & /api/auth/login & Công khai & Xác minh chữ ký ví, mở phiên, tạo tài khoản lần đầu\\ \hline
 POST & /api/auth/logout & Đã đăng nhập & Đăng xuất, hủy mọi phiên của ví\\ \hline
 GET & /api/auth/me & Đã đăng nhập & Thông tin tài khoản\\ \hline
 GET & /api/users & ADMIN & Danh sách tài khoản\\ \hline
@@ -450,7 +453,7 @@ PATCH & /api/users/:address/role & ADMIN & Đổi vai trò\\ \hline
 GET & /api/projects & Công khai & Danh sách dự án kèm tổng đã cấp, đã hủy\\ \hline
 GET & /api/projects/:id & Công khai & Chi tiết dự án, vị trí, các bên, thẩm định, đợt cấp\\ \hline
 POST & /api/projects & PROJECT\_\allowbreak OWNER & Đăng ký dự án\\ \hline
-PATCH & /api/projects/:id & Chủ dự án, ADMIN & Sửa thông tin; ADMIN đổi trạng thái\\ \hline
+PATCH & /api/projects/:id & Chủ dự án, ADMIN & Sửa thông tin, ADMIN đổi trạng thái\\ \hline
 POST & /api/projects/:id/validations & Chủ dự án & Gắn hồ sơ PDD đã thẩm định với dự án\\ \hline
 POST & /api/documents & Chủ dự án, VVB, ADMIN & Tải hồ sơ, trả mã băm keccak256\\ \hline
 GET & /api/documents/:hash & Công khai & Thông tin, tải hồ sơ để đối chiếu mã băm\\ \hline
@@ -464,13 +467,13 @@ GET & /api/units/lookup & Công khai & Tra cứu một số sê-ri\\ \hline
 GET & /api/retirements[/:id] & Công khai & Danh sách, chi tiết chứng nhận hủy\\ \hline
 GET & /api/metadata/requests/:id & Công khai & Metadata ERC-721 của lô\\ \hline
 GET & /api/stats & Công khai & Số liệu tổng hợp\\ \hline
-GET & /api/dashboard/me, /api/dashboard/:address & Đã đăng nhập; công khai & So sánh tín chỉ đã hủy với phát thải vượt hạn ngạch\\ \hline
+GET & /api/dashboard/me, /api/dashboard/:address & Đã đăng nhập, công khai & So sánh tín chỉ đã hủy với phát thải vượt hạn ngạch\\ \hline
 PUT & /api/dashboard/emissions & Đã đăng nhập & Khai báo phát thải, hạn ngạch theo năm\\ \hline
 GET & /api/cadtrust/projects/:id & Công khai & Xuất dữ liệu dự án theo cấu trúc CAD Trust\\ \hline
 \end{longtable}
 \endgroup}
 
-% ---------- Biểu đồ tuần tự đăng nhập bằng chữ ký ví (thêm 25/11/2026) ----------
+% ---------- Biểu đồ trình tự đăng nhập bằng chữ ký ví (thêm 25/11/2026) ----------
 % Nguồn: frontend/components/WalletProvider.js (login), lib/chain.js (getSigner), backend/src/routes/auth.js, auth.js.
 \newcommand{\HinhTuanTuLogin}{%
 \begin{figure}[htbp]
@@ -501,7 +504,7 @@ GET & /api/cadtrust/projects/:id & Công khai & Xuất dữ liệu dự án theo
   \node[draw, fill=white, font=\scriptsize, anchor=west] at (3.75,-12.8) {hiện menu theo vai trò};
 \end{tikzpicture}
 \end{adjustbox}
-\caption[Biểu đồ tuần tự đăng nhập bằng chữ ký ví]{Biểu đồ tuần tự đăng nhập bằng chữ ký ví \hinhtao[Claude]{25/11/2026; Updated: 26/12/2026}}
+\caption[Biểu đồ trình tự đăng nhập bằng chữ ký ví]{Biểu đồ trình tự đăng nhập bằng chữ ký ví \hinhtao[Claude]{25/11/2026, Updated: 26/12/2026}}
 \label{fig:tuantu-login}
 \end{figure}}
 
@@ -560,7 +563,7 @@ GET & /api/cadtrust/projects/:id & Công khai & Xuất dữ liệu dự án theo
   \draw[mkkhung] (0.4,-2.85) rectangle (13.6,-5.25);
   \node[mkchu] at (0.6,-3.1) {\textbf{Yêu cầu \#12}\quad VN-REDD-0001 (Rừng ngập mặn Cà Mau)\quad vintage 2025\quad \textbf{1.000 tCO$_2$e}};
   \node[mknhan] at (12.3,-3.1) {APPROVED};
-  \node[mkchu] at (0.6,-3.45) {VVB: Công ty Thẩm định X, phê duyệt ngày 20/11/2026; báo cáo thẩm định: \underline{tải về}};
+  \node[mkchu] at (0.6,-3.45) {VVB: Công ty Thẩm định X, phê duyệt ngày 20/11/2026, báo cáo thẩm định: \underline{tải về}};
   \draw[gray!60] (0.6,-3.7) rectangle (13.4,-4.5);
   \draw[gray!60] (0.6,-4.1) -- (13.4,-4.1);
   \foreach \x/\a/\b in {0.7/Ví nhận/0x7c3d\ldots e1f0, 2.6/Mã dự án/VN-REDD-0001, 4.4/Vintage/2025,

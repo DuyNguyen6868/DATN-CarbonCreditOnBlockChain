@@ -55,9 +55,9 @@ Khi đồ án giải quyết vấn đề này, bên mua có thể tự chứng m
 \subsection*{Các hệ thống hiện có và hạn chế}
 \label{subsec:hethonghienco}
 
-Các giải pháp hiện nay cho bài toán quản lý tín chỉ chia thành ba nhóm. Nhóm thứ nhất là các hệ thống đăng ký tập trung như Verra Registry của chương trình VCS~\cite{verra2024vcs}, National Carbon Credit Registry mã nguồn mở của Chương trình phát triển Liên hợp quốc (UNDP)~\cite{undp2024nationalregistry} và Hệ thống đăng ký quốc gia của Việt Nam~\cite{vietnam2026thongtu11}. Các hệ thống này có thẩm quyền pháp lý để cấp và hủy tín chỉ, nhưng toàn bộ dữ liệu do một đơn vị vận hành nắm giữ. Nhóm thứ hai là các nền tảng liên thông dữ liệu như Climate Action Data Trust (CAD Trust), dùng blockchain\index{Blockchain} Chia để ghi mã băm\index{Ma bam@Mã băm (hash)} (hash) của dữ liệu mà các hệ thống đăng ký thành viên công bố~\cite{cadtrust2025datamodel}; nhờ đó các bên phát hiện mọi thay đổi trong dữ liệu, nhưng CAD Trust không ghi quyền sở hữu và không xử lý giao dịch. Nhóm thứ ba là các giao thức token\index{Token} hóa như Toucan Protocol, đưa tín chỉ đã cấp lên blockchain công khai dưới dạng token để giao dịch và hủy on-chain\index{On-chain}~\cite{toucan2025docs}. Song song với các hệ thống đang vận hành, nhiều nghiên cứu đề xuất dùng blockchain cho thị trường các-bon, vì sổ cái (ledger) của blockchain chỉ cho phép ghi thêm, do nhiều bên cùng lưu giữ và cho phép viết các ràng buộc nghiệp vụ thành smart contract\index{Smart contract}~\cite{kim2020blockchain,sipthorpe2022blockchain}.
+Các giải pháp hiện nay cho bài toán quản lý tín chỉ chia thành ba nhóm. Nhóm thứ nhất là các hệ thống đăng ký tập trung như Verra Registry của chương trình VCS~\cite{verra2024vcs}, National Carbon Credit Registry mã nguồn mở của Chương trình phát triển Liên hợp quốc (UNDP)~\cite{undp2024nationalregistry} và Hệ thống đăng ký quốc gia của Việt Nam~\cite{vietnam2026thongtu11}. Các hệ thống này có thẩm quyền pháp lý để cấp và hủy tín chỉ, nhưng toàn bộ dữ liệu do một đơn vị vận hành nắm giữ. Nhóm thứ hai là các nền tảng liên thông dữ liệu như Climate Action Data Trust (CAD Trust), dùng blockchain\index{Blockchain} Chia để ghi mã băm\index{Ma bam@Mã băm (hash)} (hash) của dữ liệu mà các hệ thống đăng ký thành viên công bố~\cite{cadtrust2025datamodel}, nhờ đó các bên phát hiện mọi thay đổi trong dữ liệu, nhưng CAD Trust không ghi quyền sở hữu và không xử lý giao dịch. Nhóm thứ ba là các giao thức token\index{Token} hóa như Toucan Protocol, đưa tín chỉ đã cấp lên blockchain công khai dưới dạng token để giao dịch và hủy on-chain\index{On-chain}~\cite{toucan2025docs}. Song song với các hệ thống đang vận hành, nhiều nghiên cứu đề xuất dùng blockchain cho thị trường các-bon, vì sổ cái (ledger) của blockchain chỉ cho phép ghi thêm, do nhiều bên cùng lưu giữ và cho phép viết các ràng buộc nghiệp vụ thành smart contract\index{Smart contract}~\cite{kim2020blockchain,sipthorpe2022blockchain}.
 
-Mỗi nhóm giải quyết một phần của bài toán, nhưng chưa nhóm nào vừa giữ thẩm quyền của cơ quan cấp tín chỉ, vừa cho bên thứ ba tự kiểm tra lịch sử của tín chỉ. Năm 2022, Verra cấm tạo token từ tín chỉ đã hủy trên hệ thống của mình~\cite{verra2022crypto}; quyết định này cho thấy một giải pháp blockchain chỉ có giá trị khi giữ liên kết với hệ thống đăng ký gốc và tôn trọng thẩm quyền của cơ quan cấp tín chỉ. Nhìn chung, hạn chế của các hệ thống hiện có quy về bốn vấn đề: (i) tính toán kép, khi một lượng giảm phát thải có thể nhận tín chỉ nhiều lần và chủ sở hữu có thể bán hoặc sử dụng một tín chỉ nhiều lần~\cite{schneider2019double}; (ii) khó kiểm tra nguồn gốc và lịch sử sở hữu, vì bên ngoài chỉ tra cứu những gì đơn vị vận hành công bố; (iii) dữ liệu phân mảnh, vì mỗi hệ thống đăng ký dùng định dạng và hệ mã định danh riêng, trong khi mô hình dữ liệu chung CAD Trust V2.0 mới ra đời năm 2025~\cite{cadtrust2025datamodel}; (iv) việc hủy tín chỉ khó kiểm tra công khai, vì bằng chứng hủy chủ yếu là văn bản xác nhận mà đơn vị vận hành gửi cho chủ tài khoản. Mục~\ref{sec:khaosatsobo} phân tích chi tiết các hệ thống này và cụ thể hóa bốn vấn đề trên thành năm vấn đề VĐ-1 đến VĐ-5.
+Mỗi nhóm giải quyết một phần của bài toán, nhưng chưa nhóm nào vừa giữ thẩm quyền của cơ quan cấp tín chỉ, vừa cho bên thứ ba tự kiểm tra lịch sử của tín chỉ. Năm 2022, Verra cấm tạo token từ tín chỉ đã hủy trên hệ thống của mình~\cite{verra2022crypto}, và quyết định này cho thấy một giải pháp blockchain chỉ có giá trị khi giữ liên kết với hệ thống đăng ký gốc và tôn trọng thẩm quyền của cơ quan cấp tín chỉ. Nhìn chung, hạn chế của các hệ thống hiện có quy về bốn vấn đề: thứ nhất là tính toán kép, khi một lượng giảm phát thải có thể nhận tín chỉ nhiều lần và chủ sở hữu có thể bán hoặc sử dụng một tín chỉ nhiều lần~\cite{schneider2019double}, thứ hai là khó kiểm tra nguồn gốc và lịch sử sở hữu, vì bên ngoài chỉ tra cứu những gì đơn vị vận hành công bố, thứ ba là dữ liệu phân mảnh, vì mỗi hệ thống đăng ký dùng định dạng và hệ mã định danh riêng, trong khi mô hình dữ liệu chung CAD Trust V2.0 mới ra đời năm 2025~\cite{cadtrust2025datamodel} và cuối cùng là việc hủy tín chỉ khó kiểm tra công khai, vì bằng chứng hủy chủ yếu là văn bản xác nhận mà đơn vị vận hành gửi cho chủ tài khoản. Mục~\ref{sec:khaosatsobo} phân tích chi tiết các hệ thống này và cụ thể hóa bốn vấn đề trên thành năm vấn đề VĐ-1 đến VĐ-5.
 
 \subsection*{Mục tiêu của đồ án}
 \label{subsec:baitoan}
@@ -65,14 +65,14 @@ Mỗi nhóm giải quyết một phần của bài toán, nhưng chưa nhóm nà
 
 Từ các vấn đề trên, bài toán mà đồ án đặt ra là xây dựng một hệ thống quản lý tín chỉ các-bon, trong đó smart contract trên Ethereum\index{Ethereum} thực hiện ba thao tác phát hành, chuyển nhượng và hủy tín chỉ, sao cho mỗi dãy số sê-ri chỉ phát hành một lần, tín chỉ đã hủy không thể chuyển nhượng hay hủy lại, và bất kỳ ai cũng có thể kiểm tra lịch sử của một tín chỉ. Dữ liệu dự án và hồ sơ nằm off-chain\index{Off-chain}, tổ chức theo mô hình dữ liệu CAD Trust V2.0. Mục tiêu tổng quát của đồ án là một nguyên mẫu (prototype) quản lý vòng đời tín chỉ các-bon từ phát hành, giao dịch đến hủy, ngăn tính toán kép trong phạm vi hệ thống.
 
-Để đạt mục tiêu đó, phần smart contract của hệ thống cần ba chức năng. Ở khâu phát hành, mỗi lô tín chỉ là một NFT\index{NFT (non-fungible token)} theo chuẩn ERC-721 lưu mã dự án, năm vintage, dãy số sê-ri, số lượng và mã băm hồ sơ; cơ quan quản lý chỉ phát hành (mint) lô sau khi bên thẩm định độc lập (VVB) phê duyệt kết quả thẩm định, và smart contract từ chối dãy sê-ri trùng hoặc hồ sơ đã dùng. Ở khâu giao dịch, một pool theo chuẩn ERC-20 nhận NFT và trả lại token có thể thay thế (1 token = 1 tCO$_2$e) để người dùng mua bán từng phần của lô, rồi đổi token lấy lại NFT khi cần. Ở khâu hủy, hàm hủy tín chỉ đốt (burn) token, ghi người thụ hưởng và dãy sê-ri mà người đó hủy, kể cả khi người dùng hủy từ pool với số lượng nhỏ hơn cả lô; sau đó không ai chuyển nhượng hay hủy lại được phần tín chỉ này.
+Để đạt mục tiêu đó, phần smart contract của hệ thống cần ba chức năng. Ở khâu phát hành, mỗi lô tín chỉ là một NFT\index{NFT (non-fungible token)} theo chuẩn ERC-721 lưu mã dự án, năm vintage, dãy số sê-ri, số lượng và mã băm hồ sơ. Cơ quan quản lý chỉ phát hành (mint) lô sau khi bên thẩm định độc lập (VVB) phê duyệt kết quả thẩm định, và smart contract từ chối dãy sê-ri trùng hoặc hồ sơ đã dùng. Ở khâu giao dịch, một pool theo chuẩn ERC-20 nhận NFT và trả lại token có thể thay thế (1 token = 1 tCO$_2$e) để người dùng mua bán từng phần của lô, rồi đổi token lấy lại NFT khi cần. Ở khâu hủy, hàm hủy tín chỉ đốt (burn) token, ghi người thụ hưởng và dãy sê-ri mà người đó hủy, kể cả khi người dùng hủy từ pool với số lượng nhỏ hơn cả lô, và sau đó không ai chuyển nhượng hay hủy lại được phần tín chỉ này.
 
 Ngoài smart contract, đồ án còn ba nhóm mục tiêu cụ thể khác, trong đó phần off-chain gồm cơ sở dữ liệu quan hệ theo mô hình CAD Trust V2.0, API RESTful cho dự án, hồ sơ, yêu cầu cấp tín chỉ và tra cứu, cơ chế xác thực bằng chữ ký ví, cùng một tiến trình đồng bộ sự kiện từ blockchain về cơ sở dữ liệu. Phần giao diện là ứng dụng web Next.js kết nối ví MetaMask\index{MetaMask} cho từng vai trò, có trang tra cứu công khai theo số sê-ri và dashboard so sánh lượng tín chỉ đã hủy với lượng phát thải mà doanh nghiệp khai báo. Cuối cùng, đồ án kiểm thử đơn vị smart contract với độ phủ mã từ 80\% trở lên, kiểm thử các kịch bản tính toán kép, đo chi phí gas và triển khai hệ thống trên testnet Sepolia.
 
 \subsection*{Đối tượng và phạm vi}
 \label{subsec:phamvi}
 
-Đối tượng nghiên cứu của đồ án gồm quy trình cấp, giao dịch và hủy tín chỉ các-bon, các hệ thống đăng ký và nền tảng liên thông dữ liệu tín chỉ, cùng với smart contract và các chuẩn token ERC-721, ERC-20 trên Ethereum. Phạm vi của đồ án có bốn giới hạn, trong đó giới hạn thứ nhất là hệ thống chỉ ở mức nguyên mẫu và chạy trên testnet Sepolia, nên token không có giá trị thật, còn dữ liệu dự án và số liệu giám sát đều là dữ liệu mô phỏng. Thứ hai, đồ án không xây dựng lớp thu thập dữ liệu MRV tự động (cảm biến IoT, ảnh viễn thám), không kết nối với Hệ thống đăng ký quốc gia hay Verra Registry và không thay thế vai trò thẩm định của VVB. Thứ ba, cơ chế chống tính toán kép chỉ có hiệu lực bên trong hệ thống; muốn ngăn phát hành kép giữa các hệ thống khác nhau thì cần liên thông dữ liệu ở mức rộng hơn, như cách CAD Trust đang làm. Thứ tư, đồ án không cài đặt các nghiệp vụ riêng của thị trường tuân thủ như phân bổ, vay mượn và chuyển giao hạn ngạch.
+Đối tượng nghiên cứu của đồ án gồm quy trình cấp, giao dịch và hủy tín chỉ các-bon, các hệ thống đăng ký và nền tảng liên thông dữ liệu tín chỉ, cùng với smart contract và các chuẩn token ERC-721, ERC-20 trên Ethereum. Phạm vi của đồ án có bốn giới hạn, trong đó giới hạn thứ nhất là hệ thống chỉ ở mức nguyên mẫu và chạy trên testnet Sepolia, nên token không có giá trị thật, còn dữ liệu dự án và số liệu giám sát đều là dữ liệu mô phỏng. Thứ hai, đồ án không xây dựng lớp thu thập dữ liệu MRV tự động (cảm biến IoT, ảnh viễn thám), không kết nối với Hệ thống đăng ký quốc gia hay Verra Registry và không thay thế vai trò thẩm định của VVB. Thứ ba, cơ chế chống tính toán kép chỉ có hiệu lực bên trong hệ thống, nên muốn ngăn phát hành kép giữa các hệ thống khác nhau thì cần liên thông dữ liệu ở mức rộng hơn, như cách CAD Trust đang làm. Thứ tư, đồ án không cài đặt các nghiệp vụ riêng của thị trường tuân thủ như phân bổ, vay mượn và chuyển giao hạn ngạch.
 
 % ------------------------------------------------------------
 \section{Định hướng giải pháp}
@@ -80,11 +80,11 @@ Ngoài smart contract, đồ án còn ba nhóm mục tiêu cụ thể khác, tro
 \label{subsec:phuongphap}
 \label{subsec:ynghia}
 
-Để giải quyết các vấn đề ở Mục~\ref{sec:muctieu}, đồ án chọn kiến trúc lai giữa on-chain và off-chain. Ba thao tác cần kiểm tra công khai là phát hành, chuyển nhượng và hủy tín chỉ chạy bằng smart contract viết bằng Solidity trên Ethereum, dùng thư viện OpenZeppelin; các dữ liệu còn lại như hồ sơ dự án, thông tin tài khoản và giá giao dịch nằm trong cơ sở dữ liệu quan hệ. Đồ án dùng Ethereum vì phiếu giao nhiệm vụ yêu cầu nền tảng này, đồng thời Ethereum có sẵn các chuẩn token ERC-721 và ERC-20, có ví MetaMask và testnet công khai để bên thứ ba tự kiểm tra giao dịch (Chương~\ref{chap:congnghe}). Mô hình một NFT cho mỗi lô tín chỉ kết hợp với token có thể thay thế trong pool kế thừa cách tổ chức của Toucan Protocol~\cite{toucan2025docs}, còn cơ sở dữ liệu off-chain theo CAD Trust V2.0 vì đây là mô hình dữ liệu chung mà CAD Trust xây dựng để liên thông dữ liệu giữa các hệ thống đăng ký~\cite{cadtrust2025datamodel}.
+Để giải quyết các vấn đề ở Mục~\ref{sec:muctieu}, đồ án chọn kiến trúc lai giữa on-chain và off-chain. Ba thao tác cần kiểm tra công khai là phát hành, chuyển nhượng và hủy tín chỉ chạy bằng smart contract viết bằng Solidity trên Ethereum, dùng thư viện OpenZeppelin, còn các dữ liệu khác như thông tin dự án, yêu cầu cấp và thông tin tài khoản nằm trong cơ sở dữ liệu quan hệ. Đồ án dùng Ethereum vì phiếu giao nhiệm vụ yêu cầu nền tảng này, đồng thời Ethereum có sẵn các chuẩn token ERC-721 và ERC-20, có ví MetaMask và testnet công khai để bên thứ ba tự kiểm tra giao dịch (Chương~\ref{chap:congnghe}). Mô hình một NFT cho mỗi lô tín chỉ kết hợp với token có thể thay thế trong pool kế thừa cách tổ chức của Toucan Protocol~\cite{toucan2025docs}, còn cơ sở dữ liệu off-chain theo CAD Trust V2.0 vì đây là mô hình dữ liệu chung mà CAD Trust xây dựng để liên thông dữ liệu giữa các hệ thống đăng ký~\cite{cadtrust2025datamodel}.
 
-Thiết kế giữ lại một số nguyên tắc của hệ thống trong nước: định danh theo lô với dãy số sê-ri, tách người tạo và người duyệt, VVB chỉ phê duyệt kết quả thẩm định còn cơ quan quản lý mới phát hành tín chỉ~\cite{mae2025qd2935,vietnam2026nghidinh396}, và cho phép tạm dừng hệ thống khi có sự cố. Quá trình thực hiện đồ án gồm bốn bước: (i) khảo sát tài liệu và quan sát các hệ thống đang vận hành; (ii) phân tích, thiết kế hệ thống bằng UML (Chương~\ref{chap:phantich} và Chương~\ref{chap:thietke}); (iii) cài đặt bằng Solidity, OpenZeppelin, Hardhat, Node.js, Express, PostgreSQL, Next.js và ethers.js; (iv) kiểm thử, đo chi phí gas, triển khai trên Sepolia và đối chiếu kết quả với mục tiêu.
+Thiết kế giữ lại một số nguyên tắc của hệ thống trong nước: định danh theo lô với dãy số sê-ri, tách người tạo và người duyệt, VVB chỉ phê duyệt kết quả thẩm định còn cơ quan quản lý mới phát hành tín chỉ~\cite{mae2025qd2935,vietnam2026nghidinh396}, và cho phép tạm dừng hệ thống khi có sự cố. Quá trình thực hiện đồ án gồm bốn bước: Một, khảo sát tài liệu và quan sát các hệ thống đang vận hành. Hai, phân tích, thiết kế hệ thống bằng UML (Chương~\ref{chap:phantich} và Chương~\ref{chap:thietke}). Ba, cài đặt bằng Solidity, OpenZeppelin, Hardhat, Node.js, Express, PostgreSQL, Next.js và ethers.js. Bốn, kiểm thử, đo chi phí gas, triển khai trên Sepolia và đối chiếu kết quả với mục tiêu.
 
-Về khoa học, đóng góp chính của đồ án là mô hình kết hợp NFT ERC-721 đại diện cho lô tín chỉ với pool ERC-20 cho giao dịch từng phần, trong đó việc hủy từ pool vẫn ghi được dãy số sê-ri cụ thể (Chương~\ref{chap:giaiphap}); đồ án cũng phân tích cách hệ thống chặn từng dạng tính toán kép theo phân loại của Schneider và cộng sự~\cite{schneider2019double}, đồng thời chỉ ra giới hạn của cơ chế này khi nó chỉ có hiệu lực trong một hệ thống. Về thực tiễn, đồ án cung cấp một nguyên mẫu mã nguồn mở cho thấy blockchain có thể bổ sung cho hệ thống đăng ký tập trung bằng cách biến các ràng buộc nghiệp vụ (số sê-ri duy nhất, không hủy hai lần) thành ràng buộc kỹ thuật để bên thứ ba tự kiểm tra. Kết quả này có thể làm tài liệu tham khảo khi ứng dụng blockchain cho thị trường các-bon tại Việt Nam, vốn đang trong giai đoạn thí điểm.
+Về khoa học, đóng góp chính của đồ án là mô hình kết hợp NFT ERC-721 đại diện cho lô tín chỉ với pool ERC-20 cho giao dịch từng phần, trong đó việc hủy từ pool vẫn ghi được dãy số sê-ri cụ thể (Chương~\ref{chap:giaiphap}). Đồ án cũng phân tích cách hệ thống chặn từng dạng tính toán kép theo phân loại của Schneider và cộng sự~\cite{schneider2019double}, đồng thời chỉ ra giới hạn của cơ chế này khi nó chỉ có hiệu lực trong một hệ thống. Về thực tiễn, đồ án cung cấp một nguyên mẫu mã nguồn mở cho thấy blockchain có thể bổ sung cho hệ thống đăng ký tập trung bằng cách biến các ràng buộc nghiệp vụ (số sê-ri duy nhất, không hủy hai lần) thành ràng buộc kỹ thuật để bên thứ ba tự kiểm tra. Kết quả này có thể làm tài liệu tham khảo khi ứng dụng blockchain cho thị trường các-bon tại Việt Nam, vốn đang trong giai đoạn thí điểm.
 
 Về tính khả thi, các công cụ cần dùng đều là mã nguồn mở, có tài liệu đầy đủ và testnet miễn phí, nên rủi ro chính nằm ở lỗi smart contract khó sửa sau khi triển khai và ở tiến độ thực hiện. Thư viện đã qua kiểm toán và kiểm thử đơn vị giúp giảm rủi ro thứ nhất, còn các mốc kiểm tra trong lộ trình 9 tuần giúp kiểm soát rủi ro thứ hai.
 % [RÚT GỌN 15/12/2026] Bỏ bảng tab:ks-khathi (đánh giá khả thi 5 khía cạnh); bản cũ ở
@@ -99,13 +99,13 @@ Về tính khả thi, các công cụ cần dùng đều là mã nguồn mở, c
 \label{sec:khaosat-hientrang}
 % Thời gian khảo sát: tháng 9–11/2026 (nguồn truy cập ngày 28/9, 20/10 và 04/11/2026).
 
-Đồ án thực hiện khảo sát từ tháng 9 đến tháng 11/2026 dựa trên ba nguồn thông tin: (i) các quy định về vai trò và quy trình của từng bên tham gia, thay cho việc khảo sát trực tiếp người dùng; (ii) các hệ thống đang vận hành trong nước; (iii) các hệ thống và nghiên cứu tương tự trên thế giới. Các mục dưới đây lần lượt trình bày phương pháp khảo sát, khung nghiệp vụ, hiện trạng trong nước, các hệ thống tương tự, kết quả quan sát thực tế, luồng end-to-end của các hệ thống, phần đánh giá, lý do cần một hệ thống mới và những tính năng mà hệ thống mới cần phát triển.
+Đồ án thực hiện khảo sát từ tháng 9 đến tháng 11/2026 dựa trên ba nguồn thông tin: thứ nhất là các quy định về vai trò và quy trình của từng bên tham gia, thay cho việc khảo sát trực tiếp người dùng, thứ hai là các hệ thống đang vận hành trong nước và cuối cùng là các hệ thống và nghiên cứu tương tự trên thế giới. Các mục dưới đây lần lượt trình bày phương pháp khảo sát, khung nghiệp vụ, hiện trạng trong nước, các hệ thống tương tự, kết quả quan sát thực tế, luồng end-to-end của các hệ thống, phần đánh giá, lý do cần một hệ thống mới và những tính năng mà hệ thống mới cần phát triển.
 
 \FloatBarrier
 \subsection*{Mục tiêu, phạm vi và phương pháp khảo sát}
 \label{subsec:ks-gioithieu}
 
-Khảo sát có mục tiêu xác định các bên liên quan, quy trình, dữ liệu và công cụ của các hệ thống đang vận hành, đánh giá ưu, nhược điểm của chúng và rút ra nhu cầu cho hệ thống mới. Phạm vi khảo sát tập trung vào giai đoạn sau khi chủ dự án nhận tín chỉ, tức là đăng ký, định danh, chuyển quyền sở hữu, giao dịch và hủy; khâu MRV tại thực địa chỉ đóng vai trò dữ liệu đầu vào. Bảng~\ref{tab:ks-hethong} liệt kê sáu hệ thống thuộc phạm vi khảo sát, gồm hai hệ thống trong nước và bốn hệ thống quốc tế.
+Khảo sát có mục tiêu xác định các bên liên quan, quy trình, dữ liệu và công cụ của các hệ thống đang vận hành, đánh giá ưu, nhược điểm của chúng và rút ra nhu cầu cho hệ thống mới. Phạm vi khảo sát tập trung vào giai đoạn sau khi chủ dự án nhận tín chỉ, tức là đăng ký, định danh, chuyển quyền sở hữu, giao dịch và hủy, còn khâu MRV tại thực địa chỉ đóng vai trò dữ liệu đầu vào. Bảng~\ref{tab:ks-hethong} liệt kê sáu hệ thống thuộc phạm vi khảo sát, gồm hai hệ thống trong nước và bốn hệ thống quốc tế.
 
 \begin{table}[!htbp]
     \centering
@@ -122,7 +122,7 @@ Khảo sát có mục tiêu xác định các bên liên quan, quy trình, dữ 
         \hline
         Verra Registry~\cite{verra2024vcs} & Verra & Đăng ký dự án, cấp VCU có số sê-ri, hủy, tra cứu & Tập trung, web \\
         \hline
-        UNDP National Carbon Registry~\cite{undp2024nationalregistry} & Từng quốc gia & Đăng ký quốc gia mã nguồn mở, báo cáo AEF & Sổ cái, PostgreSQL trên AWS \\
+        UNDP National Carbon Credit Registry~\cite{undp2024nationalregistry} & Từng quốc gia & Đăng ký quốc gia mã nguồn mở, báo cáo AEF & Sổ cái, PostgreSQL trên AWS \\
         \hline
         CAD Trust~\cite{cadtrust2025datamodel} & CAD Trust & Metadata liên thông các hệ thống đăng ký & Blockchain Chia, MySQL \\
         \hline
@@ -144,19 +144,19 @@ Do chưa có điều kiện tiếp cận người dùng thực tế, tác giả 
 \label{sec:boicanh}
 \label{sec:sodangky}
 
-Các quy định và tiêu chuẩn chi phối nghiệp vụ tín chỉ quyết định hệ thống phải lưu những dữ liệu gì, nên phần khảo sát bắt đầu từ khung nghiệp vụ này. Ở cấp quốc tế, Điều~6.2 Thỏa thuận Paris cho phép các quốc gia chuyển giao Kết quả giảm nhẹ được chuyển giao quốc tế (ITMO) kèm điều chỉnh tương ứng (corresponding adjustment) để hai bên không cùng tính một kết quả vào Đóng góp do quốc gia tự quyết định (NDC), còn Điều~6.4 lập ra Cơ chế tín chỉ của Thỏa thuận Paris (PACM) với khoản trích bắt buộc ngay khi cấp tín chỉ~\cite{unfccc2022cma3,unfccc2026pacm}. Để thị trường công nhận, một tín chỉ phải đi qua vòng đời từ thiết kế dự án đến phát hành theo các tiêu chuẩn đo đạc, báo cáo, thẩm định (MRV) độc lập (\autoref{fig:mrv}). Trong bộ tiêu chuẩn ISO~14064, phần~2 định lượng lượng giảm phát thải ở cấp dự án và yêu cầu dự án chứng minh đường phát thải cơ sở (baseline) và tính bổ sung (additionality)~\cite{iso14064-2}, còn phần~3 quy định yêu cầu cho việc thẩm định, xác minh của bên thẩm định độc lập (VVB)~\cite{iso14064-3}; hệ thống quản lý tín chỉ vì vậy phải gắn các hồ sơ này với tín chỉ.
+Các quy định và tiêu chuẩn chi phối nghiệp vụ tín chỉ quyết định hệ thống phải lưu những dữ liệu gì, nên phần khảo sát bắt đầu từ khung nghiệp vụ này. Ở cấp quốc tế, Điều~6.2 Thỏa thuận Paris cho phép các quốc gia chuyển giao Kết quả giảm nhẹ được chuyển giao quốc tế (ITMO) kèm điều chỉnh tương ứng (corresponding adjustment) để hai bên không cùng tính một kết quả vào Đóng góp do quốc gia tự quyết định (NDC), còn Điều~6.4 lập ra Cơ chế tín chỉ của Thỏa thuận Paris (PACM) với khoản trích bắt buộc ngay khi cấp tín chỉ~\cite{unfccc2022cma3,unfccc2026pacm}. Để thị trường công nhận, một tín chỉ phải đi qua vòng đời từ thiết kế dự án đến phát hành theo các tiêu chuẩn đo đạc, báo cáo, thẩm định (MRV) độc lập (\autoref{fig:mrv}). Trong bộ tiêu chuẩn ISO~14064, phần~2 định lượng lượng giảm phát thải ở cấp dự án và yêu cầu dự án chứng minh đường phát thải cơ sở (baseline) và tính bổ sung (additionality)~\cite{iso14064-2}, còn phần~3 quy định yêu cầu cho việc thẩm định, xác minh của bên thẩm định độc lập (VVB)~\cite{iso14064-3}, vì vậy hệ thống quản lý tín chỉ phải gắn các hồ sơ này với tín chỉ.
 % [RÚT GỌN 15/12/2026] Bỏ hình fig:dieu6 (\HinhDieuSau) và bảng tab:dieu6 so sánh Điều 6.2/6.4.
 
 \HinhMRV
 
-Trên thị trường tự nguyện, chương trình Tiêu chuẩn các-bon được xác minh (VCS) của Verra là chương trình tín chỉ phổ biến nhất, với hơn 2.579 dự án tại hơn 132 quốc gia~\cite{verra2024vcs}; mỗi dự án áp dụng phương pháp luận (methodology) riêng của lĩnh vực, và với dự án lâm nghiệp, Verra giữ lại một tỷ lệ tín chỉ trong tài khoản dự phòng chung (pooled buffer account) trước khi ghi Đơn vị các-bon được xác minh (VCU) cho chủ dự án~\cite{verra2024vcs,verra2024projecthub}.
+Trên thị trường tự nguyện, chương trình Tiêu chuẩn các-bon được xác minh (VCS) của Verra là chương trình tín chỉ phổ biến nhất, với hơn 2.579 dự án tại hơn 132 quốc gia~\cite{verra2024vcs}. Mỗi dự án áp dụng phương pháp luận (methodology) riêng của lĩnh vực, và với dự án lâm nghiệp, Verra giữ lại một tỷ lệ tín chỉ trong tài khoản dự phòng chung (pooled buffer account) trước khi ghi Đơn vị các-bon được xác minh (VCU) cho chủ dự án~\cite{verra2024vcs,verra2024projecthub}.
 
 \FloatBarrier
 \subsection*{Hiện trạng hệ thống trong nước}
 \label{subsec:ks-tongquan}
 \label{subsec:ks-hientrang}
 
-Văn bản nền tảng của thị trường các-bon trong nước là Nghị định 06/2022/NĐ-CP về giảm nhẹ phát thải khí nhà kính, quy định kiểm kê khí nhà kính, phân bổ hạn ngạch và cơ chế trao đổi, bù trừ tín chỉ; Chính phủ đã sửa đổi nghị định này bằng các Nghị định 119/2025/NĐ-CP, 83/2026/NĐ-CP, 112/2026/NĐ-CP và 396/2026/NĐ-CP~\cite{vietnam2022nghidinh06}. Trong đó, Nghị định 119/2025/NĐ-CP chỉ cho phép một cơ sở dùng tín chỉ để bù trừ không quá 30\% hạn ngạch mà cơ sở đó nhận phân bổ~\cite{vietnam2025nghidinh119}, nên hệ thống vận hành ở Việt Nam phải phân biệt tín chỉ tự nguyện (như VCU) với hạn ngạch và tín chỉ trong nước. Hạ tầng của thị trường gồm Hệ thống đăng ký quốc gia theo Thông tư 11/2026/TT-BNNMT~\cite{vietnam2026thongtu11} và sàn giao dịch theo Nghị định 29/2026/NĐ-CP~\cite{vietnam2026nghidinh29}, và từ ngày 12/12/2026 thẩm quyền cấp tín chỉ trong nước thuộc Chủ tịch Ủy ban nhân dân cấp tỉnh~\cite{vietnam2026nghidinh396}. Ngoài ra, năm 2020 Việt Nam ký Thỏa thuận chi trả giảm phát thải (ERPA) với Ngân hàng Thế giới, nhận chi trả tới 51,5 triệu USD cho 10,3 triệu tấn CO$_2$ giảm phát thải từ rừng tại sáu tỉnh Bắc Trung Bộ đến năm 2025~\cite{worldbank2020erpa}.
+Văn bản nền tảng của thị trường các-bon trong nước là Nghị định 06/2022/NĐ-CP về giảm nhẹ phát thải khí nhà kính, quy định kiểm kê khí nhà kính, phân bổ hạn ngạch và cơ chế trao đổi, bù trừ tín chỉ, và Chính phủ đã sửa đổi nghị định này bằng các Nghị định 119/2025/NĐ-CP, 83/2026/NĐ-CP, 112/2026/NĐ-CP và 396/2026/NĐ-CP~\cite{vietnam2022nghidinh06}. Trong đó, Nghị định 119/2025/NĐ-CP chỉ cho phép một cơ sở dùng tín chỉ để bù trừ không quá 30\% hạn ngạch mà cơ sở đó nhận phân bổ~\cite{vietnam2025nghidinh119}, nên hệ thống vận hành ở Việt Nam phải phân biệt tín chỉ tự nguyện (như VCU) với hạn ngạch và tín chỉ trong nước. Hạ tầng của thị trường gồm Hệ thống đăng ký quốc gia theo Thông tư 11/2026/TT-BNNMT~\cite{vietnam2026thongtu11} và sàn giao dịch theo Nghị định 29/2026/NĐ-CP~\cite{vietnam2026nghidinh29}, và từ ngày 12/12/2026 thẩm quyền cấp tín chỉ trong nước thuộc Chủ tịch Ủy ban nhân dân cấp tỉnh~\cite{vietnam2026nghidinh396}. Ngoài ra, năm 2020 Việt Nam ký Thỏa thuận chi trả giảm phát thải (ERPA) với Ngân hàng Thế giới, nhận chi trả tới 51,5 triệu USD cho 10,3 triệu tấn CO$_2$ giảm phát thải từ rừng tại sáu tỉnh Bắc Trung Bộ đến năm 2025~\cite{worldbank2020erpa}.
 
 Nhiều đơn vị cùng vận hành thị trường tín chỉ các-bon trong nước (\autoref{fig:mohinhtochuc}), trong đó Bộ Nông nghiệp và Môi trường là cơ quan duy nhất cấp mã trong nước và số sê-ri cho hạn ngạch, tín chỉ, còn Cục Biến đổi khí hậu vận hành Hệ thống đăng ký quốc gia, nơi lưu dữ liệu gốc về chủ sở hữu, số lượng, mã, số sê-ri, trạng thái và lịch sử giao dịch~\cite{vietnam2026thongtu11}. Sở Giao dịch Chứng khoán Hà Nội (HNX) tổ chức giao dịch, Tổng công ty Lưu ký và Bù trừ Chứng khoán Việt Nam (VSDC) phụ trách lưu ký, chuyển quyền sở hữu và thanh toán~\cite{vietnam2026nghidinh29}. Mỗi tổ chức chỉ có một tài khoản đăng ký, gắn với mã số thuế của tổ chức~\cite{vietnam2026thongtu11}. Bảng~\ref{tab:ks-tacnhan} tổng hợp vai trò của các bên tham gia và hệ thống mà mỗi bên sử dụng.
 
@@ -172,7 +172,7 @@ Nhiều đơn vị cùng vận hành thị trường tín chỉ các-bon trong n
         \hline
         \HD{Đối tượng} & \HD{Vai trò} & \HD{Hệ thống sử dụng} \\
         \hline
-        Chủ dự án & Lập hồ sơ, giám sát, nhận và sở hữu tín chỉ & Hệ thống đăng ký quốc gia; Verra Registry \\
+        Chủ dự án & Lập hồ sơ, giám sát, nhận và sở hữu tín chỉ & Hệ thống đăng ký quốc gia, Verra Registry \\
         \hline
         Đơn vị thẩm định độc lập (VVB) & Thẩm định hồ sơ và kết quả giảm phát thải theo ISO 14064-3 & Nộp báo cáo cho chương trình hoặc cơ quan cấp \\
         \hline
@@ -182,12 +182,12 @@ Nhiều đơn vị cùng vận hành thị trường tín chỉ các-bon trong n
         \hline
         HNX, VSDC, ngân hàng & Tổ chức giao dịch, lưu ký, thanh toán, báo cáo & Hệ thống giao dịch, lưu ký và thanh toán \\
         \hline
-        Người dùng công khai & Tra cứu dự án, tín chỉ đã cấp và đã hủy & Thông tin công bố; trang tra cứu Verra Registry \\
+        Người dùng công khai & Tra cứu dự án, tín chỉ đã cấp và đã hủy & Thông tin công bố, trang tra cứu Verra Registry \\
         \hline
     \end{tabularx}
 \end{table}
 
-Theo Thông tư 11/2026/TT-BNNMT, vòng đời một tín chỉ trên hệ thống trong nước gồm ba nhóm quy trình là đăng ký, ký gửi và giao dịch, bù trừ và hủy; mỗi lần hủy ghi cả số lượng lẫn số sê-ri, và Bộ không cấp lại mã trong nước đã hủy~\cite{vietnam2026thongtu11,vietnam2026nghidinh29}. Mã trong nước của tín chỉ gồm 9 ký tự, ghép từ mã cơ chế, mã dự án và năm xác nhận, còn số sê-ri nối mã trong nước với 10 chữ số thứ tự, nên mỗi tấn CO$_2$e có một số sê-ri riêng; mỗi tài khoản chia thành 8 tiểu khoản (Đăng ký chung, Chờ ký gửi, Số dư giao dịch, Bù trừ, Nộp trả, Chuyển giao, Vay mượn, Phong tỏa) ứng với các trạng thái của một đơn vị~\cite{vietnam2026thongtu11}. Bộ công bố trong vòng 72 giờ việc cấp, hủy mã trong nước và số sê-ri, còn thông tin giao dịch của các tổ chức thuộc diện bảo mật; hệ thống xác thực người dùng qua Cổng dịch vụ công quốc gia và áp dụng cơ chế một người tạo, một người khác duyệt cho mỗi giao dịch~\cite{vietnam2026thongtu11}.
+Theo Thông tư 11/2026/TT-BNNMT, vòng đời một tín chỉ trên hệ thống trong nước gồm ba nhóm quy trình là đăng ký, ký gửi và giao dịch, bù trừ và hủy. Mỗi lần hủy ghi cả số lượng lẫn số sê-ri, và Bộ không cấp lại mã trong nước đã hủy~\cite{vietnam2026thongtu11,vietnam2026nghidinh29}. Mã trong nước của tín chỉ gồm 9 ký tự, ghép từ mã cơ chế, mã dự án và năm xác nhận, còn số sê-ri nối mã trong nước với 10 chữ số thứ tự, nên mỗi tấn CO$_2$e có một số sê-ri riêng, còn mỗi tài khoản chia thành 8 tiểu khoản (Đăng ký chung, Chờ ký gửi, Số dư giao dịch, Bù trừ, Nộp trả, Chuyển giao, Vay mượn, Phong tỏa) ứng với các trạng thái của một đơn vị~\cite{vietnam2026thongtu11}. Bộ công bố trong vòng 72 giờ việc cấp, hủy mã trong nước và số sê-ri, còn thông tin giao dịch của các tổ chức thuộc diện bảo mật. Hệ thống xác thực người dùng qua Cổng dịch vụ công quốc gia và áp dụng cơ chế một người tạo, một người khác duyệt cho mỗi giao dịch~\cite{vietnam2026thongtu11}.
 
 \FloatBarrier
 \subsection*{Các hệ thống và nghiên cứu tương tự}
@@ -198,7 +198,7 @@ Verra Registry là hệ thống đăng ký tập trung của chương trình VCS
 
 National Carbon Credit Registry của UNDP là một hệ thống đăng ký quốc gia mã nguồn mở, xây dựng để các nước triển khai Điều~6~\cite{undp2024nationalregistry}. Hệ thống ghi dữ liệu gốc trong sổ cái dự án và sổ cái khối tín chỉ, còn PostgreSQL\index{PostgreSQL} chỉ là cơ sở dữ liệu thứ cấp phục vụ truy vấn, và toàn bộ chạy trên AWS theo kiến trúc serverless\index{Serverless}. Khi chủ sở hữu chuyển nhượng hoặc hủy một phần của khối tín chỉ (credit block), hệ thống tách dãy số sê-ri thành hai khối để vẫn truy vết từng tín chỉ~\cite{undp2024nationalregistry}.
 
-CAD Trust không cấp tín chỉ mà đóng vai trò một lớp metadata dùng chung, liên kết và chuẩn hóa dữ liệu từ nhiều hệ thống đăng ký như Verra và Gold Standard~\cite{cadtrust2025datamodel}. Mỗi hệ thống đăng ký thành viên chạy một nút của blockchain Chia và tự quản lý dữ liệu của mình; dữ liệu nằm trong cơ sở dữ liệu MySQL, còn mã băm của mỗi lần cập nhật nằm trên blockchain để các bên tự đối chiếu và phát hiện mọi thay đổi~\cite{cadtrust2025datamodel}. Ngày 23/10/2025, CAD Trust công bố mô hình dữ liệu phiên bản 2.0, bổ sung các bảng Stakeholders, Methodologies, Validations, Verifications và các bảng AEF cho Điều~6.2 (Bảng~\ref{tab:cadtrust}), và đồ án dùng chính mô hình này làm khung cho cơ sở dữ liệu off-chain.
+CAD Trust không cấp tín chỉ mà đóng vai trò một lớp metadata dùng chung, liên kết và chuẩn hóa dữ liệu từ nhiều hệ thống đăng ký như Verra và Gold Standard~\cite{cadtrust2025datamodel}. Mỗi hệ thống đăng ký thành viên chạy một nút của blockchain Chia và tự quản lý dữ liệu của mình, trong đó dữ liệu nằm trong cơ sở dữ liệu MySQL, còn mã băm của mỗi lần cập nhật nằm trên blockchain để các bên tự đối chiếu và phát hiện mọi thay đổi~\cite{cadtrust2025datamodel}. Ngày 23/10/2025, CAD Trust công bố mô hình dữ liệu phiên bản 2.0, bổ sung các bảng Stakeholders, Methodologies, Validations, Verifications và các bảng AEF cho Điều~6.2 (Bảng~\ref{tab:cadtrust}), và đồ án dùng chính mô hình này làm khung cho cơ sở dữ liệu off-chain.
 
 \begin{table}[!htbp]
     \centering
@@ -209,7 +209,7 @@ CAD Trust không cấp tín chỉ mà đóng vai trò một lớp metadata dùng
         \hline
         \HD{Thực thể (bảng)} & \HD{Thuộc tính khóa và mô tả} \\
         \hline
-        Project & Mã dự án trên hệ thống đăng ký gốc, chương trình, lĩnh vực, trạng thái; liên kết với Location và Rating \\
+        Project & Mã dự án trên hệ thống đăng ký gốc, chương trình, lĩnh vực, trạng thái, có liên kết với Location và Rating \\
         \hline
         Stakeholders & Bảng mới của V2.0: các tổ chức tham gia dự án và vai trò \\
         \hline
@@ -217,7 +217,7 @@ CAD Trust không cấp tín chỉ mà đóng vai trò một lớp metadata dùng
         \hline
         Issuances & Mỗi bản ghi là một đợt cấp tín chỉ của dự án \\
         \hline
-        Units & Khối tín chỉ với dãy số sê-ri, năm vintage, trạng thái (Issued, Held, Retired); tín chỉ đã hủy có thêm ngày hủy và người thụ hưởng \\
+        Units & Khối tín chỉ với dãy số sê-ri, năm vintage, trạng thái (Issued, Held, Retired), riêng tín chỉ đã hủy có thêm ngày hủy và người thụ hưởng \\
         \hline
         \multicolumn{2}{|l|}{\footnotesize Nguồn: CAD Trust Data Model Version 2.0~\cite{cadtrust2025datamodel}} \\
         \hline
@@ -249,16 +249,16 @@ Về phía nghiên cứu, Vaccargiu và cộng sự đề xuất kiến trúc b�
         \hline
         \HD{Hệ thống} & \HD{Kết quả ghi nhận} \\
         \hline
-        Thủ tục đăng ký tài khoản (mã 1.014129) & Hồ sơ nộp trực tiếp, trực tuyến hoặc qua bưu chính; thời hạn 05 ngày làm việc; hồ sơ qua chuyên viên, lãnh đạo phòng, lãnh đạo Cục và lãnh đạo Bộ duyệt~\cite{mae2026tthc1014129,mae2025qd2935} \\
+        Thủ tục đăng ký tài khoản (mã 1.014129) & Hồ sơ nộp trực tiếp, trực tuyến hoặc qua bưu chính. Thời hạn 05 ngày làm việc. Hồ sơ qua chuyên viên, lãnh đạo phòng, lãnh đạo Cục và lãnh đạo Bộ duyệt~\cite{mae2026tthc1014129,mae2025qd2935} \\
         \hline
-        Thủ tục cấp tín chỉ trong nước (mã 1.014133) & Trang thủ tục vẫn hiển thị quy trình cũ: bộ quản lý lĩnh vực quyết định, tổng 06 ngày làm việc và 30 ngày, có nhánh bổ sung hồ sơ~\cite{mae2026tthc1014133}; từ ngày 12/12/2026, Chủ tịch Ủy ban nhân dân cấp tỉnh quyết định trong tối đa 26 ngày làm việc~\cite{vietnam2026nghidinh396} \\
+        Thủ tục cấp tín chỉ trong nước (mã 1.014133) & Trang thủ tục vẫn hiển thị quy trình cũ: bộ quản lý lĩnh vực quyết định, tổng 06 ngày làm việc và 30 ngày, có nhánh bổ sung hồ sơ~\cite{mae2026tthc1014133}. Từ ngày 12/12/2026, Chủ tịch Ủy ban nhân dân cấp tỉnh quyết định trong tối đa 26 ngày làm việc~\cite{vietnam2026nghidinh396} \\
         \hline
-        Sàn giao dịch các-bon (HNX) & VN2025 là mã duy nhất (511.473.846 tấn CO$_2$e hạn ngạch, giao dịch từ 29/6/2026 đến 24/12/2027); khối lượng giao dịch theo tháng rất nhỏ, chưa có giao dịch tín chỉ nào; trang thống kê giao dịch chưa công bố số liệu tổng hợp~\cite{hnx2026sanphamcacbon,hnx2026ketquagd} \\
+        Sàn giao dịch các-bon (HNX) & VN2025 là mã duy nhất (511.473.846 tấn CO$_2$e hạn ngạch, giao dịch từ 29/6/2026 đến 24/12/2027). Khối lượng giao dịch theo tháng rất nhỏ, chưa có giao dịch tín chỉ nào. Trang thống kê giao dịch chưa công bố số liệu tổng hợp~\cite{hnx2026sanphamcacbon,hnx2026ketquagd} \\
         \hline
-        Verra Registry & Ai cũng tra cứu được, nhưng phát hành, chuyển nhượng, hủy cần tài khoản; báo cáo Retirements công khai từng lô với ngày hủy, dự án, vintage, số sê-ri; người thụ hưởng và lý do hủy có thể ẩn~\cite{verraregistry,verra2020registryv2} \\
+        Verra Registry & Ai cũng tra cứu được, nhưng phát hành, chuyển nhượng, hủy cần tài khoản. Báo cáo Retirements công khai từng lô với ngày hủy, dự án, vintage, số sê-ri. Người thụ hưởng và lý do hủy có thể ẩn~\cite{verraregistry,verra2020registryv2} \\
         % [VIẾT SAU - SỐ LIỆU] Lọc Retirement Date = 04/11/2026, ghi tổng số lô được hủy trong ngày.
         \hline
-        CAD Trust & Dashboard công khai chỉ có số liệu tổng hợp theo khu vực, quốc gia; không tìm thấy trang chi tiết dự án khi không đăng nhập~\cite{cadtrust2026dashboard} \\
+        CAD Trust & Dashboard công khai chỉ có số liệu tổng hợp theo khu vực, quốc gia. Không tìm thấy trang chi tiết dự án khi không đăng nhập~\cite{cadtrust2026dashboard} \\
         % [VIẾT SAU - ẢNH CHỤP] Chọn Southeast Asia -> Viet Nam trên dashboard, ghi số dự án và nội dung ô Registry.
         \hline
         Toucan Protocol & Trang dự án Wakefield Biochar Facility 2 giữ mã dự án PUR-244045 của tiêu chuẩn gốc Puro và cho biết tín chỉ đã nằm trong pool CHAR~\cite{toucan2026wakefield} \\
@@ -296,7 +296,7 @@ Về phía nghiên cứu, Vaccargiu và cộng sự đề xuất kiến trúc b�
     \label{fig:ks-verra}
 \end{figure}
 
-Kết quả quan sát cho thấy hai đặc điểm của hệ thống trong nước, trong đó đặc điểm thứ nhất là nghiệp vụ đi qua nhiều cấp phê duyệt và nhiều hệ thống, và từ ngày 12/12/2026 thẩm quyền cấp tín chỉ chuyển xuống cấp tỉnh~\cite{vietnam2026nghidinh396}, nên nhiều địa phương cùng cấp tín chỉ nhưng vẫn phải ghi nhận thống nhất, và hệ thống mới cần cho phép nhiều tài khoản cùng có quyền phát hành (NC-09). Thứ hai, thị trường chưa có thanh khoản: đến ngày 04/11/2026, hàng hóa duy nhất trên sàn là hạn ngạch. Với các hệ thống quốc tế, Verra công khai báo cáo hủy tới từng lô và số sê-ri nhưng cho phép ẩn người thụ hưởng, nghĩa là yêu cầu minh bạch luôn đi kèm giới hạn về quyền riêng tư; còn CAD Trust và Toucan đều dựa vào hệ thống đăng ký gốc (dự án Wakefield Biochar Facility 2 trên Toucan vẫn giữ mã dự án của Puro). Điều này dẫn tới yêu cầu mỗi bản ghi tín chỉ trên blockchain phải giữ liên kết tới mã dự án và số sê-ri do hệ thống đăng ký gốc cấp.
+Kết quả quan sát cho thấy hai đặc điểm của hệ thống trong nước, trong đó đặc điểm thứ nhất là nghiệp vụ đi qua nhiều cấp phê duyệt và nhiều hệ thống, và từ ngày 12/12/2026 thẩm quyền cấp tín chỉ chuyển xuống cấp tỉnh~\cite{vietnam2026nghidinh396}, nên nhiều địa phương cùng cấp tín chỉ nhưng vẫn phải ghi nhận thống nhất, và hệ thống mới cần cho phép nhiều tài khoản cùng có quyền phát hành (NC-09). Thứ hai, thị trường chưa có thanh khoản: đến ngày 04/11/2026, hàng hóa duy nhất trên sàn là hạn ngạch. Với các hệ thống quốc tế, Verra công khai báo cáo hủy tới từng lô và số sê-ri nhưng cho phép ẩn người thụ hưởng, nghĩa là yêu cầu minh bạch luôn đi kèm giới hạn về quyền riêng tư, còn CAD Trust và Toucan đều dựa vào hệ thống đăng ký gốc (dự án Wakefield Biochar Facility 2 trên Toucan vẫn giữ mã dự án của Puro). Điều này dẫn tới yêu cầu mỗi bản ghi tín chỉ trên blockchain phải giữ liên kết tới mã dự án và số sê-ri do hệ thống đăng ký gốc cấp.
 
 \FloatBarrier
 \subsection*{Luồng end-to-end của các hệ thống hiện tại}
@@ -308,19 +308,19 @@ Mục này theo dõi một tấn CO$_2$e từ lúc chủ dự án nhận tín ch
 
 \HinhLuongEndToEnd
 
-Luồng của hệ thống trong nước gồm sáu bước và đi qua ba cơ sở dữ liệu, bắt đầu khi Chủ tịch Ủy ban nhân dân cấp tỉnh quyết định cấp tín chỉ (bước 1)~\cite{vietnam2026nghidinh396}, sau đó Bộ Nông nghiệp và Môi trường ghi tín chỉ vào Hệ thống đăng ký quốc gia, cấp mã và số sê-ri (bước 2); khi bán, tín chỉ chuyển sang tiểu khoản Chờ ký gửi (bước 3), HNX khớp lệnh còn VSDC chuyển quyền sở hữu và thanh toán (bước 4), cuối ngày VSDC gửi kết quả để Bộ đối soát (bước 5), và Bộ xử lý yêu cầu hủy trong 02 ngày làm việc rồi công bố trong vòng 72 giờ (bước 6)~\cite{vietnam2026thongtu11,vietnam2026nghidinh29}. Trong cả sáu bước này, bên ngoài chỉ thấy phần công bố ở bước 6 và số liệu tổng hợp hằng tháng.
+Luồng của hệ thống trong nước gồm sáu bước và đi qua ba cơ sở dữ liệu, bắt đầu khi Chủ tịch Ủy ban nhân dân cấp tỉnh quyết định cấp tín chỉ (bước 1)~\cite{vietnam2026nghidinh396}, sau đó Bộ Nông nghiệp và Môi trường ghi tín chỉ vào Hệ thống đăng ký quốc gia, cấp mã và số sê-ri (bước 2). Khi bán, tín chỉ chuyển sang tiểu khoản Chờ ký gửi (bước 3), HNX khớp lệnh còn VSDC chuyển quyền sở hữu và thanh toán (bước 4), cuối ngày VSDC gửi kết quả để Bộ đối soát (bước 5), và Bộ xử lý yêu cầu hủy trong 02 ngày làm việc rồi công bố trong vòng 72 giờ (bước 6)~\cite{vietnam2026thongtu11,vietnam2026nghidinh29}. Trong cả sáu bước này, bên ngoài chỉ thấy phần công bố ở bước 6 và số liệu tổng hợp hằng tháng.
 
 Luồng của Verra Registry gồm đăng ký dự án và validation (bước 1), verification sau mỗi kỳ giám sát (bước 2), cấp VCU kèm dãy số sê-ri (bước 3)~\cite{verra2024vcs,verra2024projecthub}, chuyển VCU giữa hai tài khoản (bước 4) trong khi giá và thanh toán do hai bên tự thỏa thuận ngoài Registry (bước 5), và hủy VCU với báo cáo Retirements công khai (bước 6)~\cite{verraregistry}. Như vậy Verra cho bên ngoài kiểm tra hai đầu của luồng, còn việc ai đã nắm giữ VCU và chuyển cho ai thì chỉ Verra và các chủ tài khoản liên quan biết.
 % [VIẾT SAU - NGUỒN] Bước 5 của Verra (thanh toán ngoài Registry) chưa có trích dẫn: đối chiếu với Verra Registry
 % Terms of Use hoặc trang hướng dẫn mở tài khoản, rồi thêm \cite vào câu "Bước 4 và bước 5 tách rời nhau".
 
-Luồng của Toucan Protocol bắt đầu từ một tín chỉ mà hệ thống đăng ký khác đã cấp (bước 1). Theo cơ chế cầu nối áp dụng với Verra trước tháng 5/2022, chủ sở hữu hủy VCU trên Verra Registry (bước 2) rồi tạo một Batch NFT mang thông tin của lô vừa hủy (bước 3)~\cite{toucan2025docs,badgley2022zombies}; tiếp đó Toucan chia lô thành token TCO2 (bước 4) để người giữ nạp vào pool mua bán (bước 5) hoặc hủy bằng hàm \texttt{retire()} (bước 6)~\cite{toucan2025docs}. Từ bước 3 trở đi mọi thao tác đều công khai on-chain, nhưng ở bước 2 cùng một tấn CO$_2$e vừa ``đã hủy'' trên Verra vừa là token đang lưu hành. UNDP National Carbon Registry có luồng tương tự hệ thống trong nước nhưng ghi mọi bước vào cùng một sổ cái~\cite{undp2024nationalregistry}, còn CAD Trust đứng ngoài luồng giao dịch và chỉ ghi mã băm của dữ liệu~\cite{cadtrust2025datamodel}.
+Luồng của Toucan Protocol bắt đầu từ một tín chỉ mà hệ thống đăng ký khác đã cấp (bước 1). Theo cơ chế cầu nối áp dụng với Verra trước tháng 5/2022, chủ sở hữu hủy VCU trên Verra Registry (bước 2) rồi tạo một Batch NFT mang thông tin của lô vừa hủy (bước 3)~\cite{toucan2025docs,badgley2022zombies}. Tiếp đó Toucan chia lô thành token TCO2 (bước 4) để người giữ nạp vào pool mua bán (bước 5) hoặc hủy bằng hàm \texttt{retire()} (bước 6)~\cite{toucan2025docs}. Từ bước 3 trở đi mọi thao tác đều công khai on-chain, nhưng ở bước 2 cùng một tấn CO$_2$e vừa ``đã hủy'' trên Verra vừa là token đang lưu hành. UNDP National Carbon Credit Registry có luồng tương tự hệ thống trong nước nhưng ghi mọi bước vào cùng một sổ cái~\cite{undp2024nationalregistry}, còn CAD Trust đứng ngoài luồng giao dịch và chỉ ghi mã băm của dữ liệu~\cite{cadtrust2025datamodel}.
 
 \FloatBarrier
 \subsection*{Đánh giá hiện trạng}
 \label{subsec:ks-danhgia}
 
-Đặt các luồng ở \autoref{fig:ks-luong} cạnh nhau cho thấy mỗi hệ thống mạnh ở một đoạn khác nhau của vòng đời tín chỉ. Hệ thống trong nước mạnh ở đầu luồng và ở tính pháp lý, với dữ liệu gốc thống nhất, số sê-ri tới từng tấn CO$_2$e, mô hình tám tiểu khoản và định danh qua Cổng dịch vụ công quốc gia; Verra mạnh ở hai đầu luồng, còn Toucan mạnh ở đoạn giữa và đoạn cuối vì giao dịch và hủy diễn ra công khai on-chain; UNDP đóng góp mã nguồn mở và cách tách khối sê-ri, còn CAD Trust đóng góp mô hình dữ liệu chung. Hạn chế nằm ở bước đối soát cuối ngày của hệ thống trong nước, đoạn chuyển nhượng và thanh toán không công khai của Verra, và bước cầu nối của Toucan. Bảng~\ref{tab:ks-uunhuoc} tóm tắt ưu, nhược điểm của từng hệ thống.
+Đặt các luồng ở \autoref{fig:ks-luong} cạnh nhau cho thấy mỗi hệ thống mạnh ở một đoạn khác nhau của vòng đời tín chỉ. Hệ thống trong nước mạnh ở đầu luồng và ở tính pháp lý, với dữ liệu gốc thống nhất, số sê-ri tới từng tấn CO$_2$e, mô hình tám tiểu khoản và định danh qua Cổng dịch vụ công quốc gia. Verra mạnh ở hai đầu luồng, còn Toucan mạnh ở đoạn giữa và đoạn cuối vì giao dịch và hủy diễn ra công khai on-chain. UNDP đóng góp mã nguồn mở và cách tách khối sê-ri, còn CAD Trust đóng góp mô hình dữ liệu chung. Hạn chế nằm ở bước đối soát cuối ngày của hệ thống trong nước, đoạn chuyển nhượng và thanh toán không công khai của Verra, và bước cầu nối của Toucan. Bảng~\ref{tab:ks-uunhuoc} tóm tắt ưu, nhược điểm của từng hệ thống.
 
 \begin{table}[!htbp]
     \centering
@@ -331,15 +331,15 @@ Luồng của Toucan Protocol bắt đầu từ một tín chỉ mà hệ thốn
         \hline
         \HD{Hệ thống} & \HD{Ưu điểm} & \HD{Nhược điểm} \\
         \hline
-        Hệ thống trong nước & Pháp lý rõ ràng; dữ liệu gốc thống nhất; số sê-ri tới từng đơn vị; xác thực định danh điện tử & Đang thí điểm; ba hệ thống phải đối soát cuối ngày; công khai chủ yếu ở dạng tổng hợp; bên ngoài không tự kiểm tra được lịch sử tín chỉ \\
+        Hệ thống trong nước & Pháp lý rõ ràng, dữ liệu gốc thống nhất, số sê-ri tới từng đơn vị, xác thực định danh điện tử & Đang thí điểm, ba hệ thống phải đối soát cuối ngày, công khai chủ yếu ở dạng tổng hợp, bên ngoài không tự kiểm tra được lịch sử tín chỉ \\
         \hline
-        Verra Registry & Quy mô lớn; số sê-ri duy nhất; tra cứu công khai & Tập trung; chưa có API công khai; không liên thông với hệ thống khác \\
+        Verra Registry & Quy mô lớn, số sê-ri duy nhất, tra cứu công khai & Tập trung, chưa có API công khai, không liên thông với hệ thống khác \\
         \hline
-        UNDP National Carbon Registry & Mã nguồn mở; hỗ trợ Điều~6 và AEF; tách dãy sê-ri & Mỗi quốc gia tự vận hành hạ tầng; sổ cái do một bên quản lý \\
+        UNDP National Carbon Credit Registry & Mã nguồn mở, hỗ trợ Điều~6 và AEF, tách dãy sê-ri & Mỗi quốc gia tự vận hành hạ tầng, sổ cái do một bên quản lý \\
         \hline
-        CAD Trust & Liên thông nhiều hệ thống; mô hình dữ liệu chung; mã băm trên blockchain & Không ghi quyền sở hữu, không giao dịch; mã băm chỉ chứng minh không ai sửa dữ liệu, không chứng minh dữ liệu đúng \\
+        CAD Trust & Liên thông nhiều hệ thống, mô hình dữ liệu chung, mã băm trên blockchain & Không ghi quyền sở hữu, không giao dịch. Mã băm chỉ chứng minh không ai sửa dữ liệu, không chứng minh dữ liệu đúng \\
         \hline
-        Toucan Protocol & Hủy tín chỉ và chứng nhận hủy công khai on-chain & Phụ thuộc hệ thống đăng ký gốc; Verra đã cấm token hóa tín chỉ đã hủy~\cite{verra2022crypto}; pool làm mất thông tin riêng của dự án \\
+        Toucan Protocol & Hủy tín chỉ và chứng nhận hủy công khai on-chain & Phụ thuộc hệ thống đăng ký gốc, Verra đã cấm token hóa tín chỉ đã hủy~\cite{verra2022crypto}, pool làm mất thông tin riêng của dự án \\
         \hline
     \end{tabularx}
 \end{table}
@@ -372,32 +372,30 @@ Khi Việt Nam đã có Hệ thống đăng ký quốc gia và thế giới đã
         \hline
         \HD{Thao tác} & \HD{Hệ thống trong nước} & \HD{Verra Registry} & \HD{Toucan Protocol} & \HD{Hệ thống mới} \\
         \hline
-        Phát hành & UBND tỉnh quyết định, Bộ ghi sổ; công bố trong 72 giờ & Verra cấp VCU; tra cứu đợt cấp trên web & Không phát hành; nhận tín chỉ qua cầu nối & Cơ quan quản lý gọi smart contract; từ chối sê-ri trùng, hồ sơ đã dùng; sự kiện công khai \\
+        Phát hành & UBND tỉnh quyết định, Bộ ghi sổ. Công bố trong 72 giờ & Verra cấp VCU. Tra cứu đợt cấp trên web & Không phát hành. Nhận tín chỉ qua cầu nối & Cơ quan quản lý gọi smart contract. Từ chối sê-ri trùng, hồ sơ đã dùng. Sự kiện công khai \\
         \hline
-        Chuyển nhượng & HNX khớp lệnh, VSDC chuyển quyền; thông tin giao dịch bảo mật & Chuyển giữa các tài khoản; thanh toán ngoài Registry & On-chain, công khai & On-chain, công khai, theo lô (NFT) hoặc từng phần (token pool) \\
+        Chuyển nhượng & HNX khớp lệnh, VSDC chuyển quyền. Thông tin giao dịch bảo mật & Chuyển giữa các tài khoản. Thanh toán ngoài Registry & On-chain, công khai & On-chain, công khai, theo lô (NFT) hoặc từng phần (token pool) \\
         \hline
-        Hủy & Bộ xử lý trong 02 ngày; thông báo xác nhận cho chủ tài khoản & Báo cáo Retirements công khai tới số sê-ri & \texttt{retire()} công khai; VCU gốc đã hủy từ bước cầu nối & Đốt token, ghi người thụ hưởng và dãy sê-ri, kể cả khi hủy từ pool; tra cứu theo sê-ri \\
+        Hủy & Bộ xử lý trong 02 ngày. Thông báo xác nhận cho chủ tài khoản & Báo cáo Retirements công khai tới số sê-ri & \texttt{retire()} công khai. VCU gốc đã hủy từ bước cầu nối & Đốt token, ghi người thụ hưởng và dãy sê-ri, kể cả khi hủy từ pool. Tra cứu theo sê-ri \\
         \hline
-        Nơi ghi trạng thái tín chỉ & Ba cơ sở dữ liệu, đối soát cuối ngày & Một cơ sở dữ liệu tập trung & Hai sổ cái (Registry gốc và blockchain) & Một sổ cái on-chain; cơ sở dữ liệu off-chain đồng bộ từ sự kiện \\
+        Nơi ghi trạng thái tín chỉ & Ba cơ sở dữ liệu, đối soát cuối ngày & Một cơ sở dữ liệu tập trung & Hai sổ cái (Registry gốc và blockchain) & Một sổ cái on-chain, cơ sở dữ liệu off-chain đồng bộ từ sự kiện \\
         \hline
         Thẩm quyền cấp tín chỉ & Có & Có, với tín chỉ VCS & Không & Cơ quan quản lý phát hành (mức nguyên mẫu, chưa có giá trị pháp lý) \\
         \hline
     \end{tabularx}
 \end{table}
 
-Với cơ quan quản lý, một sổ cái chung giúp không phải đối soát trạng thái tín chỉ giữa nhiều cơ sở dữ liệu mà vẫn biết tài khoản nào đã phát hành mỗi lô khi nhiều tỉnh cùng cấp tín chỉ; với chủ dự án và VVB, mã băm hồ sơ gắn với lô tín chỉ nên smart contract từ chối hồ sơ đã dùng và ai cũng phát hiện khi hồ sơ thay đổi; còn doanh nghiệp mua và công chúng có bằng chứng hủy là một giao dịch mà bất kỳ ai cũng kiểm tra được. Những lợi ích này chỉ thành hiện thực khi cơ quan quản lý chấp nhận sổ cái on-chain là nơi ghi nhận tín chỉ, và đây cũng là lý do các hệ thống trên thế giới chưa đi theo hướng này.
+Với cơ quan quản lý, một sổ cái chung giúp không phải đối soát trạng thái tín chỉ giữa nhiều cơ sở dữ liệu mà vẫn biết tài khoản nào đã phát hành mỗi lô khi nhiều tỉnh cùng cấp tín chỉ. Với chủ dự án và VVB, mã băm hồ sơ gắn với lô tín chỉ nên smart contract từ chối hồ sơ đã dùng và ai cũng phát hiện khi hồ sơ thay đổi, còn doanh nghiệp mua và công chúng có bằng chứng hủy là một giao dịch mà bất kỳ ai cũng kiểm tra được. Những lợi ích này chỉ thành hiện thực khi cơ quan quản lý chấp nhận sổ cái on-chain là nơi ghi nhận tín chỉ, và đây cũng là lý do các hệ thống trên thế giới chưa đi theo hướng này.
 % [RÚT GỌN 15/12/2026] Bỏ bảng tab:ks-loiich (lợi ích theo bên liên quan), thay bằng đoạn trên.
 
 \FloatBarrier
 \subsection*{Vì sao các hệ thống trên thế giới chưa làm theo hướng này}
 \label{subsec:ks-chualam}
 
-Về mặt kỹ thuật, Sipthorpe và cộng sự đánh giá các giải pháp blockchain cho thị trường các-bon đã gần hoàn thiện~\cite{sipthorpe2022blockchain}, nên trở ngại chính nằm ở ba yếu tố phi kỹ thuật. Thứ nhất là thẩm quyền đối với dữ liệu gốc: giá trị pháp lý của tín chỉ đến từ hệ thống đăng ký đã cấp nó, nên một blockchain đứng ngoài chỉ có thể sao chép tín chỉ qua cầu nối, và trong giai đoạn 2021--2022 phần lớn tín chỉ đưa vào pool BCT là tín chỉ cũ, chất lượng thấp~\cite{badgley2022zombies}; năm 2022 Verra cấm tạo token từ VCU đã hủy~\cite{verra2022crypto} và lấy ý kiến về phương án cố định VCU trong Registry~\cite{verra2022tokenconsultation}. Thứ hai là quyền riêng tư: blockchain công khai cho phép xem toàn bộ lịch sử của một địa chỉ ví, trong khi Thông tư 11/2026/TT-BNNMT xếp thông tin giao dịch của các tổ chức vào diện bảo mật~\cite{vietnam2026thongtu11}. Thứ ba là khung pháp lý: Nghị quyết 05/2025/NQ-CP mới cho phép thí điểm thị trường tài sản mã hóa~\cite{vietnam2025nghiquyet05}, còn quyền sở hữu tín chỉ vẫn ghi nhận ở Hệ thống đăng ký quốc gia~\cite{vietnam2022nghidinh06,vietnam2026thongtu11}, nên token trên blockchain công khai chưa có địa vị pháp lý tương đương.
+Về mặt kỹ thuật, Sipthorpe và cộng sự đánh giá các giải pháp blockchain cho thị trường các-bon đã gần hoàn thiện~\cite{sipthorpe2022blockchain}, nên trở ngại chính nằm ở ba yếu tố phi kỹ thuật. Thứ nhất là thẩm quyền đối với dữ liệu gốc: giá trị pháp lý của tín chỉ đến từ hệ thống đăng ký đã cấp nó, nên một blockchain đứng ngoài chỉ có thể sao chép tín chỉ qua cầu nối, và trong giai đoạn 2021--2022 phần lớn tín chỉ đưa vào pool BCT là tín chỉ cũ, chất lượng thấp~\cite{badgley2022zombies}. Năm 2022, Verra cấm tạo token từ VCU đã hủy~\cite{verra2022crypto} và lấy ý kiến về phương án cố định VCU trong Registry~\cite{verra2022tokenconsultation}. Thứ hai là quyền riêng tư: blockchain công khai cho phép xem toàn bộ lịch sử của một địa chỉ ví, trong khi Thông tư 11/2026/TT-BNNMT xếp thông tin giao dịch của các tổ chức vào diện bảo mật~\cite{vietnam2026thongtu11}. Thứ ba là khung pháp lý: Nghị quyết 05/2025/NQ-CP mới cho phép thí điểm thị trường tài sản mã hóa~\cite{vietnam2025nghiquyet05}, còn quyền sở hữu tín chỉ vẫn ghi nhận ở Hệ thống đăng ký quốc gia~\cite{vietnam2022nghidinh06,vietnam2026thongtu11}, nên token trên blockchain công khai chưa có địa vị pháp lý tương đương.
 % [VIẾT SAU - NGUỒN] Kiểm tra trên verra.org chính sách cuối cùng của Verra sau đợt tham vấn 2022.
 
-Vì vậy, hướng tiếp cận của đồ án là sắp xếp lại các thành phần đã có để tránh những trở ngại trên: cơ quan quản lý giữ quyền phát hành nên không cần cầu nối, hồ sơ, thông tin tổ chức và giá giao dịch nằm off-chain, còn hệ thống chạy ở mức nguyên mẫu trên testnet. Hệ thống vẫn còn hai trở ngại là quyền riêng tư của địa chỉ ví và việc quản lý khóa riêng.
-% [VIẾT SAU] Bổ sung hai hạn chế này (quyền riêng tư của địa chỉ ví, mất khóa riêng của người dùng) vào mục Hạn chế
-% của Chương 6; hướng phát triển có thể là blockchain có cấp phép hoặc ví do tổ chức lưu ký giữ hộ.
+Vì vậy, hướng tiếp cận của đồ án là sắp xếp lại các thành phần đã có để tránh những trở ngại trên: cơ quan quản lý giữ quyền phát hành nên không cần cầu nối, hồ sơ và thông tin tổ chức nằm off-chain, hai bên thỏa thuận giá bên ngoài hệ thống, còn hệ thống chạy ở mức nguyên mẫu trên testnet. Hệ thống vẫn còn hai trở ngại là quyền riêng tư của địa chỉ ví và việc quản lý khóa riêng.
 
 \FloatBarrier
 \subsection*{Các tính năng cần phát triển}
@@ -416,21 +414,21 @@ Như hai mục trên đã phân tích, hệ thống mới không thay thế Hệ
         \hline
         NC-01 & Đăng ký dự án, tải lên hồ sơ (PDD, báo cáo giám sát), lưu mã băm hồ sơ & Chủ dự án & VĐ-3 \\
         \hline
-        NC-02 & Gửi yêu cầu cấp tín chỉ; VVB phê duyệt hoặc từ chối & Chủ dự án, VVB & VĐ-3 \\
+        NC-02 & Gửi yêu cầu cấp tín chỉ, VVB phê duyệt hoặc từ chối & Chủ dự án, VVB & VĐ-3 \\
         \hline
-        NC-03 & Phát hành lô tín chỉ có dãy sê-ri duy nhất; từ chối dãy sê-ri trùng hoặc hồ sơ đã dùng & Cơ quan quản lý & VĐ-1 (một phần), VĐ-3 \\
+        NC-03 & Phát hành lô tín chỉ có dãy sê-ri duy nhất, từ chối dãy sê-ri trùng hoặc hồ sơ đã dùng & Cơ quan quản lý & VĐ-1 (một phần), VĐ-3 \\
         \hline
         NC-04 & Chuyển nhượng tín chỉ giữa các ví, ghi lịch sử sở hữu công khai & Chủ dự án, doanh nghiệp & VĐ-2, VĐ-4 \\
         \hline
         NC-05 & Giao dịch từng phần của một lô qua pool token có thể thay thế & Chủ dự án, doanh nghiệp & -- \\
         \hline
-        NC-06 & Hủy tín chỉ từ lô hoặc từ pool, ghi người thụ hưởng và dãy sê-ri đã hủy; tín chỉ đã hủy không chuyển nhượng hay hủy lại được & Doanh nghiệp & VĐ-2 \\
+        NC-06 & Hủy tín chỉ từ lô hoặc từ pool, ghi người thụ hưởng và dãy sê-ri đã hủy. Tín chỉ đã hủy không chuyển nhượng hay hủy lại được & Doanh nghiệp & VĐ-2 \\
         \hline
         NC-07 & Tra cứu công khai theo số sê-ri, xem chứng nhận hủy kèm liên kết giao dịch on-chain & Người dùng công khai & VĐ-2 \\
         \hline
         NC-08 & Dashboard so sánh tín chỉ đã hủy với lượng phát thải hoặc hạn ngạch khai báo & Doanh nghiệp & VĐ-2 \\
         \hline
-        NC-09 & Quản lý vai trò VVB và phát hành; nhiều tài khoản cùng có quyền phát hành (mỗi tỉnh một tài khoản), ghi tài khoản đã phát hành từng lô; tạm dừng khi có sự cố & Cơ quan quản lý & VĐ-5 \\
+        NC-09 & Quản lý vai trò VVB và phát hành. Nhiều tài khoản cùng có quyền phát hành (mỗi tỉnh một tài khoản), ghi tài khoản đã phát hành từng lô. Tạm dừng khi có sự cố & Cơ quan quản lý & VĐ-5 \\
         \hline
         NC-10 & Xuất dữ liệu dự án, đợt cấp, đơn vị tín chỉ theo cấu trúc CAD Trust V2.0 & Cơ quan quản lý, hệ thống ngoài & VĐ-1 (một phần) \\
         \hline
@@ -440,4 +438,4 @@ Như hai mục trên đã phân tích, hệ thống mới không thay thế Hệ
 % ------------------------------------------------------------
 % Kết chương (định dạng Normal, không tiêu đề — theo mẫu SoICT).
 \FloatBarrier
-Qua chương này, tác giả đã xác định vấn đề trung tâm của đề tài là tính toàn vẹn của tín chỉ các-bon, cụ thể là nguy cơ tính toán kép khi dữ liệu nằm ở nhiều hệ thống mà bên ngoài không có cách tự kiểm tra. Kết quả khảo sát cho thấy Việt Nam đã có hạ tầng pháp lý và kỹ thuật tương đối đầy đủ cho thị trường các-bon trong nước; khoảng trống mà đồ án hướng tới nằm ở chỗ các ràng buộc chống tính toán kép đang dựa vào niềm tin vào đơn vị vận hành và vào việc đối soát giữa nhiều cơ sở dữ liệu. Khi so sánh luồng end-to-end của các hệ thống, tác giả nhận thấy các hệ thống trên thế giới chưa đi theo hướng đưa cả phát hành, chuyển nhượng và hủy lên một sổ cái công khai chủ yếu vì vướng thẩm quyền đối với dữ liệu gốc, quyền riêng tư và khung pháp lý, chứ không vì giới hạn kỹ thuật. Từ năm vấn đề VĐ-1 đến VĐ-5, tác giả rút ra mười nhu cầu chức năng để Chương~\ref{chap:phantich} phân tích tiếp, đồng thời chọn kiến trúc lai, trong đó smart contract trên Ethereum đảm nhận việc phát hành, chuyển nhượng và hủy tín chỉ.
+Qua chương này, tác giả đã xác định vấn đề trung tâm của đề tài là tính toàn vẹn của tín chỉ các-bon, cụ thể là nguy cơ tính toán kép khi dữ liệu nằm ở nhiều hệ thống mà bên ngoài không có cách tự kiểm tra. Kết quả khảo sát cho thấy Việt Nam đã có hạ tầng pháp lý và kỹ thuật tương đối đầy đủ cho thị trường các-bon trong nước, còn khoảng trống mà đồ án hướng tới nằm ở chỗ các ràng buộc chống tính toán kép đang dựa vào niềm tin vào đơn vị vận hành và vào việc đối soát giữa nhiều cơ sở dữ liệu. Khi so sánh luồng end-to-end của các hệ thống, tác giả nhận thấy các hệ thống trên thế giới chưa đi theo hướng đưa cả phát hành, chuyển nhượng và hủy lên một sổ cái công khai chủ yếu vì vướng thẩm quyền đối với dữ liệu gốc, quyền riêng tư và khung pháp lý, chứ không vì giới hạn kỹ thuật. Từ năm vấn đề VĐ-1 đến VĐ-5, tác giả rút ra mười nhu cầu chức năng để Chương~\ref{chap:phantich} phân tích tiếp, đồng thời chọn kiến trúc lai, trong đó smart contract trên Ethereum đảm nhận việc phát hành, chuyển nhượng và hủy tín chỉ.

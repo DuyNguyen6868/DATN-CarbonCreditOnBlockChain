@@ -25,7 +25,7 @@
 \endhead
 \multicolumn{4}{|l|}{\textit{Phát hành (Minting)}}\\ \hline
 TC-01 & Cơ quan quản lý (ISSUER\_ROLE) mint lô tín chỉ, lưu đúng thông tin và phát sự kiện CreditMinted & UC02 & Đạt\\ \hline
-TC-02 & Tài khoản không có ISSUER\_ROLE (kể cả ví VVB, ví đã bị thu hồi quyền) không mint được; chỉ DEFAULT\_ADMIN\_ROLE cấp được ISSUER\_ROLE & UC02, UC03 & Đạt\\ \hline
+TC-02 & Tài khoản không có ISSUER\_ROLE (kể cả ví VVB, ví đã bị thu hồi quyền) không mint được. Chỉ DEFAULT\_ADMIN\_ROLE cấp được ISSUER\_ROLE & UC02, UC03 & Đạt\\ \hline
 TC-03 & Chặn dãy sê-ri chồng lấn trong cùng dự án và vintage (phát hành kép) & UC02 & Đạt\\ \hline
 TC-04 & Cho phép lô kế tiếp không chồng lấn, và cùng dãy sê-ri ở vintage khác & UC02 & Đạt\\ \hline
 TC-05 & Chặn dùng lại cùng một báo cáo thẩm định (phát hành kép) & UC02 & Đạt\\ \hline
@@ -35,17 +35,17 @@ TC-07 & Chủ sở hữu chuyển nhượng NFT lô tín chỉ & UC08 & Đạt\\
 TC-08 & Hủy một phần lô, cấp chứng nhận với dãy sê-ri đúng & UC09 & Đạt\\ \hline
 TC-09 & Hủy hết lô thì NFT bị đốt, không chuyển nhượng hay hủy lại được (sử dụng kép) & UC09 & Đạt\\ \hline
 TC-10 & Không hủy quá số còn lại, không hủy 0, bắt buộc có người thụ hưởng & UC09 & Đạt\\ \hline
-TC-11 & Người không sở hữu không hủy được; người được approve thì hủy được & UC09 & Đạt\\ \hline
+TC-11 & Người không sở hữu không hủy được, người được approve thì hủy được & UC09 & Đạt\\ \hline
 TC-12 & retireFor chỉ dành cho RETIREMENT\_AGENT\_ROLE đang giữ NFT & UC09 & Đạt\\ \hline
 TC-13 & getBatch của lô không tồn tại bị từ chối & UC11 & Đạt\\ \hline
 TC-14 & Cơ quan quản lý tạm dừng thì chặn mint, chuyển nhượng (cả PCC) và hủy & UC03 & Đạt\\ \hline
 TC-15 & Hỗ trợ các interface ERC-721 và AccessControl & -- & Đạt\\ \hline
 \multicolumn{4}{|l|}{\textit{Pool ERC-20 (giao dịch từng phần)}}\\ \hline
 TC-16 & Nạp NFT vào pool nhận đúng số token, NFT bị khóa trong pool & UC07 & Đạt\\ \hline
-TC-17 & Nạp bằng safeTransferFrom trực tiếp; lô đã hủy một phần chỉ nhận phần còn lại & UC07 & Đạt\\ \hline
+TC-17 & Nạp bằng safeTransferFrom trực tiếp, lô đã hủy một phần chỉ nhận phần còn lại & UC07 & Đạt\\ \hline
 TC-18 & Pool từ chối NFT không phải của hợp đồng tín chỉ & UC07 & Đạt\\ \hline
 TC-19 & Chuyển token ERC-20 từng phần cho người mua & UC08 & Đạt\\ \hline
-TC-20 & Người mua hủy từ pool, chứng nhận ghi người mua và dãy sê-ri; token đã đốt không dùng lại được (sử dụng kép) & UC09 & Đạt\\ \hline
+TC-20 & Người mua hủy từ pool, chứng nhận ghi người mua và dãy sê-ri. Token đã đốt không dùng lại được (sử dụng kép) & UC09 & Đạt\\ \hline
 TC-21 & Bất biến: tổng cung token bằng tổng phần còn lại của các lô trong pool & UC07 & Đạt\\ \hline
 TC-22 & Đổi lại (redeem) lô cần đốt đủ token bằng phần còn lại & UC07 & Đạt\\ \hline
 TC-23 & Thao tác với lô không nằm trong pool bị từ chối & UC07 & Đạt\\ \hline
@@ -68,23 +68,23 @@ TC-26 & Nạp lô đã hủy hết (không còn tồn tại) bị từ chối & 
 \endhead
 API-01 & Đăng nhập bằng chữ ký ví, tài khoản mới tự chọn vai trò & UC12 & Đạt\\ \hline
 API-02 & Chữ ký sai hoặc dùng lại nonce bị từ chối & UC12 & Đạt\\ \hline
-API-03 & Không tự đăng ký được vai trò VERIFIER; ADMIN cấp được & UC03 & Đạt\\ \hline
+API-03 & Không tự đăng ký được vai trò VERIFIER, ADMIN cấp được & UC03 & Đạt\\ \hline
 API-04 & Endpoint quản trị từ chối người không phải ADMIN và người chưa đăng nhập & UC03 & Đạt\\ \hline
-API-05 & Chủ dự án đăng ký dự án; trùng mã dự án bị từ chối & UC05 & Đạt\\ \hline
+API-05 & Chủ dự án đăng ký dự án, trùng mã dự án bị từ chối & UC05 & Đạt\\ \hline
 API-06 & Gửi yêu cầu cấp tín chỉ cần báo cáo giám sát đã tải lên & UC06 & Đạt\\ \hline
-API-07 & Chỉ VVB duyệt được; duyệt xong trả về tham số mint với sê-ri đề xuất, cơ quan quản lý đọc lại được tham số và tên VVB & UC01, UC02 & Đạt\\ \hline
+API-07 & Chỉ VVB duyệt được. Duyệt xong trả về tham số mint với sê-ri đề xuất, cơ quan quản lý đọc lại được tham số và tên VVB & UC01, UC02 & Đạt\\ \hline
 API-08 & Báo cáo thẩm định đã dùng không duyệt được yêu cầu khác (phát hành kép, off-chain) & UC01 & Đạt\\ \hline
 API-09 & Sự kiện CreditMinted tạo đợt cấp, khối tín chỉ và chuyển yêu cầu sang MINTED & UC02 & Đạt\\ \hline
 API-10 & Sự kiện trùng (cùng tx\_hash, log\_index) không bị ghi hai lần & UC02 & Đạt\\ \hline
 API-11 & Sự kiện CreditRetired tách khối và tạo chứng nhận tra cứu được & UC09 & Đạt\\ \hline
 API-12 & Tra cứu theo số sê-ri cho biết sê-ri đã hủy hay còn hiệu lực & UC11 & Đạt\\ \hline
 API-13 & Dashboard so sánh tín chỉ đã hủy với phần phát thải vượt hạn ngạch & UC10 & Đạt\\ \hline
-API-14 & Hủy hết phần còn lại thì không còn khối Held; thống kê khớp & UC09, UC11 & Đạt\\ \hline
+API-14 & Hủy hết phần còn lại thì không còn khối Held, thống kê khớp & UC09, UC11 & Đạt\\ \hline
 API-15 & Xuất dữ liệu dự án theo cấu trúc CAD Trust & UC04 & Đạt\\ \hline
 API-16 & Metadata NFT và tài liệu công khai cho phép đối chiếu mã băm & UC11 & Đạt\\ \hline
-API-17 & Chủ dự án sửa thông tin dự án; người khác không sửa được, chủ dự án không tự đổi trạng thái & UC05 & Đạt\\ \hline
+API-17 & Chủ dự án sửa thông tin dự án. Người khác không sửa được, chủ dự án không tự đổi trạng thái & UC05 & Đạt\\ \hline
 API-18 & Chủ dự án gắn hồ sơ PDD với dự án, ghi bảng validations và xuất được theo CAD Trust & UC04, UC05 & Đạt\\ \hline
-E2E-01 & Bộ đồng bộ đọc sự kiện thật trên mạng Hardhat (mint, nạp pool, hủy); chạy lại không ghi trùng; phần còn lại on-chain khớp CSDL & UC02, UC07, UC09 & Đạt\\ \hline
+E2E-01 & Bộ đồng bộ đọc sự kiện thật trên mạng Hardhat (mint, nạp pool, hủy). Chạy lại không ghi trùng. Phần còn lại on-chain khớp CSDL & UC02, UC07, UC09 & Đạt\\ \hline
 E2E-02 & Kiểm thử toàn hệ thống đang chạy: đăng nhập ví, đăng ký dự án, yêu cầu, VVB duyệt, ví VVB mint bị từ chối, cơ quan quản lý mint, nạp pool, bán, hủy, tra cứu, dashboard & UC01, UC02, UC05--UC12 & Đạt\\ \hline
 \end{longtable}
 \endgroup}
@@ -100,23 +100,23 @@ E2E-02 & Kiểm thử toàn hệ thống đang chạy: đăng nhập ví, đăng
 \hline
 \HD{Kiểu tấn công} & \HD{Cơ chế chặn} & \HD{Kiểm thử} \\
 \hline
-SQL injection, dữ liệu sai kiểu & Truy vấn tham số; kiểm tra kiểu và độ dài mọi đầu vào; tài khoản CSDL có quyền tối thiểu & SEC-01, SEC-02 \\
+SQL injection, dữ liệu sai kiểu & Truy vấn tham số. Kiểm tra kiểu và độ dài mọi đầu vào. Tài khoản CSDL có quyền tối thiểu & SEC-01, SEC-02 \\
 \hline
-XSS & Chỉ nhận liên kết http, https; CSP có nonce cho mỗi trang; phiên trong cookie HttpOnly & SEC-03, SEC-10 \\
+XSS & Chỉ nhận liên kết http, https. CSP có nonce cho mỗi trang. Phiên trong cookie HttpOnly & SEC-03, SEC-10 \\
 \hline
-CSRF, giả hoặc dùng lại phiên & Cookie SameSite, kiểm tra Origin; nonce dùng một lần, có hạn; khóa JWT yếu thì máy chủ không khởi động & SEC-04 đến SEC-11 \\
+CSRF, giả hoặc dùng lại phiên & Cookie SameSite, kiểm tra Origin. Nonce dùng một lần, có hạn. Khóa JWT yếu thì máy chủ không khởi động & SEC-04 đến SEC-11 \\
 \hline
-DoS, DDoS, Slowloris & Giới hạn tần suất ở Nginx và Express, ngắt kết nối chậm; Cloudflare cho tấn công phân tán & SEC-12 đến SEC-15, SEC-18, thử tải \\
+DoS, DDoS, Slowloris & Giới hạn tần suất ở Nginx và Express, ngắt kết nối chậm. Cloudflare cho tấn công phân tán & SEC-12 đến SEC-15, SEC-18, thử tải \\
 \hline
-Tệp độc hại, path traversal & Kiểm tra định dạng theo nội dung tệp; lưu theo mã băm; tải về dạng đính kèm & SEC-16, SEC-17 \\
+Tệp độc hại, path traversal & Kiểm tra định dạng theo nội dung tệp. Lưu theo mã băm. Tải về dạng đính kèm & SEC-16, SEC-17 \\
 \hline
-Vượt quyền, tự duyệt hồ sơ & Kiểm tra chủ sở hữu ở mỗi endpoint; cấm tự duyệt; nhật ký kiểm toán chỉ thêm & SEC-06, SEC-19 đến SEC-23 \\
+Vượt quyền, tự duyệt hồ sơ & Kiểm tra chủ sở hữu ở mỗi endpoint. Cấm tự duyệt. Nhật ký kiểm toán chỉ thêm & SEC-06, SEC-19 đến SEC-23 \\
 \hline
-Dữ liệu on-chain độc hại, reorg & Hợp đồng giới hạn độ dài chuỗi; bộ đồng bộ ghi nhận sự kiện lỗi rồi đi tiếp, chờ đủ số xác nhận & SC-10, SEC-25 đến SEC-27 \\
+Dữ liệu on-chain độc hại, reorg & Hợp đồng giới hạn độ dài chuỗi. Bộ đồng bộ ghi nhận sự kiện lỗi rồi đi tiếp, chờ đủ số xác nhận & SC-10, SEC-25 đến SEC-27 \\
 \hline
-Reentrancy & ReentrancyGuard; phát sự kiện trước khi gọi ra ngoài & SC-01 đến SC-03, SC-12 \\
+Reentrancy & ReentrancyGuard, phát sự kiện trước khi gọi ra ngoài & SC-01 đến SC-03, SC-12 \\
 \hline
-Lộ khóa phát hành hoặc khóa quản trị & Hạn mức phát hành theo ngày; vai trò tạm dừng riêng; chuyển quyền quản trị hai bước có thời gian chờ & SC-04 đến SC-09 \\
+Lộ khóa phát hành hoặc khóa quản trị & Hạn mức phát hành theo ngày. Vai trò tạm dừng riêng. Chuyển quyền quản trị hai bước có thời gian chờ & SC-04 đến SC-09 \\
 \hline
 Thư viện có lỗ hổng, lộ bí mật & Cập nhật thư viện, quét tự động bằng npm audit, Slither và gitleaks & CI \\
 \hline
@@ -171,10 +171,10 @@ CarbonPool & redeem & 71.122 & 84.802 & 80.242\\ \hline
 \textbf{Dạng} & \textbf{Kịch bản tấn công} & \textbf{Cơ chế chặn} & \textbf{Test}\\ \hline
 Phát hành kép & Cơ quan quản lý mint lô có dãy sê-ri chồng lên lô đã cấp của cùng dự án và vintage & nextAvailableSerial: sê-ri phải tăng dần, lỗi SerialOverlap & TC-03\\ \hline
 Phát hành kép & Dùng lại một báo cáo thẩm định để cấp lần hai (kể cả cho dự án khác) & documentUsed on-chain (DocumentAlreadyUsed) và verifications.document\_hash unique off-chain & TC-05, API-08\\ \hline
-Sử dụng kép & Hủy lại hoặc chuyển nhượng tín chỉ đã hủy & Trừ phần đã hủy khỏi lô; hủy hết thì đốt NFT & TC-09, TC-10\\ \hline
-Sử dụng kép & Dùng lại token PCC đã đốt khi hủy từ pool & \_burn trước khi gọi retireFor; số dư không đủ thì giao dịch bị hoàn tác & TC-20\\ \hline
+Sử dụng kép & Hủy lại hoặc chuyển nhượng tín chỉ đã hủy & Trừ phần đã hủy khỏi lô, hủy hết thì đốt NFT & TC-09, TC-10\\ \hline
+Sử dụng kép & Dùng lại token PCC đã đốt khi hủy từ pool & \_burn trước khi gọi retireFor. Số dư không đủ thì giao dịch bị hoàn tác & TC-20\\ \hline
 Bán kép & Chủ cũ bán riêng NFT đã nạp vào pool (đã nhận token tương ứng) & NFT thuộc sở hữu của pool, chỉ ra qua redeem khi đốt đủ token & TC-24, TC-21\\ \hline
-Tuyên bố kép (trong hệ thống) & Hai bên cùng nhận đã bù trừ bằng một dãy sê-ri & Mỗi chứng nhận ghi dãy sê-ri và người thụ hưởng duy nhất; tra cứu công khai theo sê-ri & TC-08, API-12\\ \hline
+Tuyên bố kép (trong hệ thống) & Hai bên cùng nhận đã bù trừ bằng một dãy sê-ri & Mỗi chứng nhận ghi dãy sê-ri và người thụ hưởng duy nhất. Tra cứu công khai theo sê-ri & TC-08, API-12\\ \hline
 \end{tabularx}
 \end{table}}
 
@@ -225,7 +225,7 @@ Tuyên bố kép (trong hệ thống) & Hai bên cùng nhận đã bù trừ b�
 \small
 \begin{tabularx}{\textwidth}{|L{3.2cm}|Y|Y|Y|}
 \hline
-\HD{Tiêu chí} & \HD{Toucan Protocol} & \HD{UNDP National Carbon Registry} & \HD{Đồ án} \\
+\HD{Tiêu chí} & \HD{Toucan Protocol} & \HD{UNDP National Carbon Credit Registry} & \HD{Đồ án} \\
 \hline
 Đơn vị lưu thông & Token TCO2 của từng lô, rồi token pool BCT dùng chung & Số dư trong sổ cái tập trung & Token PCC dùng chung của pool \\
 \hline
@@ -250,13 +250,13 @@ Bên thứ ba tự kiểm tra & Có, on-chain & Hạn chế, theo dữ liệu đ
 \hline
 \HD{Sự kiện} & \HD{Thay đổi trong cơ sở dữ liệu} & \HD{Trường CAD Trust tương ứng} \\
 \hline
-CreditMinted & Thêm một dòng issuances (token\_id, dãy sê-ri, issuer\_address, tx\_hash), một dòng units trạng thái Held cho cả dãy; chuyển yêu cầu có verification\_doc\_hash trùng mã băm sang MINTED & Issuances: vintageYear, unitCount; Units: unitBlockStart, unitBlockEnd, unitOwner, unitStatus \\
+CreditMinted & Thêm một dòng issuances (token\_id, dãy sê-ri, issuer\_address, tx\_hash), một dòng units trạng thái Held cho cả dãy. Chuyển yêu cầu có verification\_doc\_hash trùng mã băm sang MINTED & Issuances: vintageYear, unitCount. Units: unitBlockStart, unitBlockEnd, unitOwner, unitStatus \\
 \hline
 Transfer (không phải mint, burn) & Cập nhật unit\_owner và in\_pool của dòng units Held & Units: unitOwner \\
 \hline
-CreditRetired & Thêm một dòng retirements và một dòng units Retired cho dãy sê-ri đã hủy; dời unit\_block\_start của dòng Held, xóa dòng Held nếu đã hủy hết & Units: unitStatus, unitStatusReason, retirementBeneficiary, retirementDate \\
+CreditRetired & Thêm một dòng retirements và một dòng units Retired cho dãy sê-ri đã hủy. Dời unit\_block\_start của dòng Held, xóa dòng Held nếu đã hủy hết & Units: unitStatus, unitStatusReason, retirementBeneficiary, retirementDate \\
 \hline
-Mọi sự kiện & Ghi vào chain\_events theo khóa (tx\_hash, log\_index); lưu số khối đã đồng bộ vào sync\_state & Không có (bảng riêng của ứng dụng) \\
+Mọi sự kiện & Ghi vào chain\_events theo khóa (tx\_hash, log\_index). Lưu số khối đã đồng bộ vào sync\_state & Không có (bảng riêng của ứng dụng) \\
 \hline
 \end{tabularx}
 \end{table}}
